@@ -130,7 +130,13 @@ export function usePagedScroll({ navOffset = NAV }: { navOffset?: number } = {})
 
     const onWheel = (e: WheelEvent) => {
       if (blocked()) return;
-      if (e.target instanceof Element && e.target.closest('[data-free-scroll]')) return;
+      // Les zones libres (ex. la liste du sélecteur de secteurs) gardent leur scroll natif.
+      // Il faut aussi arrêter la propagation : sinon Lenis peut faire défiler la page
+      // derrière la liste, même si le snap paginé ignore déjà l'événement.
+      if (e.target instanceof Element && e.target.closest('[data-free-scroll]')) {
+        e.stopPropagation();
+        return;
+      }
       const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
       if (d === 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       e.preventDefault();

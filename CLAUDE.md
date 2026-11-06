@@ -32,7 +32,10 @@ brûlé du flyer (`#FF5A0F` / `#E8400A`, grain SVG, flou de mouvement par copie 
 `#050407`, photos Unsplash de vraies scènes afro (ids vérifiés). Pagination par section via
 `usePagedScroll({ navOffset: 0 })` (header flottant, chaque page = 100vh). Logo officiel en blanc, titres Clash Display.
 Tarifs validés (`PLANS`) : Présence 75 000, Croissance 150 000, Pilote auto 250 000 FCFA/mois, budget pub à part ;
-clients CDC : **-30 % sur Ozirus OS** (logiciel de suivi commandes/réservations/stock/clients).
+tous les clients CDC ont leur **espace CDC Studio** (`../cdc-studio`, portail : tournages, vidéos, publications, idées,
+résultats). Plus aucune mention d'Ozirus OS sur `/cdc`.
+Page « Par métier » : 12 métiers (`TRADES`), chacun avec une mini-démo animée (`TradeDemo.tsx` : `chat` WhatsApp,
+`reveal` avant/après, `reel`, `slots` créneaux, `catalog`, `growth`), remontée par `key` au changement d'onglet.
 
 ## Home (`app/page.tsx`, `components/home/`)
 

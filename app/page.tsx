@@ -9,13 +9,26 @@ import {
   Mail,
   MessageCircle,
 } from 'lucide-react';
-import SectorCarousel from '@/components/home/SectorCarousel';
-import OsStepper from '@/components/home/OsStepper';
+import dynamic from 'next/dynamic';
+import { CarouselSkeleton, NearView, StepperSkeleton, useIdlePrefetch } from '@/components/home/LazySection';
 import { usePagedScroll } from '@/components/home/usePagedScroll';
 import { CAROUSEL } from '@/components/home/sectorStory';
 import type { NavTheme } from '@/components/SharedNav';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+// Sections lourdes en chunks séparés : préchargées au repos, montées à l'approche (LazySection.tsx).
+const loadCarousel = () => import('@/components/home/SectorCarousel');
+const loadStepper = () => import('@/components/home/OsStepper');
+const SectorCarousel = dynamic(loadCarousel, { ssr: false, loading: () => <CarouselSkeleton /> });
+const OsStepper = dynamic(loadStepper, { ssr: false, loading: () => <StepperSkeleton intro={STEPPER_INTRO} /> });
+
+const STEPPER_INTRO = (
+  <>
+    <h2 className="ozh-h2" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.2rem)' }}>Ozirus OS</h2>
+    <p className="ozh-lead" style={{ margin: 0 }}>Notre outil de gestion : ventes, stock, finance, clients, équipe et IA, au même endroit.</p>
+  </>
+);
 
 const reveal = (delay = 0) => ({
   initial: { opacity: 0, y: 28 },
@@ -75,6 +88,7 @@ const CASES = [
 export default function HomePage() {
   const { active, paged, goTo } = usePagedScroll();
   const [sectorIdx, setSectorIdx] = useState(1);
+  useIdlePrefetch([loadCarousel, loadStepper]);
 
   const car = CAROUSEL[sectorIdx];
   const page = PAGES[active] ?? PAGES[0];
@@ -173,7 +187,9 @@ export default function HomePage() {
           </motion.div>
         </div>
         <motion.div {...reveal(0.1)}>
-          <SectorCarousel index={sectorIdx} onChange={setSectorIdx} onSeeTool={() => goTo(3)} />
+          <NearView fallback={<CarouselSkeleton />}>
+            <SectorCarousel index={sectorIdx} onChange={setSectorIdx} onSeeTool={() => goTo(3)} />
+          </NearView>
         </motion.div>
         <div className="ozh-container" style={{ textAlign: 'center', marginTop: 'clamp(24px, 4vh, 40px)' }}>
           <button onClick={openContactModal} className="ozh-pill-btn ozh-pill-dark">
@@ -223,16 +239,9 @@ export default function HomePage() {
       <section id="produits" data-page className="ozh-page" style={{ ['--page-bg' as string]: PAGES[3].bg }}>
         <div className="ozh-container">
           <motion.div {...reveal(0)}>
-            <OsStepper
-              sectorId={car.base}
-              business={car.business}
-              intro={
-                <>
-                  <h2 className="ozh-h2" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.2rem)' }}>Ozirus OS</h2>
-                  <p className="ozh-lead" style={{ margin: 0 }}>Notre outil de gestion : ventes, stock, finance, clients, équipe et IA, au même endroit.</p>
-                </>
-              }
-            />
+            <NearView fallback={<StepperSkeleton intro={STEPPER_INTRO} />}>
+              <OsStepper sectorId={car.base} business={car.business} intro={STEPPER_INTRO} />
+            </NearView>
           </motion.div>
         </div>
       </section>

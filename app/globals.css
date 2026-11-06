@@ -264,6 +264,18 @@ hr { border: none; border-top: 1px solid #E8E6FF; }
 html.ozh-paged { scroll-behavior: auto !important; }
 /* Ancres natives (mobile, URL avec #) : la section arrive sous le header sticky, pas dessous. */
 .ozh-page { scroll-margin-top: 64px; }
+/* Chargement par section (components/home/LazySection.tsx) : les sections hors écran ne sont ni
+   mises en page en détail ni dessinées ; « auto » garde la taille réelle une fois vue. */
+.ozh-page:not(#accueil) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+.ozh-skel { background: #ECECEE; animation: ozh-skel 1.4s ease-in-out infinite; }
+@keyframes ozh-skel { 50% { opacity: .55; } }
+.ozh-skel-car { height: 396px; display: flex; justify-content: center; }
+.ozh-skel-card { width: var(--card-w, min(780px, calc(100vw - 160px))); height: 340px; border-radius: 28px; }
+.ozh-skel-phone { position: absolute; top: 28px; right: 14%; width: calc(238px * 1.7); height: 100%; border-radius: 70px 70px 0 0; }
+@media (max-height: 780px) { .ozh-skel-phone { top: 20px; width: calc(238px * 1.45); } }
+@media (max-width: 960px) { .ozh-skel-phone { right: auto; left: calc(50% - 133px); width: 267px; top: 8px; border-radius: 44px 44px 0 0; } }
+@media (max-width: 760px) { .ozh-skel-car { height: 626px; } .ozh-skel-card { width: calc(100vw - 48px); height: 560px; } }
+@media (prefers-reduced-motion: reduce) { .ozh-skel { animation: none; } }
 html.ozh-paged .ozh-page {
   background: transparent; min-height: calc(100vh - 64px); box-sizing: border-box;
   display: flex; flex-direction: column; justify-content: center; padding: 40px 0;
@@ -342,7 +354,7 @@ html.ozh-paged .ozh-page-last { padding-bottom: 0; }
 .ozh-car-search-pop { position: absolute; bottom: calc(100% + 10px); right: -8px; z-index: 20; width: 300px; background: #fff; border: 1px solid #E4E4E7; border-radius: 16px; box-shadow: 0 24px 50px -20px rgba(0,0,0,.3); overflow: hidden; }
 .ozh-car-search-field { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #E4E4E7; }
 .ozh-car-search-field input { flex: 1; border: none; outline: none; font: inherit; font-size: 14px; background: none; }
-.ozh-car-search-pop ul { list-style: none; margin: 0; padding: 6px; max-height: 260px; overflow-y: auto; }
+.ozh-car-search-pop ul { list-style: none; margin: 0; padding: 6px; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; }
 .ozh-car-search-pop li button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: none; background: none; border-radius: 10px; font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; color: #0A0A0A; }
 .ozh-car-search-pop li button:hover { background: #F4F2FF; color: #5B4BE0; }
 .ozh-car-search-empty { padding: 10px; font-size: 13px; color: #71717A; }

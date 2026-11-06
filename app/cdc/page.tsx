@@ -9,6 +9,7 @@ import { ArrowUpRight, LayoutDashboard, MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { usePagedScroll } from '@/components/home/usePagedScroll';
 import styles from './cdc.module.css';
+import { type Demo, TradeDemo } from './TradeDemo';
 
 const WHATSAPP =
   'https://wa.me/237694086571?text=Bonjour%20Ozirus%2C%20je%20souhaite%20parler%20de%20l%27offre%20CDC%20pour%20mon%20entreprise.';
@@ -20,23 +21,41 @@ const PHOTOS = {
   offer: img('1717089256239-dc2ed4d9dfc6', 1600), // barbier au travail
 };
 
-/** Cartes inclinées de la page « Secteurs ». */
+/** Roue de cartes de la page « Secteurs » : commerces (PME) et entrepreneurs indépendants
+    (`solo`), alternés. Photos Unsplash de vraies scènes afro, vérifiées une à une. */
 const FAN = [
+  { src: img('1636447155412-d57350005073', 600), label: 'Restaurant & maquis', alt: 'Cuisinier au grill dans un restaurant' },
+  { src: img('1709837167686-a2e33aad1bf0', 600), label: 'Traiteur à domicile', alt: 'Cheffe en toque préparant une pâte', solo: true },
   { src: img('1762745103094-6760fab8eb50', 600), label: 'Salon de coiffure', alt: 'Cliente dans un salon de coiffure' },
+  { src: img('1649532349871-b5b10b5ab9c4', 600), label: 'Photographe', alt: 'Photographe souriante, appareil à la main', solo: true },
   { src: img('1635863872991-040c52b4cfbe', 600), label: 'Salle de sport', alt: 'Coach sportive en tenue orange' },
+  { src: img('1632828172055-942e6b7dd511', 600), label: 'Tresses à domicile', alt: 'Femme aux tresses rousses', solo: true },
   { src: img('1567894340315-735d7c361db0', 600), label: 'Barbershop', alt: 'Barbier coupant les cheveux d’un client' },
+  { src: img('1563132337-f159f484226c', 600), label: 'Consultante', alt: 'Femme en blazer orange, bras croisés', solo: true },
   { src: img('1610851467843-fe4a65aea9c0', 600), label: 'Pâtisserie', alt: 'Pâtissier décorant des cupcakes' },
+  { src: img('1698827623494-c4e1196ba0ca', 600), label: 'Plats faits maison', alt: 'Cuisinière souriante devant ses marmites', solo: true },
   { src: img('1687422808311-a776f467a468', 600), label: 'Boutique', alt: 'Commerçante au comptoir de sa boutique' },
+  { src: img('1611432579402-7037e3e2c1e4', 600), label: 'Créatrice de marque', alt: 'Entrepreneure en blazer jaune, tablette en main', solo: true },
+  { src: img('1585540083814-ea6ee8af9e4f', 600), label: 'Marché & épicerie', alt: 'Commerçante devant son étal au marché' },
+  { src: img('1573497019418-b400bb3ab074', 600), label: 'Coach & formatrice', alt: 'Femme souriante assise, lunettes', solo: true },
 ];
+/** Position d'une carte sur la roue : 0 = au centre, négatif à gauche ; bornée à ±3 (hors champ). */
+const fanSlot = (k: number, spin: number) => {
+  const n = FAN.length;
+  const rel = (((k - spin) % n) + n) % n;
+  const slot = rel <= n / 2 ? rel : rel - n;
+  return Math.max(-3, Math.min(3, slot));
+};
 
 /** Métiers qui défilent dans la promesse du héros (« Votre … , en pleine lumière »). */
 const HERO_WORDS = ['restaurant', 'salon', 'barbershop', 'boutique', 'pâtisserie', 'gym', 'maquis'];
 const HERO_CYCLE = 'Être vu • Attirer • Convertir • Fidéliser • ';
 
-const SECTORS_LINE = ['Restaurants & maquis', 'Salons de beauté', 'Barbershops', 'Salles de sport & Pilates', 'Boutiques & prêt-à-porter', 'Pâtisseries', 'Épiceries', 'Couture'];
+const SECTORS_LINE = ['Restaurants & maquis', 'Salons de beauté', 'Barbershops', 'Salles de sport & Pilates', 'Boutiques & prêt-à-porter', 'Pâtisseries', 'Épiceries', 'Traiteurs', 'Couture', 'Photographes', 'Coiffeuses à domicile', 'Coachs & formateurs', 'Consultants', 'Créateurs de marque'];
 
-/** Ce que l'on livre, métier par métier. */
-const TRADES = [
+/** Ce que l'on livre, métier par métier, avec une mini-démo animée adaptée (cf. TradeDemo).
+    Photos : mêmes ids Unsplash vérifiés que la roue des secteurs. */
+const TRADES: { id: string; tab: string; title: string; photo: string; alt: string; items: string[]; demo: Demo }[] = [
   {
     id: 'resto',
     tab: 'Restaurant',
@@ -44,30 +63,106 @@ const TRADES = [
     photo: img('1636447155412-d57350005073', 1200),
     alt: 'Cuisinier au grill dans un restaurant',
     items: ['Photos et vidéos des plats, prêtes pour les statuts', 'Menu et commandes directement sur WhatsApp', 'Fiche Google Maps et avis clients soignés', 'Le plat du jour diffusé chaque matin'],
+    demo: { kind: 'chat', contact: 'Chez Mama Grill', msgs: [{ text: 'Bonsoir, il reste du poulet DG ?' }, { me: true, text: 'Oui ! 2 portions encore. Livraison en 25 min à Bonamoussadi.' }, { text: 'Je prends les 2 🙏' }], done: 'Commande confirmée · 9 000 FCFA' },
+  },
+  {
+    id: 'patisserie',
+    tab: 'Pâtisserie',
+    title: 'Des gâteaux qu’on commande en les voyant passer.',
+    photo: img('1610851467843-fe4a65aea9c0', 1200),
+    alt: 'Pâtissier décorant des cupcakes',
+    items: ['Vidéos de décoration en accéléré, très partagées', 'Commandes de gâteaux d’anniversaire sur WhatsApp', 'Galerie des créations avec les prix', 'Acompte par Mobile Money avant la préparation'],
+    demo: { kind: 'chat', contact: 'Douceurs d’Akwa', msgs: [{ text: 'Un gâteau 20 parts pour samedi, thème bleu ?' }, { me: true, text: 'C’est noté ! 35 000 FCFA, acompte de 10 000 par MoMo.' }, { text: 'Acompte envoyé ✅' }], done: 'Commande réservée pour samedi' },
+  },
+  {
+    id: 'traiteur',
+    tab: 'Traiteur',
+    title: 'Vos plats faits maison, connus bien au-delà du quartier.',
+    photo: img('1698827623494-c4e1196ba0ca', 1200),
+    alt: 'Cuisinière souriante devant ses marmites',
+    items: ['Le menu de la semaine en statut chaque lundi', 'Devis rapides pour mariages et événements', 'Avis et photos de clients satisfaits', 'Liste de clients fidèles relancée par WhatsApp'],
+    demo: { kind: 'chat', contact: 'Saveurs de Maman', msgs: [{ text: 'Vous faites un mariage de 150 personnes ?' }, { me: true, text: 'Oui ! Ndolé, poulet braisé, beignets. Je vous envoie le devis.' }], done: 'Devis envoyé · 1 350 000 FCFA' },
   },
   {
     id: 'salon',
-    tab: 'Salon & barber',
+    tab: 'Salon de coiffure',
     title: 'Chaque coiffure devient votre meilleure publicité.',
-    photo: img('1653758265969-b048bb0b328a', 1200),
-    alt: 'Barbier et son client dans un barbershop',
+    photo: img('1762745103094-6760fab8eb50', 1200),
+    alt: 'Cliente dans un salon de coiffure',
     items: ['Avant / après filmés en Reels et TikTok', 'Prise de rendez-vous en ligne, sans appels', 'Catalogue des coiffures avec les prix', 'Rappel WhatsApp la veille du rendez-vous'],
+    demo: { kind: 'reveal', caption: 'Knotless mi-dos · 4 h · 25 000 FCFA' },
   },
   {
-    id: 'fitness',
+    id: 'barber',
+    tab: 'Barbershop',
+    title: 'Le dégradé parfait, vu par tout le quartier.',
+    photo: img('1567894340315-735d7c361db0', 1200),
+    alt: 'Barbier coupant les cheveux d’un client',
+    items: ['Reels de coupes en 15 secondes, au bon rythme', 'File d’attente et rendez-vous sur WhatsApp', 'Carte de fidélité : la 10e coupe offerte', 'Tendances de coupes chaque semaine'],
+    demo: { kind: 'reel', caption: 'Le dégradé du samedi ✂️', views: 18400, likes: 2300 },
+  },
+  {
+    id: 'tresses',
+    tab: 'Tresses à domicile',
+    title: 'Un agenda plein, sans passer la journée au téléphone.',
+    photo: img('1632828172055-942e6b7dd511', 1200),
+    alt: 'Femme aux tresses rousses',
+    items: ['Portfolio de vos tresses, rangé par style', 'Réservation des créneaux en ligne', 'Acompte qui évite les rendez-vous oubliés', 'Zones de déplacement et tarifs clairs'],
+    demo: { kind: 'slots', title: 'Samedi · Makepe', slots: ['8 h', '10 h', '12 h', '14 h', '16 h', '18 h'], done: 'Journée complète' },
+  },
+  {
+    id: 'sport',
     tab: 'Sport & Pilates',
     title: 'Des cours pleins, des membres qui reviennent.',
-    photo: img('1717500251741-cdbc93342d5a', 1200),
-    alt: 'Femme en séance de Pilates sur reformer',
+    photo: img('1635863872991-040c52b4cfbe', 1200),
+    alt: 'Coach sportive en tenue orange',
     items: ['Vidéos de séances qui donnent envie d’essayer', 'Réservation des cours et des places', 'Abonnements présentés clairement', 'Relance des membres qui ne viennent plus'],
+    demo: { kind: 'slots', title: 'Pilates · mardi 18 h', slots: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], done: 'Cours complet · liste d’attente ouverte' },
   },
   {
     id: 'boutique',
     tab: 'Boutique',
     title: 'Votre vitrine ouverte jour et nuit, dans la poche du client.',
+    photo: img('1687422808311-a776f467a468', 1200),
+    alt: 'Commerçante au comptoir de sa boutique',
+    items: ['Shooting produits simple et lumineux', 'Catalogue WhatsApp toujours à jour', 'Paiement Mobile Money (Orange Money, MoMo)', 'Annonce des nouveaux arrivages'],
+    demo: { kind: 'catalog', items: [{ name: 'Robe wax Ndop', price: '18 000' }, { name: 'Sac en raphia', price: '12 500' }, { name: 'Sandales cuir', price: '9 000' }], done: 'Payé par Orange Money' },
+  },
+  {
+    id: 'marche',
+    tab: 'Épicerie & marché',
+    title: 'Vos clients savent ce qui est arrivé avant d’arriver.',
     photo: img('1585540083814-ea6ee8af9e4f', 1200),
     alt: 'Commerçante devant son étal au marché',
-    items: ['Shooting produits simple et lumineux', 'Catalogue WhatsApp toujours à jour', 'Paiement Mobile Money (Orange Money, MoMo)', 'Annonce des nouveaux arrivages'],
+    items: ['Arrivages du jour en statut WhatsApp', 'Commandes à préparer avant le passage', 'Livraison de quartier organisée', 'Promotions de fin de semaine'],
+    demo: { kind: 'catalog', items: [{ name: 'Plantain mûr · régime', price: '3 500' }, { name: 'Huile rouge · 1 L', price: '1 500' }, { name: 'Poisson fumé · lot', price: '5 000' }], done: 'Commande prête à 17 h' },
+  },
+  {
+    id: 'photographe',
+    tab: 'Photographe',
+    title: 'Votre talent vu par ceux qui vont réserver.',
+    photo: img('1649532349871-b5b10b5ab9c4', 1200),
+    alt: 'Photographe souriante, appareil à la main',
+    items: ['Coulisses des shootings en Reels', 'Portfolio en ligne par type de séance', 'Forfaits mariage, famille, entreprise', 'Réservation des dates avec acompte'],
+    demo: { kind: 'reel', caption: 'Shooting mariage à Kribi · coulisses', views: 24700, likes: 3100 },
+  },
+  {
+    id: 'coach',
+    tab: 'Coach & formateur',
+    title: 'Une expertise visible, des inscriptions qui suivent.',
+    photo: img('1573497019418-b400bb3ab074', 1200),
+    alt: 'Femme souriante assise, lunettes',
+    items: ['Conseils courts filmés, une idée par vidéo', 'Page d’inscription à vos sessions', 'Témoignages d’anciens participants', 'Relances WhatsApp avant chaque session'],
+    demo: { kind: 'growth', label: 'Inscrits à la session de juin', to: 42, bars: [18, 26, 31, 44, 58, 72, 90] },
+  },
+  {
+    id: 'createur',
+    tab: 'Créatrice de marque',
+    title: 'Une marque qu’on reconnaît au premier coup d’œil.',
+    photo: img('1611432579402-7037e3e2c1e4', 1200),
+    alt: 'Entrepreneure en blazer jaune, tablette en main',
+    items: ['Ligne éditoriale et identité de vos contenus', 'Lancements de collection en teasing', 'Collaborations avec des créateurs locaux', 'Suivi des abonnés et des ventes'],
+    demo: { kind: 'growth', label: 'Abonnés gagnés ce mois-ci', to: 1240, bars: [22, 30, 28, 46, 52, 70, 94] },
   },
 ];
 
@@ -78,7 +173,7 @@ const PLANS = [
     name: 'Présence',
     price: '75 000',
     pitch: 'Être trouvé et faire bonne impression.',
-    items: ['-30 % sur Ozirus OS', 'Fiche Google Maps optimisée', 'WhatsApp Business avec catalogue', '1 shooting photo par mois', '8 publications par mois'],
+    items: ['Un accès à CDC Studio, votre espace de suivi', 'Fiche Google Maps optimisée', 'WhatsApp Business avec catalogue', '1 shooting photo par mois', '8 publications par mois'],
   },
   {
     id: 'croissance',
@@ -129,6 +224,8 @@ export default function CdcPage() {
   const [scrolled, setScrolled] = useState(false);
   const [word, setWord] = useState(0);
   const [leaving, setLeaving] = useState(false);
+  const [spin, setSpin] = useState(0);
+  const [fanPaused, setFanPaused] = useState(false);
 
   // Promesse du héros : le métier change toutes les 2,4 s (sortie floue, puis entrée floue).
   useEffect(() => {
@@ -156,7 +253,16 @@ export default function CdcPage() {
   };
 
   const isActive = (id: string) => PAGES[active]?.id === id;
+  const secteursOn = isActive('secteurs') || !paged;
+
+  // Roue des secteurs : un cran toutes les 2,6 s quand la page est visible (pause au survol).
+  useEffect(() => {
+    if (!secteursOn || fanPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => setSpin(v => v + 1), 2600);
+    return () => window.clearInterval(id);
+  }, [secteursOn, fanPaused]);
   const current = TRADES[trade];
+  const metiersOn = isActive('metiers') || !paged;
 
   return (
     <div className={styles.page}>
@@ -200,8 +306,8 @@ export default function CdcPage() {
               </span>
             </h1>
             <p className={styles.heroLead}>
-              Restaurants, salons, salles de sport, boutiques : Ozirus crée les contenus, la page et le parcours
-              WhatsApp qui transforment les curieux en clients fidèles.
+              Restaurants, salons, boutiques ou entrepreneurs indépendants : Ozirus crée les contenus, la page et le
+              parcours WhatsApp qui transforment les curieux en clients fidèles.
             </p>
             <button type="button" className={styles.ghostBtn} onClick={() => openWhatsApp()}>
               Avancer avec <strong>Ozirus</strong>
@@ -223,15 +329,29 @@ export default function CdcPage() {
         {/* ══ 02 · Secteurs ══ */}
         <section id="secteurs" data-page className={`${styles.section} ${styles.dark}`} data-active={isActive('secteurs') || !paged ? '' : undefined}>
           <div className={styles.container}>
-            <div className={styles.fan}>
-              {FAN.map((f, i) => (
-                <figure key={f.label} className={styles.fanCard} style={{ ['--i' as string]: i - (FAN.length - 1) / 2 }}>
-                  <img src={f.src} alt={f.alt} loading="lazy" />
-                  <figcaption>{f.label}</figcaption>
-                </figure>
-              ))}
+            <div className={styles.fan} data-spinning={spin ? '' : undefined} onMouseEnter={() => setFanPaused(true)} onMouseLeave={() => setFanPaused(false)}>
+              {FAN.map((f, k) => {
+                const slot = fanSlot(k, spin);
+                return (
+                  <figure
+                    key={f.label}
+                    className={styles.fanCard}
+                    style={{ ['--i' as string]: slot, zIndex: 10 - Math.abs(slot) }}
+                    data-d={Math.abs(slot)}
+                    aria-hidden={Math.abs(slot) > 2}
+                    onClick={() => setSpin(v => v + slot)}
+                  >
+                    <img src={f.src} alt={f.alt} loading="lazy" />
+                    <figcaption>
+                      {f.solo && <small>Indépendant</small>}
+                      {f.label}
+                    </figcaption>
+                  </figure>
+                );
+              })}
             </div>
-            <p className={styles.fanCaption}>Un look moderne pour<br />les business du quotidien</p>
+            <p className={styles.fanCaption}>Un look moderne pour{' '}<br />les business du quotidien</p>
+            <p className={styles.fanSub}>Commerces, PME et entrepreneurs indépendants</p>
             <div className={styles.marquee} aria-label="Secteurs accompagnés">
               <div className={styles.marqueeTrack}>
                 {[...SECTORS_LINE, ...SECTORS_LINE].map((s, i) => <span key={i} aria-hidden={i >= SECTORS_LINE.length}>{s}</span>)}
@@ -266,7 +386,7 @@ export default function CdcPage() {
         </section>
 
         {/* ══ 04 · Par métier ══ */}
-        <section id="metiers" data-page className={`${styles.section} ${styles.dark}`}>
+        <section id="metiers" data-page className={`${styles.section} ${styles.dark}`} data-active={metiersOn ? '' : undefined}>
           <div className={`${styles.container} ${styles.trades}`}>
             <div className={styles.tradesCopy}>
               <h2 className={styles.h2}>Ce qu’on fait,<br /><span>selon votre métier.</span></h2>
@@ -303,6 +423,7 @@ export default function CdcPage() {
               {TRADES.map((t, i) => (
                 <img key={t.id} src={t.photo} alt={t.alt} loading="lazy" data-on={i === trade ? '' : undefined} />
               ))}
+              {metiersOn && <TradeDemo key={current.id} demo={current.demo} photo={current.photo} run={metiersOn} />}
             </div>
           </div>
         </section>
@@ -336,10 +457,11 @@ export default function CdcPage() {
             </div>
             <div className={styles.osBand}>
               <span className={styles.osIcon}><LayoutDashboard size={20} /></span>
-              <span className={styles.osDeal}>-30 %</span>
+              <span className={styles.osDeal}>Inclus</span>
               <p>
-                <strong>Sur Ozirus OS, pour tous nos clients CDC.</strong> Notre logiciel pour tout suivre au même
-                endroit : commandes, réservations, stock, clients et résultats de vos contenus.
+                <strong>Un accès à CDC Studio, pour tous nos clients CDC.</strong> C’est votre espace en ligne pour suivre
+                notre travail : tournages à venir, vidéos en montage, publications programmées, idées du mois, vues et
+                résultats, et le bilan mensuel. Vous et votre équipe voyez tout avancer, en temps réel.
               </p>
             </div>
           </div>
