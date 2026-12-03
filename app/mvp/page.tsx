@@ -47,6 +47,10 @@ const OFFERS = [
   },
 ];
 
+// Promo en cours : prix barré + prix remisé sur les deux offres. `percent: 0` coupe la promo.
+const PROMO = { percent: 30 };
+const promoPrice = (price: number) => Math.round(price * (1 - PROMO.percent / 100));
+
 // Lecteur Mux (streaming adaptatif HLS) : chargé seulement au clic sur « Play », hors du bundle initial.
 const MuxPlayer = dynamic(() => import('@mux/mux-player-react'), { ssr: false });
 
@@ -57,14 +61,15 @@ const MuxPlayer = dynamic(() => import('@mux/mux-player-react'), { ssr: false })
 // copier le « Playback ID » d'une politique **public**.
 const VIDEO = {
   muxPlaybackId: '',
-  src: '',
+  // Hébergée sur Cloudinary (compte ndougssa-palace), compressée à 86 Mo, 1080p.
+  src: 'https://res.cloudinary.com/tjzy52kn/video/upload/v1796291746/ozirus/mvp-presentation.mp4',
   youtubeId: '',
   // Vide + Mux : la vignette de l'asset Mux est utilisée.
-  poster: '',
+  poster: 'https://res.cloudinary.com/tjzy52kn/video/upload/so_1,w_1600/ozirus/mvp-presentation.jpg',
   // Sous-titres WebVTT (ex. '/videos/mvp.fr.vtt'), utilisés par le lecteur natif.
   captions: '',
   photo: '',
-  duration: '',
+  duration: '4:57',
   chapters: ['Qui je suis', 'Pourquoi un CTO', 'Ma méthode avec l\'IA', 'Les deux formats'],
 };
 
@@ -1319,11 +1324,17 @@ export default function MvpOfferPage() {
 
               <motion.div className="mvp-rise" style={{ animationDelay: '0.85s', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
                 <span style={{ fontFamily: DISPLAY, fontSize: 'clamp(2.2rem, 5vw, 3.2rem)', fontWeight: 600, letterSpacing: '-0.02em' }}>
-                  À partir de {eur(OFFERS[0].price)}
+                  À partir de {eur(promoPrice(OFFERS[0].price))}
                 </span>
+                {PROMO.percent > 0 && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                    <s style={{ fontSize: 20, color: FAINT, fontWeight: 500 }}>{eur(OFFERS[0].price)}</s>
+                    <span style={{ padding: '5px 10px', borderRadius: 999, background: RED, color: '#fff', fontSize: 13, fontWeight: 700 }}>-{PROMO.percent} %</span>
+                  </span>
+                )}
               </motion.div>
               <motion.p className="mvp-rise" style={{ animationDelay: '1s', fontSize: 14, color: FAINT, marginTop: 10 }}>
-                Sprint 15 jours : {eur(OFFERS[0].price)} HT · MVP complet 30 jours : {eur(OFFERS[1].price)} HT
+                Sprint 15 jours : {eur(promoPrice(OFFERS[0].price))} HT · MVP complet 30 jours : {eur(promoPrice(OFFERS[1].price))} HT
               </motion.p>
             </motion.div>
 
@@ -1480,7 +1491,15 @@ export default function MvpOfferPage() {
                   <h3 style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 8 }}>{offer.name}</h3>
                   <p style={{ fontSize: 15, fontWeight: 600, color: INK, marginBottom: 8 }}>{offer.label}</p>
                   <p style={{ minHeight: 50, fontSize: 14, lineHeight: 1.6, color: MUTED, marginBottom: 22 }}>{offer.desc}</p>
-                  <p style={{ fontFamily: DISPLAY, fontSize: 42, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 4 }}>{eur(offer.price)}</p>
+                  <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px 12px', marginBottom: 4 }}>
+                    <p style={{ fontFamily: DISPLAY, fontSize: 42, fontWeight: 600, letterSpacing: '-0.02em' }}>{eur(promoPrice(offer.price))}</p>
+                    {PROMO.percent > 0 && (
+                      <>
+                        <s style={{ fontSize: 18, color: FAINT, fontWeight: 500 }}>{eur(offer.price)}</s>
+                        <span style={{ alignSelf: 'center', padding: '4px 9px', borderRadius: 999, background: RED, color: '#fff', fontSize: 12, fontWeight: 700 }}>-{PROMO.percent} %</span>
+                      </>
+                    )}
+                  </div>
                   <p style={{ fontSize: 12, color: FAINT, marginBottom: 12 }}>Forfait fixe, HT · nombre de projets limité</p>
                   <p style={{ fontSize: 13, lineHeight: 1.5, color: INK, fontWeight: 700, marginBottom: 24 }}>0 % de prise de participation<br /><span style={{ color: MUTED, fontWeight: 500 }}>Vous gardez 100 % de votre capital.</span></p>
                   <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 28px', display: 'grid', gap: 13 }}>

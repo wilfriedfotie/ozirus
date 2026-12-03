@@ -24,14 +24,14 @@ const sfMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'MVP en 15 ou 30 jours — à partir de 3 000 € HT | Ozirus',
+  title: 'MVP en 15 ou 30 jours — -30 % : à partir de 2 100 € HT | Ozirus',
   description:
-    'Votre MVP avec un CTO partenaire : 15 jours à partir de 3 000 € HT ou 30 jours à 5 000 € HT. Une version testable tous les 2 jours, prix fixe, code à votre nom.',
+    'Votre MVP avec un CTO partenaire. -30 % en ce moment : 15 jours à partir de 2 100 € HT (au lieu de 3 000 €) ou 30 jours à 3 500 € HT (au lieu de 5 000 €). Une version testable tous les 2 jours, prix fixe, code à votre nom.',
   alternates: { canonical: 'https://mvp.ozirus.agency' },
   openGraph: {
     title: 'Votre MVP en 15 ou 30 jours, avec un CTO partenaire',
     description:
-      'Un MVP cadré, construit et mis en ligne. Une version testable tous les 2 jours, ajustements inclus jusqu\'à la mise en ligne. 15 jours à 3 000 € HT ou 30 jours à 5 000 € HT.',
+      'Un MVP cadré, construit et mis en ligne. Une version testable tous les 2 jours, ajustements inclus jusqu\'à la mise en ligne. -30 % : 15 jours à 2 100 € HT ou 30 jours à 3 500 € HT.',
     url: 'https://mvp.ozirus.agency',
     siteName: 'Ozirus Agency',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Ozirus — MVP en 15 ou 30 jours' }],
