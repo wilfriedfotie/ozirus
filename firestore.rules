@@ -63,5 +63,18 @@ service cloud.firestore {
     match /lead_messages/{docId} {
       allow read, write: if true;
     }
+
+    // CDC Studio — données partagées entre les appareils de l'équipe.
+    match /cdc_studio_clients/{docId} { allow read, write: if true; }
+    match /cdc_studio_creators/{docId} { allow read, write: if true; }
+    match /cdc_studio_videos/{docId} { allow read, write: if true; }
+    match /cdc_studio_metrics/{docId} { allow read, write: if true; }
+    match /cdc_studio_hooks/{docId} { allow read, write: if true; }
+    match /cdc_studio_tests/{docId} { allow read, write: if true; }
+    match /cdc_studio_shoots/{docId} { allow read, write: if true; }
+    match /cdc_studio_accounts/{docId} { allow read, write: if true; }
+    match /cdc_studio_posts/{docId} { allow read, write: if true; }
+    match /cdc_studio_niche/{docId} { allow read, write: if true; }
+    match /cdc_studio_plans/{docId} { allow read, write: if true; }
   }
 }

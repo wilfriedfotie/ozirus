@@ -5,7 +5,7 @@
 // orange brûlé granuleux, flou de mouvement, noir profond, cartes photo inclinées.
 // Grand écran : pagination section par section (usePagedScroll de la home, header flottant → offset 0).
 
-import { ArrowUpRight, LayoutDashboard, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, BarChart3, Bot, CalendarDays, Clapperboard, FileText, Flame, LayoutDashboard, MapPin, MessageCircle, Radar, Sparkles, Store } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { usePagedScroll } from '@/components/home/usePagedScroll';
 import styles from './cdc.module.css';
@@ -24,8 +24,8 @@ const PHOTOS = {
 /** Roue de cartes de la page « Secteurs » : commerces (PME) et entrepreneurs indépendants
     (`solo`), alternés. Photos Unsplash de vraies scènes afro, vérifiées une à une. */
 const FAN = [
-  { src: img('1636447155412-d57350005073', 600), label: 'Restaurant & maquis', alt: 'Cuisinier au grill dans un restaurant' },
-  { src: img('1709837167686-a2e33aad1bf0', 600), label: 'Traiteur à domicile', alt: 'Cheffe en toque préparant une pâte', solo: true },
+  { src: img('1566554273541-37a9ca77b91f', 600), label: 'Restaurant & maquis', alt: 'Chef en tenue dressant un plat dans une cuisine professionnelle' },
+  { src: img('1742436448781-fe5eb077abd4', 600), label: 'Traiteur & événements', alt: 'Buffet traiteur dressé sous cloches argentées', solo: true },
   { src: img('1762745103094-6760fab8eb50', 600), label: 'Salon de coiffure', alt: 'Cliente dans un salon de coiffure' },
   { src: img('1649532349871-b5b10b5ab9c4', 600), label: 'Photographe', alt: 'Photographe souriante, appareil à la main', solo: true },
   { src: img('1635863872991-040c52b4cfbe', 600), label: 'Salle de sport', alt: 'Coach sportive en tenue orange' },
@@ -33,10 +33,10 @@ const FAN = [
   { src: img('1567894340315-735d7c361db0', 600), label: 'Barbershop', alt: 'Barbier coupant les cheveux d’un client' },
   { src: img('1563132337-f159f484226c', 600), label: 'Consultante', alt: 'Femme en blazer orange, bras croisés', solo: true },
   { src: img('1610851467843-fe4a65aea9c0', 600), label: 'Pâtisserie', alt: 'Pâtissier décorant des cupcakes' },
-  { src: img('1698827623494-c4e1196ba0ca', 600), label: 'Plats faits maison', alt: 'Cuisinière souriante devant ses marmites', solo: true },
+  { src: img('1674762734613-071186dae644', 600), label: 'Plats faits maison', alt: 'Cuisinière servant ses plats, lumière chaude', solo: true },
   { src: img('1687422808311-a776f467a468', 600), label: 'Boutique', alt: 'Commerçante au comptoir de sa boutique' },
   { src: img('1611432579402-7037e3e2c1e4', 600), label: 'Créatrice de marque', alt: 'Entrepreneure en blazer jaune, tablette en main', solo: true },
-  { src: img('1585540083814-ea6ee8af9e4f', 600), label: 'Marché & épicerie', alt: 'Commerçante devant son étal au marché' },
+  { src: img('1773858440696-f16e86f2af4a', 600), label: 'Marché & épicerie', alt: 'Commerçante en robe satinée devant son étal de fruits' },
   { src: img('1573497019418-b400bb3ab074', 600), label: 'Coach & formatrice', alt: 'Femme souriante assise, lunettes', solo: true },
 ];
 /** Position d'une carte sur la roue : 0 = au centre, négatif à gauche ; bornée à ±3 (hors champ). */
@@ -60,8 +60,8 @@ const TRADES: { id: string; tab: string; title: string; photo: string; alt: stri
     id: 'resto',
     tab: 'Restaurant',
     title: 'Des plats qui donnent faim avant même d’arriver.',
-    photo: img('1636447155412-d57350005073', 1200),
-    alt: 'Cuisinier au grill dans un restaurant',
+    photo: img('1566554273541-37a9ca77b91f', 1200),
+    alt: 'Chef en tenue dressant un plat dans une cuisine professionnelle',
     items: ['Photos et vidéos des plats, prêtes pour les statuts', 'Menu et commandes directement sur WhatsApp', 'Fiche Google Maps et avis clients soignés', 'Le plat du jour diffusé chaque matin'],
     demo: { kind: 'chat', contact: 'Chez Mama Grill', msgs: [{ text: 'Bonsoir, il reste du poulet DG ?' }, { me: true, text: 'Oui ! 2 portions encore. Livraison en 25 min à Bonamoussadi.' }, { text: 'Je prends les 2 🙏' }], done: 'Commande confirmée · 9 000 FCFA' },
   },
@@ -78,8 +78,8 @@ const TRADES: { id: string; tab: string; title: string; photo: string; alt: stri
     id: 'traiteur',
     tab: 'Traiteur',
     title: 'Vos plats faits maison, connus bien au-delà du quartier.',
-    photo: img('1698827623494-c4e1196ba0ca', 1200),
-    alt: 'Cuisinière souriante devant ses marmites',
+    photo: img('1674762734613-071186dae644', 1200),
+    alt: 'Cuisinière servant ses plats, lumière chaude',
     items: ['Le menu de la semaine en statut chaque lundi', 'Devis rapides pour mariages et événements', 'Avis et photos de clients satisfaits', 'Liste de clients fidèles relancée par WhatsApp'],
     demo: { kind: 'chat', contact: 'Saveurs de Maman', msgs: [{ text: 'Vous faites un mariage de 150 personnes ?' }, { me: true, text: 'Oui ! Ndolé, poulet braisé, beignets. Je vous envoie le devis.' }], done: 'Devis envoyé · 1 350 000 FCFA' },
   },
@@ -132,8 +132,8 @@ const TRADES: { id: string; tab: string; title: string; photo: string; alt: stri
     id: 'marche',
     tab: 'Épicerie & marché',
     title: 'Vos clients savent ce qui est arrivé avant d’arriver.',
-    photo: img('1585540083814-ea6ee8af9e4f', 1200),
-    alt: 'Commerçante devant son étal au marché',
+    photo: img('1773858440696-f16e86f2af4a', 1200),
+    alt: 'Commerçante en robe satinée devant son étal de fruits',
     items: ['Arrivages du jour en statut WhatsApp', 'Commandes à préparer avant le passage', 'Livraison de quartier organisée', 'Promotions de fin de semaine'],
     demo: { kind: 'catalog', items: [{ name: 'Plantain mûr · régime', price: '3 500' }, { name: 'Huile rouge · 1 L', price: '1 500' }, { name: 'Poisson fumé · lot', price: '5 000' }], done: 'Commande prête à 17 h' },
   },
@@ -172,31 +172,48 @@ const PLANS = [
     id: 'presence',
     name: 'Présence',
     price: '75 000',
-    pitch: 'Être trouvé et faire bonne impression.',
-    items: ['Un accès à CDC Studio, votre espace de suivi', 'Fiche Google Maps optimisée', 'WhatsApp Business avec catalogue', '1 shooting photo par mois', '8 publications par mois'],
+    pitch: 'Être trouvé, inspirer confiance, recevoir des demandes.',
+    replaces: 'Un photographe et un gestionnaire de pages, en un seul abonnement.',
+    items: ['Un accès à CDC Studio, votre espace de suivi', 'Fiche Google Maps optimisée et avis clients', 'WhatsApp Business avec catalogue', '1 shooting photo par mois', '4 statuts vidéo par mois, filmés pendant le shooting', '8 publications par mois'],
   },
   {
     id: 'croissance',
     name: 'Croissance',
     price: '150 000',
     pitch: 'Attirer chaque mois de nouveaux clients.',
+    replaces: 'Ajoute le vidéaste et le monteur, guidés par ce qui marche dans votre niche.',
     featured: true,
-    items: ['Tout Présence, plus :', '4 vidéos Reels / TikTok par mois', 'Page web de votre entreprise', 'Gestion de vos pages et réponses aux messages', 'Rapport mensuel des résultats'],
+    items: ['Tout Présence, plus :', '4 vidéos Reels / TikTok montées par mois', 'Accroches testées : on garde celles qui retiennent', 'Page web de votre entreprise', 'Gestion de vos pages et réponses aux messages', 'Bilan mensuel des résultats'],
   },
   {
     id: 'pilote',
     name: 'Pilote auto',
     price: '250 000',
     pitch: 'Vendre et réserver, même quand vous êtes occupé.',
-    items: ['Tout Croissance, plus :', 'Assistant IA WhatsApp : commandes et rendez-vous', 'Réservation en ligne', 'Campagnes publicitaires gérées'],
+    replaces: 'Ajoute le standard WhatsApp et la gestion de vos publicités.',
+    items: ['Tout Croissance, plus :', 'Assistant IA WhatsApp : commandes et rendez-vous', 'Réservation en ligne', 'Campagnes publicitaires gérées', 'Veille de vos concurrents chaque mois'],
   },
 ];
 
+/** Ce qui distingue CDC d'un simple prestataire de posts : la méthode outillée par CDC Studio. */
 const STEPS = [
-  ['01', 'Votre histoire', 'On clarifie ce qui vous rend unique et le message que vos clients doivent retenir.'],
-  ['02', 'Votre contenu', 'Photos, vidéos et publications produites sur place, à votre image, au rythme qui vous convient.'],
-  ['03', 'Vos demandes', 'Page, WhatsApp et relances : chaque curieux sait comment commander ou réserver.'],
+  ['01', 'On regarde ce qui marche', 'Avant de filmer, on étudie votre niche ici, en Afrique et dans le monde : les formats et les accroches qui font réagir vos clients.'],
+  ['02', 'On teste, on garde le meilleur', 'Chaque vidéo part avec des accroches testées. On mesure ce qui retient l’attention et on refait ce qui fonctionne.'],
+  ['03', 'Vous voyez les résultats', 'Dans CDC Studio : planning, vidéos, vues et messages reçus, puis un bilan clair chaque mois. Aucun travail invisible.'],
 ];
+
+const STUDIO_ITEMS = [
+  { label: 'Vues', value: '12,4 k', detail: '30 derniers jours', tone: 'orange' },
+  { label: 'Rétention', value: '68 %', detail: 'À 3 secondes', tone: 'violet' },
+  { label: 'Leads', value: '34', detail: 'WhatsApp & réservations', tone: 'green' },
+  { label: 'Vidéos', value: '8', detail: 'Publiées ce mois-ci', tone: 'blue' },
+];
+
+const STUDIO_NAV = [
+  ['Studio', LayoutDashboard], ['Idées du mois', Sparkles], ['Terrain', MapPin], ['Labo à hooks', Flame],
+  ['Vidéos', Clapperboard], ['Publication', CalendarDays], ['Analytics', BarChart3], ['Veille de niche', Radar],
+  ['Bilan', FileText], ['Ozia', Bot], ['Fiche client', Store],
+] as const;
 
 const PAGES = [
   { id: 'accueil', label: 'Accueil' },
@@ -204,6 +221,7 @@ const PAGES = [
   { id: 'offre', label: 'L’offre' },
   { id: 'metiers', label: 'Par métier' },
   { id: 'tarifs', label: 'Tarifs' },
+  { id: 'studio', label: 'CDC Studio' },
   { id: 'methode', label: 'Méthode' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -212,6 +230,7 @@ const NAV_LINKS = [
   { id: 'secteurs', label: 'Secteurs' },
   { id: 'metiers', label: 'Par métier' },
   { id: 'tarifs', label: 'Tarifs' },
+  { id: 'studio', label: 'CDC Studio' },
   { id: 'methode', label: 'Méthode' },
 ];
 
@@ -433,7 +452,7 @@ export default function CdcPage() {
           <div className={styles.container}>
             <div className={styles.plansHead}>
               <h2 className={styles.h2}>Des formules claires,<br /><span>pour chaque étape.</span></h2>
-              <p className={styles.plansNote}>Prix mensuels en FCFA. Le budget publicitaire (Facebook, Instagram, TikTok) est réglé à part, directement par vous.</p>
+              <p className={styles.plansNote}>Prix mensuels en FCFA, engagement de 3 mois : le temps que les résultats se voient. Le budget publicitaire (Facebook, Instagram, TikTok) est réglé à part, directement par vous.</p>
             </div>
             <div className={styles.plans}>
               {PLANS.map(p => (
@@ -443,6 +462,7 @@ export default function CdcPage() {
                     {p.featured && <span className={styles.planBadge}>Recommandée</span>}
                   </div>
                   <p className={styles.planPitch}>{p.pitch}</p>
+                  <p className={styles.planReplaces}>{p.replaces}</p>
                   <p className={styles.planPrice}><strong>{p.price}</strong> FCFA<span>/mois</span></p>
                   <ul>{p.items.map(it => <li key={it}>{it}</li>)}</ul>
                   <button
@@ -467,7 +487,63 @@ export default function CdcPage() {
           </div>
         </section>
 
-        {/* ══ 06 · Méthode ══ */}
+        {/* ══ 06 · CDC Studio ══ */}
+        <section id="studio" data-page className={`${styles.section} ${styles.dark}`} data-active={isActive('studio') || !paged ? '' : undefined}>
+          <div className={`${styles.container} ${styles.studioGrid}`}>
+            <div className={styles.studioCopy}>
+              <p className={styles.eyebrow}>Votre espace CDC</p>
+              <h2 className={styles.h2}>Tout ce qui avance,<br /><span>au même endroit.</span></h2>
+              <p className={styles.studioLead}>
+                CDC Studio vous permet de suivre notre travail sans courir après les nouvelles. Vous voyez ce qui est
+                prévu, ce qui est en cours et ce qui fonctionne — au même endroit, avec votre équipe.
+              </p>
+              <ul className={styles.studioList}>
+                <li><span className={styles.studioDot} />Planning des tournages et prochaines actions</li>
+                <li><span className={styles.studioDot} />Vidéos en montage et publications programmées</li>
+                <li><span className={styles.studioDot} />Idées de contenus, vues et bilan mensuel</li>
+              </ul>
+              <button type="button" className={styles.lightBtn} onClick={() => openWhatsApp('Bonjour Ozirus, je souhaite découvrir CDC Studio pour mon entreprise.')}>Découvrir CDC Studio <ArrowUpRight size={16} /></button>
+            </div>
+            <div className={styles.studioWindow} aria-label="Aperçu de CDC Studio">
+              <div className={styles.studioWindowTop}>
+                <span className={styles.studioBrand}><span className={styles.studioBrandMark}>C</span> CDC STUDIO</span>
+                <span className={styles.studioStatus}><i /> En ligne</span>
+              </div>
+              <div className={styles.studioShell}>
+                <aside className={styles.studioSide}>
+                  <div className={styles.studioSideClient}><span>M</span><strong>Maquis Chez Tantine</strong><small>Restaurant · Douala</small></div>
+                  <nav>{STUDIO_NAV.map(([label, Icon], i) => <div key={label} className={styles.studioNavItem} data-current={i === 0 ? '' : undefined}><Icon size={12} />{label}</div>)}</nav>
+                  <div className={styles.studioSideFoot}><i /> En ligne</div>
+                </aside>
+                <div className={styles.studioWindowBody}>
+                  <div className={styles.studioWelcome}>
+                    <div><small>TABLEAU DE BORD</small><strong>Maquis Chez Tantine</strong><em>Objectif du mois : remplir le samedi soir</em></div>
+                    <span className={styles.studioMonth}>30 DERNIERS JOURS</span>
+                  </div>
+                  <div className={styles.studioCards}>
+                    {STUDIO_ITEMS.map(item => (
+                      <article key={item.label} className={styles.studioCard} data-tone={item.tone}>
+                        <span>{item.label}</span><strong>{item.value}</strong><small>{item.detail}</small>
+                      </article>
+                    ))}
+                  </div>
+                  <div className={styles.studioLowerGrid}>
+                    <div className={styles.studioTimeline}>
+                      <div className={styles.studioTimelineHead}><strong>Prochains tournages</strong><span>Voir tout</span></div>
+                      <div className={styles.studioActivity}><i data-kind="shoot" /><span><strong>Samedi · 17:00</strong><small>Maquis Chez Tantine, Akwa</small></span><b data-planned>Prévu</b></div>
+                    </div>
+                    <div className={styles.studioTimeline}>
+                      <div className={styles.studioTimelineHead}><strong>Top vidéos · 30 j</strong><span>Analytics</span></div>
+                      <div className={styles.studioActivity}><i data-kind="video" /><span><strong>Le secret du poulet DG</strong><small>Instagram · 4,8 k vues</small></span><b>+28 %</b></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ══ 07 · Méthode ══ */}
         <section id="methode" data-page className={`${styles.section} ${styles.dark}`} data-active={isActive('methode') || !paged ? '' : undefined}>
           <div className={styles.container}>
             <h2 className={styles.h2}>Pas seulement<br /><span>de belles images.</span></h2>
@@ -483,7 +559,7 @@ export default function CdcPage() {
           </div>
         </section>
 
-        {/* ══ 07 · Contact ══ */}
+        {/* ══ 08 · Contact ══ */}
         <section id="contact" data-page className={`${styles.section} ${styles.cta}`}>
           <div aria-hidden className={styles.grain} />
           <div className={`${styles.container} ${styles.ctaInner}`}>
