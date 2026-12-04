@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  ArrowUpRight,
   Mail,
   MessageCircle,
 } from 'lucide-react';
@@ -228,7 +227,6 @@ export default function HomePage() {
                   <div style={{ fontSize: 'clamp(18px, 1.8vw, 22px)', fontWeight: 500, letterSpacing: '-0.02em', color: '#fff' }}>{s.title}</div>
                   <p style={{ fontSize: 14, lineHeight: 1.6, color: '#A3A3A3', margin: '6px 0 0' }}>{s.body}</p>
                 </div>
-                <ArrowUpRight size={18} className="ozh-service-arrow" />
               </motion.div>
             ))}
           </div>
