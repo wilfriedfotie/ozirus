@@ -30,6 +30,9 @@ const LANDING_ANCHORS: NavAnchor[] = [
   { label: 'Résultats', href: '#realisations' },
 ];
 
+// Lien vers la landing MVP (porteurs de projet IA), affiché sur toutes les pages du site.
+const MVP_LINK: NavAnchor = { label: 'Lancer un projet IA', href: '/mvp' };
+
 export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel, ctaHref: propCtaHref, dark: propDark = false, onContactClick }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -49,14 +52,15 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
 
   const { ctaLabel, ctaHref } = config;
 
-  // Sur la landing page, exactement 3 ancres de la page courante
+  // Sur la landing page : les 3 ancres de la page courante, puis le lien vers l'offre MVP
   const navLinks = isLanding
-    ? (propAnchors ?? LANDING_ANCHORS)
+    ? [...(propAnchors ?? LANDING_ANCHORS), { ...MVP_LINK, href: siteHref(MVP_LINK.href) }]
     : [
         { label: 'Accueil', href: siteHref('/') },
         { label: 'Services', href: siteHref('/#services') },
         { label: 'Produits', href: siteHref('/#produits') },
         { label: 'Résultats', href: siteHref('/#realisations') },
+        { ...MVP_LINK, href: siteHref(MVP_LINK.href) },
       ];
 
   // Une page peut piloter la couleur de la nav (ex. la home : la nav prend la couleur de la page
