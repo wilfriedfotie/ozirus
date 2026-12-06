@@ -42,8 +42,10 @@ Page « Par métier » : 12 métiers (`TRADES`), chacun avec une mini-démo anim
 Positionnement : agence IA pour deux cibles, **PME** (intégration IA, automatisations) **et porteurs de projet IA**
 (lancement de produit, lien vers `/mvp`). **Ozirus OS n'est cité que dans la section Produits.** Pas d'étiquettes
 en « bulles » au-dessus des titres (refusé : « ça fait trop IA »).
-Six pages : `#accueil`, `#secteurs` (`SectorCarousel`), `#services`, `#produits` (`OsStepper`, piloté
-par le secteur choisi dans le carrousel), `#realisations`, `#contact` (+ footer).
+Sept pages : `#accueil`, `#secteurs` (`SectorCarousel`), `#services`, `#produits` (`OsStepper`, piloté
+par le secteur choisi dans le carrousel), `#projet-ia` (passerelle vers `/mvp` : promesses + les deux offres,
+prix et promo lus dans `OFFERS`/`PROMO` de `app/mvp/theme.ts`, source unique partagée avec la landing),
+`#realisations`, `#contact` (+ footer).
 Textes par secteur (dont le **stock**, indispensable pour l'Afrique) : `sectorStory.ts`, avec la photo du carrousel
 (`image` : photo **sans personne**, pas d'icône — demande explicite) ; données simulées : `osData.ts`.
 

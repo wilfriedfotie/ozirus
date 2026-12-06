@@ -8,6 +8,30 @@ export const OFFER = {
   email: 'info.ozirus@gmail.com',
 };
 
+// Les deux formats de l'offre (landing /mvp + section « Projet IA » de la home).
+export const OFFERS = [
+  {
+    days: 15,
+    price: 3000,
+    name: 'Sprint MVP',
+    label: 'Pour valider une idée rapidement',
+    desc: 'Le cœur de votre produit, cadré, construit et mis entre les mains de vos premiers utilisateurs.',
+    features: ['Cadrage du produit et des priorités', 'Une livraison fonctionnelle tous les 2 jours', 'Itérations continues pendant tout le sprint', 'Prototype en ligne dès les premiers jours', 'Code source et accès remis à votre nom'],
+  },
+  {
+    days: 30,
+    price: 5000,
+    name: 'MVP complet',
+    label: 'Pour lancer et commencer à vendre',
+    desc: 'Une première version prête pour vos utilisateurs, vos premiers paiements et vos premiers apprentissages.',
+    features: ['Atelier produit et maquettes UI/UX', 'Une livraison fonctionnelle tous les 2 jours', 'MVP web, mobile ou desktop', 'Authentification, base de données et back-office', 'Itérations continues jusqu’à la mise en ligne', 'Landing page + vidéo de lancement 60 s', 'Mise en production et déploiement', 'Code source et accès remis à votre nom'],
+  },
+];
+
+// Promo en cours (aussi affichée par la section « Projet IA » de la home) : prix barré + prix remisé sur les deux offres. `percent: 0` coupe la promo.
+export const PROMO = { percent: 30 };
+export const promoPrice = (price: number) => Math.round(price * (1 - PROMO.percent / 100));
+
 // Page de réservation (/admin/bookings) qui alimente la modale.
 export const BOOKING_SLUG = 'mvp-appel';
 

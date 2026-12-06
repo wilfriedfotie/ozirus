@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
+  Check,
   Mail,
   MessageCircle,
 } from 'lucide-react';
@@ -13,6 +14,7 @@ import { CarouselSkeleton, NearView, StepperSkeleton, useIdlePrefetch } from '@/
 import { usePagedScroll } from '@/components/home/usePagedScroll';
 import { CAROUSEL } from '@/components/home/sectorStory';
 import type { NavTheme } from '@/components/SharedNav';
+import { OFFERS, PROMO, promoPrice } from '@/app/mvp/theme';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -48,6 +50,7 @@ const PAGES: { id: string; label: string; bg: string; dark: boolean; nav: NavThe
   { id: 'secteurs', label: 'Secteurs', bg: '#F4F4F5', dark: false, nav: { dark: false, bg: 'rgba(244,244,245,0.86)' } },
   { id: 'services', label: 'Services', bg: '#0A0A0A', dark: true, nav: { dark: true, bg: 'rgba(10,10,10,0.86)' } },
   { id: 'produits', label: 'Produits', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
+  { id: 'projet-ia', label: 'Projet IA', bg: '#F3F1FF', dark: false, nav: { dark: false, bg: 'rgba(243,241,255,0.86)' } },
   { id: 'realisations', label: 'Résultats', bg: '#F4F4F5', dark: false, nav: { dark: false, bg: 'rgba(244,244,245,0.86)' } },
   { id: 'contact', label: 'Contact', bg: '#7967FF', dark: true, nav: { dark: true, bg: 'rgba(121,103,255,0.9)', ctaBg: '#fff', ctaColor: '#0A0A0A', accent: '#fff' } },
 ];
@@ -60,6 +63,14 @@ const SERVICES = [
   { title: 'Lancement de projets IA', body: 'Vous avez l’idée : on cadre, on prototype et on met en ligne votre produit IA, avec un CTO partenaire.' },
   { title: 'Logiciels sur mesure', body: 'Plateformes web, SaaS et applications mobiles quand aucun outil du marché ne colle à votre métier.' },
 ];
+
+/* Section « Projet IA » : passerelle vers la landing /mvp (offres et promo partagées via app/mvp/theme.ts). */
+const MVP_PROMISES = [
+  { title: 'Un CTO partenaire', body: 'Il cadre, construit et pilote l’IA de votre produit avec vous.' },
+  { title: 'Une version tous les 2 jours', body: 'Vous testez, on ajuste : le produit avance sous vos yeux.' },
+  { title: '0 % de participation', body: 'Forfait fixe. Le code, les comptes et la société restent à vous.' },
+];
+const eur = (n: number) => `${n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} €`;
 
 const METHOD = ['Diagnostic', 'Prototype', 'Mise en production', 'Suivi'];
 
@@ -244,8 +255,75 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ══ 05 · RÉSULTATS ══ */}
-      <section id="realisations" data-page className="ozh-page" style={{ ['--page-bg' as string]: PAGES[4].bg }}>
+      {/* ══ 05 · PROJET IA (passerelle vers /mvp) ══ */}
+      <section id="projet-ia" data-page className="ozh-page" style={{ ['--page-bg' as string]: PAGES[4].bg }}>
+        <div className="ozh-container ozh-split ozh-mvp">
+          <motion.div {...reveal(0)}>
+            <h2 className="ozh-h2" style={{ fontSize: 'clamp(2.1rem, 3.8vw, 3.1rem)' }}>
+              Vous avez une idée de produit IA&nbsp;?
+              <br />
+              <span style={{ color: '#7967FF' }}>On la met en ligne.</span>
+            </h2>
+            <p className="ozh-lead" style={{ maxWidth: 440 }}>
+              Pour les fondateurs et porteurs de projet : votre MVP cadré, construit et lancé en 15 ou 30 jours,
+              à prix fixe.
+            </p>
+            <ul className="ozh-mvp-list">
+              {MVP_PROMISES.map(p => (
+                <li key={p.title}>
+                  <span className="ozh-mvp-check" aria-hidden><Check size={13} strokeWidth={3} /></span>
+                  <div>
+                    <strong>{p.title}</strong>
+                    <span>{p.body}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <Link href="/mvp" className="ozh-pill-btn ozh-pill-dark">
+              Découvrir l’offre MVP <ArrowRight size={15} />
+            </Link>
+          </motion.div>
+
+          <div className="ozh-mvp-offers">
+            {OFFERS.map((o, i) => (
+              <motion.div key={o.name} {...reveal(0.08 * i)}>
+                <Link href="/mvp#offre" className="ozh-mvp-card" data-featured={i === 1 ? '' : undefined}>
+                  <div className="ozh-mvp-card-head">
+                    <span className="ozh-mvp-days">{o.days} jours</span>
+                    {PROMO.percent > 0 && <span className="ozh-mvp-promo">-{PROMO.percent} %</span>}
+                  </div>
+                  <div className="ozh-mvp-name">{o.name}</div>
+                  <p className="ozh-mvp-label">{o.label}</p>
+                  <div className="ozh-mvp-price">
+                    {eur(promoPrice(o.price))}
+                    <small>HT</small>
+                    {PROMO.percent > 0 && <s>{eur(o.price)}</s>}
+                  </div>
+                  {/* une livraison tous les 2 jours, jusqu'à la mise en ligne */}
+                  <div className="ozh-mvp-track" aria-label={`${Math.ceil(o.days / 2)} versions livrées, une tous les 2 jours`}>
+                    {Array.from({ length: Math.ceil(o.days / 2) }, (_, k) => (
+                      <motion.i
+                        key={k}
+                        initial={{ scaleY: 0.3, opacity: 0.3 }}
+                        whileInView={{ scaleY: 1, opacity: 1 }}
+                        viewport={{ once: true, amount: 0.6 }}
+                        transition={{ duration: 0.4, delay: 0.3 + k * 0.05, ease: EASE }}
+                      />
+                    ))}
+                  </div>
+                  <div className="ozh-mvp-track-legend">
+                    <span>Jour 1 · cadrage</span>
+                    <span>Jour {o.days} · en ligne</span>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══ 06 · RÉSULTATS ══ */}
+      <section id="realisations" data-page className="ozh-page" style={{ ['--page-bg' as string]: PAGES[5].bg }}>
         <div className="ozh-container">
           <motion.div {...reveal(0)} className="ozh-res-head">
             <h2 className="ozh-h2" style={{ margin: 0 }}>Des chiffres, pas des promesses</h2>
@@ -300,8 +378,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ══ 06 · CONTACT ══ */}
-      <section id="contact" data-page className="ozh-page ozh-dark ozh-page-last" style={{ ['--page-bg' as string]: PAGES[5].bg }}>
+      {/* ══ 07 · CONTACT ══ */}
+      <section id="contact" data-page className="ozh-page ozh-dark ozh-page-last" style={{ ['--page-bg' as string]: PAGES[6].bg }}>
         <div className="ozh-container" style={{ textAlign: 'center', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <motion.div {...reveal(0)}>
             <h2 className="ozh-h1" style={{ color: '#fff', fontSize: 'clamp(2.4rem, 5.5vw, 4.6rem)' }}>
