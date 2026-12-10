@@ -1,6 +1,7 @@
 // Image d'aperçu (1200×630) d'une ressource, affichée par LinkedIn sous le lien.
 // Composition du haut de la home : logo violet, titre centré (ligne noire + ligne violette),
-// bouton pilule violet, adresse discrète en pied.
+// bouton pilule violet, adresse discrète en pied. Refonte = incrémenter OG_DESIGN (lib/ressources.ts),
+// sinon LinkedIn garde l'ancienne image en cache.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';

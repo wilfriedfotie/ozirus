@@ -16,6 +16,7 @@
 // À défaut de fiche, les mêmes infos sont lues dans le HTML : <meta name="description">,
 // <meta name="ozirus:date">, <meta name="ozirus:hub" content="hidden">.
 // Lu au build (pages statiques) : une nouvelle ressource est en ligne au déploiement suivant.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -24,6 +25,8 @@ export const HUB_HOST = 'ressources.ozirus.agency';
 export const HUB_ORIGIN = `https://${HUB_HOST}`;
 const MAIN_ORIGIN = 'https://ozirus.agency';
 const SLUG = /^[a-z0-9-]+$/;
+/** Version du design de l'image d'aperçu ([slug]/og/route.tsx) : l'incrémenter à chaque refonte. */
+export const OG_DESIGN = 2;
 
 export interface Ressource {
   slug: string;
@@ -86,7 +89,10 @@ const attr = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quo
  *  Clash Display de la marque (déclarée sous ce nom, les ressources n'ont qu'à l'utiliser). */
 export function renderRessource(r: Ressource): string {
   const url = `${HUB_ORIGIN}/${r.slug}`;
-  const image = `${MAIN_ORIGIN}/ressources/${r.slug}/og`;
+  // LinkedIn garde l'image en cache par URL : la version change dès que le texte de la carte ou son
+  // design (OG_DESIGN, à incrémenter en modifiant [slug]/og/route.tsx) change.
+  const version = crypto.createHash('sha1').update([OG_DESIGN, r.title, r.tagline, r.cta, r.slug].join('|')).digest('hex').slice(0, 8);
+  const image = `${MAIN_ORIGIN}/ressources/${r.slug}/og?v=${version}`;
   const has = (pattern: RegExp) => pattern.test(r.html);
   const tags = [
     !has(/rel=["']canonical["']/i) && `<link rel="canonical" href="${url}">`,
