@@ -37,6 +37,15 @@ résultats). Plus aucune mention d'Ozirus OS sur `/cdc`.
 Page « Par métier » : 12 métiers (`TRADES`), chacun avec une mini-démo animée (`TradeDemo.tsx` : `chat` WhatsApp,
 `reveal` avant/après, `reel`, `slots` créneaux, `catalog`, `growth`), remontée par `key` au changement d'onglet.
 
+## Landing MVP (`/mvp`) et vidéo
+
+Positionnement (déc. 2026) : **produit IA-native — SaaS ou app mobile** (agents IA, serveur MCP, télémétrie,
+coûts IA, évals dès la v1), à côté d'une version **classique** (mobile, web, desktop). Ne pas réduire « nouvelle
+génération » au SaaS. Section `#ia-native` (`NATIVE`, `TRACE`, `TraceConsole` dans `app/mvp/page.tsx`).
+Vidéo de présentation = motion design généré en code : projet Remotion séparé `motion/` (exclu du tsconfig du site,
+`npm run render` dans `motion/`), voix off ElevenLabs « Gabriel » (`motion/public/voiceover-v2.mp3`), scènes calées
+au mot près (`warp`/`unwarp` de `motion/src/kit.tsx` pour la phrase réinsérée). Sortie web : `public/videos/mvp-explainer.mp4`.
+
 ## Home (`app/page.tsx`, `components/home/`)
 
 Positionnement : agence IA pour deux cibles, **PME** (intégration IA, automatisations) **et porteurs de projet IA**

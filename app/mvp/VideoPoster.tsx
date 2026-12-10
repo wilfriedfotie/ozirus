@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue } from 'framer-motion';
 import { SHOWCASE_DESIGN, ShowcaseDevice } from './ProductExperience';
-import { DISPLAY, OFFER, OFFERS } from './theme';
+import { DISPLAY, OFFERS } from './theme';
 
 const W = 1600;
 const H = 900;
@@ -64,7 +64,7 @@ export default function VideoPoster() {
 
           {/* titre */}
           <p style={{ position: 'absolute', left: 96, top: 270, margin: 0, fontFamily: DISPLAY, fontWeight: 600, fontSize: 104, lineHeight: 0.98, letterSpacing: '-0.035em' }}>
-            Votre MVP
+            Votre produit IA
             <br />
             en ligne en
             <br />
@@ -73,10 +73,10 @@ export default function VideoPoster() {
 
           {/* signature */}
           <div style={{ position: 'absolute', left: 96, bottom: 84, display: 'flex', alignItems: 'center', gap: 18 }}>
-            <span style={{ width: 64, height: 64, borderRadius: '50%', display: 'grid', placeItems: 'center', background: '#7967FF', fontSize: 22, fontWeight: 700 }}>WF</span>
+            <span style={{ width: 64, height: 64, borderRadius: '50%', display: 'grid', placeItems: 'center', background: '#7967FF', fontSize: 22, fontWeight: 700 }}>1:10</span>
             <span>
-              <span style={{ display: 'block', fontSize: 26, fontWeight: 600 }}>Wilfried Fotie</span>
-              <span style={{ display: 'block', fontSize: 20, color: 'rgba(255,255,255,0.55)', marginTop: 4 }}>CTO partenaire · {OFFER.years} ans d’expérience</span>
+              <span style={{ display: 'block', fontSize: 26, fontWeight: 600 }}>Nouvelle génération ou classique</span>
+              <span style={{ display: 'block', fontSize: 20, color: 'rgba(255,255,255,0.55)', marginTop: 4 }}>Agents IA, MCP, télémétrie · avec un CTO partenaire</span>
             </span>
           </div>
         </div>
