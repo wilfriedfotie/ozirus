@@ -143,10 +143,11 @@ honnête (`PERSUASION_COPY` par région). Les récits WA/Ozia sont étiquetés �
 ## Hub de ressources (`ressources.ozirus.agency`, `lib/ressources.ts`)
 
 Liens à envoyer en réponse aux commentaires LinkedIn (quiz, calculateurs, guides). **Une ressource = un fichier HTML
-autonome** dans `content/ressources/<slug>.html` (typiquement un artifact Claude collé tel quel) :
-`plan-ia.html` → `ressources.ozirus.agency/plan-ia`. Aucun code à toucher : titre = `<title>`, résumé =
-`<meta name="description">`, tri = `<meta name="ozirus:date" content="AAAA-MM-JJ">`, `<meta name="ozirus:hub" content="hidden">`
-= lien direct seulement. La route `app/ressources/[slug]/route.ts` sert le fichier en y injectant l'aperçu de lien
+autonome** dans `content/ressources/<slug>.html` : `plan-ia.html` → `ressources.ozirus.agency/plan-ia`. Un artifact Claude
+se **télécharge** (`read_file` du serveur claude-artifacts avec `paths`, puis copie du fichier sauvegardé), jamais recopié
+à la main, et le HTML n'est pas retouché : description, date, masquage et lien de l'artifact source vont dans la fiche
+`<slug>.json` (`artifact`, `title`, `description`, `date`, `hidden`), qui survit à un nouveau téléchargement. Mettre à jour
+une ressource = re-télécharger l'artifact noté dans sa fiche. Aucun code à toucher. La route `app/ressources/[slug]/route.ts` sert le fichier en y injectant l'aperçu de lien
 (Open Graph, canonical, favicon) et la police « Clash Display » (`public/fonts/`) ; l'image d'aperçu est générée par
 `[slug]/og` (Clash Display en `.ttf` dans `lib/og-fonts/`). Tout est prérendu au build : nouvelle ressource = en ligne au
 prochain déploiement. L'accueil (`app/ressources/page.tsx`) liste les ressources non masquées. Les ressources ne passent

@@ -33,8 +33,12 @@ export default function RessourcesHub() {
   return (
     <div className="ozr">
       <header className="ozr-top">
-        <a className="ozr-brand" href="https://ozirus.agency">Ozirus<b>.</b></a>
-        <span>Ressources</span>
+        {/* Même gabarit que le header du site (SharedNav) : 64 px, logo officiel de 30 px. */}
+        <a className="ozr-brand" href="https://ozirus.agency" aria-label="Ozirus — site principal">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="Ozirus" height={30} />
+        </a>
+        <span className="ozr-top-label">Ressources</span>
       </header>
       <main className="ozr-main">
         <h1>Des outils gratuits pour mettre l’IA au travail dans votre PME.</h1>
