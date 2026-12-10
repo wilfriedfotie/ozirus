@@ -1,13 +1,18 @@
 // Hub de ressources (ressources.ozirus.agency) : quiz, calculateurs, guides… envoyés en lien,
 // par exemple en réponse à un commentaire LinkedIn.
 //
-// Ajouter une ressource = déposer UN fichier HTML autonome dans `content/ressources/` :
+// Ajouter une ressource = déposer son fichier HTML autonome dans `content/ressources/`, tel quel
+// (un artifact Claude se TÉLÉCHARGE, il ne se recopie pas) :
 //   content/ressources/plan-ia.html  →  https://ressources.ozirus.agency/plan-ia
-// Le nom du fichier est le lien (minuscules, chiffres, tirets). Tout le reste est lu dans le HTML :
-//   <title>…</title>                                   titre (hub + aperçu LinkedIn)
-//   <meta name="description" content="…">             résumé (hub + aperçu LinkedIn)
-//   <meta name="ozirus:date" content="2026-12-10">    tri du hub, la plus récente d'abord
-//   <meta name="ozirus:hub" content="hidden">         lien direct seulement, absente du hub
+// Le nom du fichier est le lien (minuscules, chiffres, tirets). Le titre est le <title> du HTML.
+// Fiche optionnelle à côté, `<slug>.json`, pour ne jamais retoucher le HTML téléchargé :
+//   { "artifact": "https://claude.ai/artifact/…",   d'où re-télécharger la ressource à jour
+//     "title": "…",                                  remplace le <title>
+//     "description": "…",                            résumé (hub + aperçu LinkedIn)
+//     "date": "2026-12-10",                          tri du hub, la plus récente d'abord
+//     "hidden": true }                               lien direct seulement, absente du hub
+// À défaut de fiche, les mêmes infos sont lues dans le HTML : <meta name="description">,
+// <meta name="ozirus:date">, <meta name="ozirus:hub" content="hidden">.
 // Lu au build (pages statiques) : une nouvelle ressource est en ligne au déploiement suivant.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,6 +29,7 @@ export interface Ressource {
   description: string;
   date: string;
   hidden: boolean;
+  artifact?: string;
   html: string;
 }
 
@@ -42,12 +48,16 @@ function read(slug: string): Ressource | null {
   const file = path.join(RESSOURCES_DIR, `${slug}.html`);
   if (!fs.existsSync(file)) return null;
   const html = fs.readFileSync(file, 'utf8');
+  const sidecar = path.join(RESSOURCES_DIR, `${slug}.json`);
+  const info: { artifact?: string; title?: string; description?: string; date?: string; hidden?: boolean } =
+    fs.existsSync(sidecar) ? JSON.parse(fs.readFileSync(sidecar, 'utf8')) : {};
   return {
     slug,
-    title: decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? '') || slug,
-    description: metaContent(html, 'description'),
-    date: metaContent(html, 'ozirus:date'),
-    hidden: metaContent(html, 'ozirus:hub') === 'hidden',
+    title: info.title || decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? '') || slug,
+    description: info.description || metaContent(html, 'description'),
+    date: info.date || metaContent(html, 'ozirus:date'),
+    hidden: info.hidden ?? metaContent(html, 'ozirus:hub') === 'hidden',
+    artifact: info.artifact,
     html,
   };
 }
