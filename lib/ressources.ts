@@ -83,16 +83,18 @@ export function listRessources(withHidden = false): Ressource[] {
 
 export const getRessource = read;
 
+/** Version de l'image d'aperçu : LinkedIn la garde en cache par URL, elle doit donc changer dès que le
+ *  texte de la carte ou son design (OG_DESIGN) change. */
+export const ogVersion = (r: Pick<Ressource, 'slug' | 'title' | 'tagline' | 'cta'>) =>
+  crypto.createHash('sha1').update([OG_DESIGN, r.title, r.tagline, r.cta, r.slug].join('|')).digest('hex').slice(0, 8);
+
 const attr = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 /** HTML servi : celui du fichier, plus l'aperçu de lien (Open Graph), le favicon et la police
  *  Clash Display de la marque (déclarée sous ce nom, les ressources n'ont qu'à l'utiliser). */
 export function renderRessource(r: Ressource): string {
   const url = `${HUB_ORIGIN}/${r.slug}`;
-  // LinkedIn garde l'image en cache par URL : la version change dès que le texte de la carte ou son
-  // design (OG_DESIGN, à incrémenter en modifiant [slug]/og/route.tsx) change.
-  const version = crypto.createHash('sha1').update([OG_DESIGN, r.title, r.tagline, r.cta, r.slug].join('|')).digest('hex').slice(0, 8);
-  const image = `${MAIN_ORIGIN}/ressources/${r.slug}/og?v=${version}`;
+  const image = `${MAIN_ORIGIN}/ressources/${r.slug}/og/${ogVersion(r)}.png`;
   const has = (pattern: RegExp) => pattern.test(r.html);
   const tags = [
     !has(/rel=["']canonical["']/i) && `<link rel="canonical" href="${url}">`,
