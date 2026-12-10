@@ -418,8 +418,8 @@ export default function HomePage() {
             <Link href="/terms">Conditions</Link>
             <Link href="/privacy">Confidentialité</Link>
             <CookieSettingsLink />
-            <a href="mailto:info.ozirus@gmail.com" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Mail size={13} /> info.ozirus@gmail.com
+            <a href="mailto:wilfried@ozirus.agency" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Mail size={13} /> wilfried@ozirus.agency
             </a>
           </div>
         </footer>

@@ -14,6 +14,7 @@
     "@vercel/analytics": "^2.0.1",
     "docx": "^9.7.1",
     "firebase": "^12.14.0",
+    "firebase-admin": "^14.6.0",
     "framer-motion": "^12.23.12",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
@@ -24,6 +25,7 @@
     "nodemailer": "^10.6.5",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.0",
     "three": "^0.180.0",
     "xlsx": "^0.18.5"

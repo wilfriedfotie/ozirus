@@ -17,7 +17,7 @@ export default function LoginPage() {
         <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 14, marginBottom: 32 }}>Seule l'adresse <strong>info.ozirus@gmail.com</strong> est autorisée.</p>
         
         <button 
-          onClick={() => signIn("google", { callbackUrl: "/admin" })}
+          onClick={() => signIn("google", { callbackUrl: new URLSearchParams(window.location.search).get("callbackUrl")?.startsWith("/") ? new URLSearchParams(window.location.search).get("callbackUrl")! : "/admin" })}
           style={{ width: '100%', padding: '14px', borderRadius: 12, background: '#fff', color: '#000', border: 'none', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}
         >
           <LogIn size={20} /> Se connecter avec Google

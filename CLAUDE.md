@@ -139,7 +139,21 @@ les sous-domaines). Vercel Analytics n'est monté qu'après accord (`LayoutClien
 « Cookies » (`CookieSettingsLink`, événement `ozirus:open-cookie-settings`). Tout nouveau traceur non essentiel doit
 passer par `analyticsAllowed()` et être décrit sur `/cookies`.
 
-## Styles de formulaire (`lib/adminUi.ts`)
+## Espace Partenaires (`/partners`, `partners.ozirus.agency`)
+
+Qualification de prospects par des setters (e-mail puis appel). **Tout est vérifié côté serveur** :
+- Connexion : `app/api/partners/auth` pose un cookie httpOnly signé `ozirus_partners` (`lib/partners/session.ts`,
+  HMAC avec `PARTNERS_SESSION_SECRET` ou `AUTH_SECRET`, 30 j). Admin = `PARTNERS_ADMIN_KEY` ou compte Google admin
+  (NextAuth) ; setter = e-mail + PIN. Aucune clé ni liste d'accès dans le code client.
+- `middleware.ts` refuse (401) toute route `/api/partners/*` sans session, sauf `auth` et `resend-webhook`
+  (signé par `RESEND_WEBHOOK_SECRET`, refusé en production sans ce secret).
+- Données : les règles Firestore `partners_*` sont à `if false`. Le navigateur passe par `/api/partners/data`
+  (`lib/partners/service.ts` = proxy fetch, même interface), qui lit avec firebase-admin
+  (`lib/partners/serverService.ts`, identifiants `FIREBASE_SERVICE_ACCOUNT`). Un setter ne voit que ses prospects,
+  ne reçoit aucun PIN et ne peut ni réattribuer ni supprimer.
+- E-mails : `send-email` via Resend, expéditeur `PARTNERS_EMAIL_FROM` (wilfried@ozirus.agency).
+
+
 
 `inputStyle`, `labelStyle`, `tabBtn`, `segmented`, `primaryBtnStyle`, `sectionTitle` : copie conforme des
 styles du backoffice (`app/admin/page.tsx`). Tout nouveau formulaire (admin ou public) les importe au lieu
@@ -312,7 +326,11 @@ hebdo dans le fuseau de la page, préavis, tampon, jours fermés, questions, con
 
 ## E-mails (`lib/mailer.ts`)
 
+Adresse publique d'Ozirus (site, /mvp, mentions légales) : **wilfried@ozirus.agency** (Zoho, DNS chez GoDaddy).
+`info.ozirus@gmail.com` reste l'identifiant de connexion admin (`ADMIN_ALLOWED_EMAILS`, NextAuth) et le compte Firebase.
+Resend : domaine `ozirus.agency` (DKIM `resend._domainkey` + sous-domaine `send.`, sans toucher au SPF Zoho).
+
 `sendMail` côté serveur : Resend (`RESEND_API_KEY` + `RESEND_FROM_EMAIL`/`PARTNERS_EMAIL_FROM`) sinon SMTP (`SMTP_HOST/USER/PASS`),
-boîte Ozirus = `CONTACT_EMAIL_TO` (défaut info.ozirus@gmail.com). Le formulaire de contact (`ContactModal`) poste sur
+boîte Ozirus = `CONTACT_EMAIL_TO` (défaut wilfried@ozirus.agency, boîte Zoho). Le formulaire de contact (`ContactModal`) poste sur
 `/api/contact` (e-mail à Ozirus avec reply-to du visiteur + accusé de réception, champ piège `website`). Sans clés : 503.
 **Hors Afrique, le seul canal de contact est ce formulaire** (ni WhatsApp ni lien e-mail sur la home et les pages secteur).
