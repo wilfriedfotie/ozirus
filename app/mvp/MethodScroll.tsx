@@ -14,9 +14,9 @@ import { ACCENT, ACCENT_INK, ACCENT_SOFT, DISPLAY, FAINT, GREEN, INK, LINE, MUTE
 
 // Le déroulé réel du format 30 jours, nommé par verbe d'action.
 const PHASES = [
-  { verb: 'Cadrer et concevoir', days: 'Jours 1 à 5', title: 'Cadrage & design', desc: 'Atelier produit, parcours utilisateur, priorités claires et premières maquettes validées ensemble. On y ajoute ce à quoi on ne pense pas : tracking, alertes, sauvegardes, RGPD.' },
+  { verb: 'Cadrer et concevoir', days: 'Jours 1 à 5', title: 'Cadrage & design', desc: 'Atelier produit, parcours utilisateur, priorités claires et premières maquettes validées ensemble. On y ajoute ce à quoi on ne pense pas : rôle des agents, télémétrie, alertes, coûts IA, RGPD.' },
   { verb: 'Construire', days: 'Jours 6 à 20', title: 'Itérations rapides', desc: 'Une version fonctionnelle tous les 2 jours. Vous testez, vous demandez, on ajuste immédiatement.' },
-  { verb: 'Tester', days: 'Jours 21 à 26', title: 'Tests & finitions', desc: 'Recette, corrections, performance, mise en production sur vos comptes.' },
+  { verb: 'Tester', days: 'Jours 21 à 26', title: 'Tests & finitions', desc: 'Recette, évals de l\'IA sur des cas réels, performance, mise en production sur vos comptes.' },
   { verb: 'Livrer', days: 'Jours 27 à 30', title: 'Lancement', desc: 'Landing page en ligne, vidéo motion livrée, MVP prêt pour vos premiers utilisateurs.' },
 ];
 

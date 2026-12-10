@@ -24,24 +24,24 @@ const sfMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'MVP en 15 ou 30 jours — -30 % : à partir de 2 100 € HT | Ozirus',
+  title: 'Votre produit IA-native (SaaS ou app mobile) en 15 ou 30 jours — -30 % : à partir de 2 100 € HT | Ozirus',
   description:
-    'Votre MVP avec un CTO partenaire. -30 % en ce moment : 15 jours à partir de 2 100 € HT (au lieu de 3 000 €) ou 30 jours à 3 500 € HT (au lieu de 5 000 €). Une version testable tous les 2 jours, prix fixe, code à votre nom.',
+    'Votre SaaS ou app mobile IA-native avec un CTO partenaire : agents IA, serveur MCP, télémétrie dès la v1. -30 % en ce moment : 15 jours à partir de 2 100 € HT (au lieu de 3 000 €) ou 30 jours à 3 500 € HT (au lieu de 5 000 €). Une version testable tous les 2 jours, prix fixe, code à votre nom.',
   alternates: { canonical: 'https://mvp.ozirus.agency' },
   openGraph: {
-    title: 'Votre MVP en 15 ou 30 jours, avec un CTO partenaire',
+    title: 'Votre produit IA-native en 15 ou 30 jours, avec un CTO partenaire',
     description:
-      'Un MVP cadré, construit et mis en ligne. Une version testable tous les 2 jours, ajustements inclus jusqu\'à la mise en ligne. -30 % : 15 jours à 2 100 € HT ou 30 jours à 3 500 € HT.',
+      'Agents IA, serveur MCP et télémétrie dès la v1 : un produit cadré, construit et mis en ligne. Une version testable tous les 2 jours, ajustements inclus jusqu\'à la mise en ligne. -30 % : 15 jours à 2 100 € HT ou 30 jours à 3 500 € HT.',
     url: 'https://mvp.ozirus.agency',
     siteName: 'Ozirus Agency',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Ozirus — MVP en 15 ou 30 jours' }],
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Ozirus — produit IA-native en 15 ou 30 jours' }],
     locale: 'fr_FR',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Votre MVP en 15 ou 30 jours, avec un CTO partenaire',
-    description: 'Deux formats, prix fixe, une version testable tous les 2 jours et code à votre nom.',
+    title: 'Votre produit IA-native en 15 ou 30 jours, avec un CTO partenaire',
+    description: 'Agents IA, MCP, télémétrie. Deux formats, prix fixe, une version testable tous les 2 jours et code à votre nom.',
     images: ['/og-image.jpg'],
   },
 };

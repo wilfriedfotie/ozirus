@@ -11,7 +11,7 @@ import type { MuxPlayerRefAttributes } from '@mux/mux-player-react';
 import {
   ArrowLeft, ArrowRight, CheckCircle2, X, ChevronDown, Layers, Compass, Rocket, Gift, Film, LayoutTemplate, Mail,
   Target, Scissors, Bot, Eye, ShieldCheck, Sparkles, AlertTriangle, Play, CalendarDays, KeyRound, Percent, RotateCcw,
-  Volume2, VolumeX,
+  Volume2, VolumeX, Plug, Activity, Gauge, FlaskConical, ToggleRight,
 } from 'lucide-react';
 import { useMainSiteHref } from '@/lib/useMainSiteHref';
 import { useDetectedCurrency } from '@/lib/currency';
@@ -43,16 +43,17 @@ const MuxPlayer = dynamic(() => import('@mux/mux-player-react'), { ssr: false })
 // copier le « Playback ID » d'une politique **public**.
 const VIDEO = {
   muxPlaybackId: '',
-  // Hébergée sur Cloudinary (compte ndougssa-palace), compressée à 86 Mo, 1080p.
-  src: 'https://res.cloudinary.com/tjzy52kn/video/upload/v1796291746/ozirus/mvp-presentation.mp4',
+  // Vidéo motion design (projet Remotion `motion/`, voix off ElevenLabs), servie par le site : 4,7 Mo, 1080p.
+  // L'ancienne vidéo face caméra reste sur Cloudinary : ozirus/mvp-presentation.mp4.
+  src: '/videos/mvp-explainer.mp4',
   youtubeId: '',
   // Image d'affiche optionnelle. Vide (recommandé) : miniature Ozirus dessinée en code (VideoPoster.tsx).
   poster: '',
   // Sous-titres WebVTT (ex. '/videos/mvp.fr.vtt'), utilisés par le lecteur natif.
   captions: '',
   photo: '',
-  duration: '4:57',
-  chapters: ['Qui je suis', 'Pourquoi un CTO', 'Ma méthode avec l\'IA', 'Les deux formats'],
+  duration: '1:10',
+  chapters: ['App ou produit ?', 'Nouvelle génération', 'Classique', 'La méthode'],
 };
 
 // Formatage fr-FR fait à la main : la méthode Intl dépend de l'ICU du moteur (Node et le
@@ -70,6 +71,9 @@ const upView = (delay = 0) => ({
 
 /* ─── données ───────────────────────────────────────── */
 const COMPARISON = [
+  { freelance: 'Ajoute un chatbot à la fin du projet', cto: 'Conçoit le produit autour de ses agents IA dès le cadrage' },
+  { freelance: 'Découvre les bugs quand les utilisateurs se plaignent', cto: 'Télémétrie, traces et alertes dès la première version' },
+  { freelance: 'Livre une app fermée sur elle-même', cto: 'Livre un produit branché sur l\'écosystème IA (MCP, API, webhooks)' },
   { freelance: 'Exécute un cahier des charges', cto: 'Challenge le cahier des charges avant d\'écrire une ligne' },
   { freelance: 'Compteur de fonctionnalités et devis qui grossit', cto: 'Fait évoluer le produit par itérations rapides' },
   { freelance: 'Choisit la stack qu\'il connaît', cto: 'Choisit l\'architecture qui tiendra à 10 000 utilisateurs' },
@@ -104,9 +108,12 @@ const REVISION_PROMISE = 'Ajustements inclus jusqu\'à la mise en ligne. Tous le
 const INCLUDED = [
   'Atelier de cadrage produit avec le CTO',
   'Maquettes UI/UX des écrans clés',
-  'Développement du MVP (web, mobile ou desktop)',
+  'Développement du produit (SaaS, mobile ou desktop)',
+  'Agents IA, recherche dans vos données (RAG) et garde-fous',
+  'Serveur MCP et API pour brancher votre produit aux assistants IA',
+  'Télémétrie : analytics produit, traces, erreurs, coûts IA',
   'Authentification, base de données, back-office',
-  'Mise en production et déploiement',
+  'Mise en production et déploiement continu',
   'Point hebdomadaire et canal direct avec le CTO',
   'Code source et accès remis à votre nom',
 ];
@@ -116,7 +123,28 @@ const BONUSES = [
   { icon: Film, title: 'Vidéo motion promo', desc: 'Une vidéo animée qui explique votre produit en quelques secondes, pour vos réseaux, investisseurs et pitchs.' },
 ];
 
-const STACK = ['Next.js', 'React', 'React Native', 'Flutter', 'Node.js', 'TypeScript', 'PostgreSQL', 'Supabase', 'Stripe', 'Electron', 'OpenAI', 'Vercel'];
+const STACK = ['Next.js', 'TypeScript', 'React Native', 'Node.js', 'PostgreSQL', 'pgvector', 'Supabase', 'AI SDK', 'Claude', 'OpenAI', 'MCP', 'OpenTelemetry', 'PostHog', 'Sentry', 'Stripe', 'Vercel'];
+
+// Ce qui distingue un produit « IA-native » d'une application classique à laquelle on greffe un
+// chatbot : chaque brique est prévue dès le cadrage, pas ajoutée après coup.
+const NATIVE = [
+  { icon: Bot, title: 'Agents IA', desc: 'Des agents qui agissent dans votre produit : ils lisent vos données, appellent des outils, et passent la main à un humain sous un seuil de confiance.' },
+  { icon: Plug, title: 'Serveur MCP', desc: 'Votre produit devient utilisable depuis Claude, ChatGPT ou Cursor : vos clients l\'appellent depuis leur assistant IA, sans ouvrir l\'app.' },
+  { icon: Activity, title: 'Télémétrie dès la v1', desc: 'Analytics produit, traces OpenTelemetry, erreurs et alertes : vous savez qui utilise quoi, ce qui casse et pourquoi, dès le premier utilisateur.' },
+  { icon: Gauge, title: 'Coûts IA sous contrôle', desc: 'Chaque appel à un modèle est mesuré : tokens, latence, coût par utilisateur. Vos marges se lisent dans un tableau de bord, pas sur la facture du mois.' },
+  { icon: FlaskConical, title: 'Évals et garde-fous', desc: 'Les réponses de l\'IA sont testées sur des cas réels avant chaque mise en ligne : un changement de prompt ou de modèle ne casse rien en silence.' },
+  { icon: ToggleRight, title: 'Livraison continue', desc: 'Déploiements à chaque itération, feature flags et retour arrière en un clic : on teste une idée sur 10 % des utilisateurs avant de la généraliser.' },
+];
+
+// Trace d'une requête réelle dans le produit livré (console d'observabilité de la section IA-native).
+const TRACE = [
+  { name: 'POST /api/agent', kind: 'http', start: 0, dur: 100, meta: '1,84 s' },
+  { name: 'agent.plan', kind: 'llm', start: 2, dur: 18, meta: 'claude · 1 240 tok' },
+  { name: 'mcp › orders.find', kind: 'tool', start: 21, dur: 14, meta: '#4821' },
+  { name: 'rag › knowledge.search', kind: 'tool', start: 36, dur: 11, meta: '3 sources' },
+  { name: 'agent.answer', kind: 'llm', start: 48, dur: 38, meta: '0,004 €' },
+  { name: 'guardrail.check', kind: 'eval', start: 87, dur: 9, meta: 'ok · 0,96' },
+];
 
 const AI_METHOD = [
   { icon: Bot, title: 'L\'IA écrit le code répétitif', desc: 'Formulaires, écrans, tests, documentation : des agents IA les produisent en quelques minutes au lieu de quelques jours.' },
@@ -126,12 +154,12 @@ const AI_METHOD = [
 ];
 
 const TERMINAL_LINES = [
-  { who: 'vous', color: '#FBBF24', text: '« Mes clients doivent pouvoir payer en ligne. »', ok: false },
-  { who: 'cto', color: '#A78BFA', text: 'Périmètre : 1 abonnement mensuel, paiement Stripe', ok: true },
-  { who: 'agent', color: '#38BDF8', text: 'Génère le module abonnements et ses webhooks', ok: true },
-  { who: 'agent', color: '#38BDF8', text: 'Écrit 42 tests automatisés', ok: true },
-  { who: 'cto', color: '#A78BFA', text: 'Revue : 2 failles corrigées, architecture validée', ok: true },
-  { who: 'prod', color: '#4ADE80', text: 'En ligne, lien envoyé au fondateur', ok: true },
+  { who: 'vous', color: '#FBBF24', text: '« Mes clients doivent pouvoir interroger leurs données depuis Claude. »', ok: false },
+  { who: 'cto', color: '#A78BFA', text: 'Périmètre : serveur MCP, 4 outils en lecture, accès OAuth', ok: true },
+  { who: 'agent', color: '#38BDF8', text: 'Génère le serveur MCP et ses schémas d\'outils', ok: true },
+  { who: 'agent', color: '#38BDF8', text: 'Écrit 42 tests et 30 évals sur des requêtes réelles', ok: true },
+  { who: 'cto', color: '#A78BFA', text: 'Revue : permissions resserrées, traces et coûts branchés', ok: true },
+  { who: 'prod', color: '#4ADE80', text: 'En ligne, télémétrie active, lien envoyé au fondateur', ok: true },
 ];
 
 const LAST_20 = [
@@ -147,6 +175,14 @@ const FAQS = [
   {
     q: 'Pourquoi ne pas le faire moi-même avec Claude ou ChatGPT ?',
     a: 'Pour un prototype, vous pouvez. L\'IA vous emmène vite à 80 % ; les 20 % restants (sécurité, paiements, mise en production, publication sur les stores, bugs) demandent de savoir lire et corriger ce qu\'elle produit. Et votre temps de fondateur vaut plus sur la vente que sur le débogage.',
+  },
+  {
+    q: 'Agents IA, MCP, télémétrie : est-ce que mon produit en a vraiment besoin ?',
+    a: 'Pas forcément de tout. Au cadrage, on garde ce qui sert votre premier client : souvent un agent ou une recherche dans vos données, et toujours la télémétrie (sans elle, vous lancez à l\'aveugle). Le serveur MCP se justifie dès que vos utilisateurs travaillent déjà avec Claude, ChatGPT ou Cursor. Le reste attend la V2.',
+  },
+  {
+    q: 'Combien va me coûter l\'IA une fois le produit en ligne ?',
+    a: 'Ça dépend du modèle et de l\'usage, d\'où la mesure dès la v1 : chaque appel est tracé avec son coût, par utilisateur et par fonctionnalité. Vous fixez vos prix en connaissant votre marge, et on choisit le modèle le moins cher qui tient la qualité attendue (vérifiée par les évals).',
   },
   {
     q: 'Un MVP en 15 ou 30 jours, c\'est vraiment possible ?',
@@ -521,6 +557,66 @@ function AgentTerminal() {
           style={{ width: 8, height: 15, background: 'rgba(255,255,255,0.7)', display: 'inline-block' }}
         />
       </div>
+    </motion.div>
+  );
+}
+
+// Console d'observabilité : la trace d'une requête d'agent dans le produit livré (spans en cascade).
+const SPAN_COLOR: Record<string, string> = { http: '#A1A1AA', llm: '#A78BFA', tool: '#38BDF8', eval: '#4ADE80' };
+function TraceConsole() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+  return (
+    <motion.div
+      ref={ref}
+      {...upView(0.1)}
+      style={{ borderRadius: 18, overflow: 'hidden', background: '#111113', border: '1px solid #1F1F23', boxShadow: '0 2px 4px rgba(16,16,20,0.06), 0 30px 70px rgba(16,16,20,0.18)', textAlign: 'left', fontFamily: mono }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {['#FF5F57', '#FEBC2E', '#28C840'].map(c => <span key={c} style={{ width: 10, height: 10, borderRadius: '50%', background: c }} />)}
+          <span style={{ marginLeft: 8, fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>votre-produit — traces</span>
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, color: '#4ADE80' }}>
+          <span className="mvp-pulse" style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ADE80' }} /> live
+        </span>
+      </div>
+      <div style={{ padding: '16px 18px 6px', display: 'grid', gap: 9 }}>
+        {TRACE.map((span, i) => (
+          <motion.div
+            key={span.name}
+            initial={{ opacity: 0 }}
+            animate={inView ? { opacity: 1 } : {}}
+            transition={{ duration: 0.3, delay: 0.2 + i * 0.28 }}
+            style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.25fr) minmax(0, 1fr)', alignItems: 'center', gap: 12, fontSize: 12 }}
+          >
+            <span style={{ color: 'rgba(255,255,255,0.82)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', paddingLeft: i === 0 ? 0 : 12 }}>{span.name}</span>
+            <span style={{ position: 'relative', height: 16 }}>
+              <motion.span
+                initial={{ scaleX: 0 }}
+                animate={inView ? { scaleX: 1 } : {}}
+                transition={{ duration: 0.5, ease: EASE, delay: 0.25 + i * 0.28 }}
+                style={{ position: 'absolute', top: 3, height: 10, left: `${span.start}%`, width: `${span.dur}%`, borderRadius: 3, background: SPAN_COLOR[span.kind], opacity: i === 0 ? 0.35 : 0.9, transformOrigin: 'left' }}
+              />
+            </span>
+            <span style={{ gridColumn: '1 / -1', marginTop: -6, paddingLeft: i === 0 ? 0 : 12, fontSize: 10.5, color: 'rgba(255,255,255,0.38)' }}>{span.kind} · {span.meta}</span>
+          </motion.div>
+        ))}
+      </div>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={inView ? { opacity: 1 } : {}}
+        transition={{ duration: 0.5, delay: 0.3 + TRACE.length * 0.28 }}
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', borderTop: '1px solid rgba(255,255,255,0.07)', marginTop: 10 }}
+      >
+        {[['p95', '2,1 s'], ['coût / utilisateur', '0,31 €/mois'], ['évals', '96 %']].map(([k, v], i) => (
+          <div key={k} style={{ padding: '12px 16px', borderLeft: i ? '1px solid rgba(255,255,255,0.07)' : 'none' }}>
+            <p style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.4)' }}>{k}</p>
+            <p style={{ fontSize: 14, color: '#fff', marginTop: 3 }}>{v}</p>
+          </div>
+        ))}
+      </motion.div>
     </motion.div>
   );
 }
@@ -1312,18 +1408,18 @@ export default function MvpOfferPage() {
           {/* ── 02 HERO : proposition de valeur + vidéo ── */}
           <section id="hero" ref={heroRef} style={{ position: 'relative', padding: '72px 24px 64px' }}>
             <motion.div style={{ position: 'relative', maxWidth: 1040, margin: '0 auto', textAlign: 'center', opacity: heroFade }}>
-              <h1 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(2.9rem, 8vw, 6.4rem)', lineHeight: 1, letterSpacing: '-0.045em', color: INK, margin: '24px 0 28px' }}>
+              <h1 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(2.6rem, 7.4vw, 6rem)', lineHeight: 1, letterSpacing: '-0.045em', color: INK, margin: '24px 0 28px' }}>
                 <HeroTitle
                   segments={[
-                    { text: 'Votre MVP en ligne', br: true },
-                    { text: 'en' },
+                    { text: 'Votre produit IA-native', br: true },
+                    { text: 'en ligne en' },
                     { text: '15 ou 30 jours.', pill: true },
                   ]}
                 />
               </h1>
 
-              <p className="mvp-rise" style={{ animationDelay: '0.45s', fontSize: 'clamp(16px, 2vw, 19px)', lineHeight: 1.6, color: MUTED, maxWidth: 560, margin: '0 auto 40px' }}>
-                Un <strong style={{ color: INK, fontWeight: 600 }}>CTO partenaire</strong> cadre, construit et met en ligne votre produit.
+              <p className="mvp-rise" style={{ animationDelay: '0.45s', fontSize: 'clamp(16px, 2vw, 19px)', lineHeight: 1.6, color: MUTED, maxWidth: 600, margin: '0 auto 40px' }}>
+                Un <strong style={{ color: INK, fontWeight: 600 }}>CTO partenaire</strong> construit votre SaaS ou votre app mobile avec ses agents IA, son serveur MCP et sa télémétrie dès la v1.
                 Délai fixe, prix clair, 0&nbsp;% de participation.
               </p>
 
@@ -1353,7 +1449,7 @@ export default function MvpOfferPage() {
             <SectionHead
               eyebrow="Le vrai enjeu"
               title={[{ text: 'Le code n\'est pas' }, { text: 'le plus difficile.', muted: true }]}
-              sub="La plupart des MVP ratés ne le sont pas à cause du code, mais des décisions prises avant. C'est là qu'un CTO fait toute la différence."
+              sub="Avec l'IA, tout le monde sort un prototype en un week-end. Ce qui sépare un produit d'une démo, ce sont les décisions prises avant et ce qu'on mesure après. C'est là qu'un CTO fait toute la différence."
             />
             <div style={{ maxWidth: 1000, margin: '0 auto', borderTop: `1px solid ${LINE}` }}>
               {PROBLEMS.map((p, i) => (
@@ -1381,7 +1477,7 @@ export default function MvpOfferPage() {
                 <p style={{ padding: '16px 20px', fontSize: 12, fontWeight: 700, color: FAINT, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Un prestataire classique</p>
                 <p style={{ padding: '16px 20px', fontSize: 12, fontWeight: 700, color: ACCENT_INK, textTransform: 'uppercase', letterSpacing: '0.06em', background: ACCENT_SOFT }}>Un CTO partenaire</p>
               </div>
-              {COMPARISON.slice(0, 3).map((row, i) => (
+              {COMPARISON.slice(0, 4).map((row, i) => (
                 <div key={row.cto} className="mvp-compare-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: `1px solid ${LINE}` }}>
                   <motion.p
                     initial={{ opacity: 0, x: -16 }}
@@ -1407,6 +1503,27 @@ export default function MvpOfferPage() {
             </motion.div>
           </Section>
 
+          {/* ── 05 bis IA-NATIVE ── les briques prévues dès le cadrage + une trace réelle */}
+          <Section id="ia-native">
+            <SectionHead
+              eyebrow="IA-native"
+              title={[{ text: 'Pas une app avec un chatbot.' }, { text: 'Un produit construit pour l\'ère des agents.', muted: true }]}
+              sub="Agents, MCP, télémétrie, évals : ce que les meilleurs SaaS et apps mettent des mois à ajouter, votre produit l'a dès la première version."
+            />
+            <div style={{ maxWidth: 1080, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 40, alignItems: 'center' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '26px 28px' }}>
+                {NATIVE.map((n, i) => (
+                  <motion.div key={n.title} {...upView(i * 0.06)}>
+                    <span style={{ width: 38, height: 38, borderRadius: 11, background: ACCENT_SOFT, display: 'grid', placeItems: 'center', marginBottom: 12 }}><n.icon size={18} color={ACCENT_INK} /></span>
+                    <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 5 }}>{n.title}</h3>
+                    <p style={{ fontSize: 14, lineHeight: 1.62, color: MUTED }}>{n.desc}</p>
+                  </motion.div>
+                ))}
+              </div>
+              <TraceConsole />
+            </div>
+          </Section>
+
           {/* ── 06 MÉTHODE ── défilement horizontal piloté par le scroll, puis le rôle de l'IA */}
           <MethodScroll />
           <Section>
@@ -1416,7 +1533,7 @@ export default function MvpOfferPage() {
                   Un CTO <span style={{ color: FAINT }}>augmenté par l&apos;IA.</span>
                 </motion.h3>
                 <motion.p {...upView(0.1)} style={{ fontSize: 15.5, lineHeight: 1.7, color: MUTED, marginBottom: 26 }}>
-                  L&apos;IA accélère l&apos;exécution. Le cadrage, l&apos;architecture, la relecture, les tests et la responsabilité de la livraison restent ceux du CTO.
+                  Nous construisons avec des agents IA ce que nous construisons pour vous : des agents IA. Ils accélèrent l&apos;exécution ; le cadrage, l&apos;architecture, la relecture, les évals et la responsabilité de la livraison restent ceux du CTO.
                 </motion.p>
                 <div style={{ display: 'grid', gap: 20 }}>
                   {AI_METHOD.map((m, i) => (
@@ -1441,7 +1558,7 @@ export default function MvpOfferPage() {
             <SectionHead
               eyebrow="Livrables"
               title={[{ text: 'Ce que vous' }, { text: 'récupérez.', muted: true }]}
-              sub="Un produit en ligne, et tout ce qu'il faut pour le faire vivre ensuite. Le détail par format est dans l'offre juste en dessous."
+              sub="Un produit en ligne, instrumenté, et tout ce qu'il faut pour le faire vivre ensuite. Le détail par format est dans l'offre juste en dessous."
             />
             <div style={{ maxWidth: 1000, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
               <motion.div {...upView()} style={{ ...card, padding: 'clamp(24px, 4vw, 34px)' }}>
@@ -1557,10 +1674,10 @@ export default function MvpOfferPage() {
           <Section id="reserver" style={{ padding: '120px 24px', textAlign: 'center' }}>
             <div id="calendrier" style={{ maxWidth: 760, margin: '0 auto' }}>
               <h2 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(2.2rem, 5vw, 3.6rem)', lineHeight: 1.06, letterSpacing: '-0.03em', marginBottom: 20 }}>
-                <Words segments={[{ text: 'Parlons de' }, { text: 'votre MVP.', muted: true }]} />
+                <Words segments={[{ text: 'Parlons de' }, { text: 'votre produit IA.', muted: true }]} />
               </h2>
               <motion.p {...upView(0.3)} style={{ fontSize: 17, lineHeight: 1.7, color: MUTED, marginBottom: 34 }}>
-                Un appel pour clarifier l&apos;idée, la cible et ce que doit contenir le MVP, puis choisir le bon format. Si ce n&apos;est pas le bon moment, on vous le dira.
+                Un appel pour clarifier l&apos;idée, la cible, la place de l&apos;IA dans le produit et ce que doit contenir la première version, puis choisir le bon format. Si ce n&apos;est pas le bon moment, on vous le dira.
               </motion.p>
               <motion.div {...upView(0.4)}>
                 <BookButton big source="final"><CalendarDays size={18} /> Réserver un appel</BookButton>

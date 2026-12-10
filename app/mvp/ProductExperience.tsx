@@ -61,7 +61,7 @@ const PRODUCTS: { id: Product; label: string; short: string; icon: typeof Globe;
     steps: [
       { label: 'Onboarding', title: 'L\'IA apprend votre produit en deux minutes', desc: 'On branche le centre d\'aide, la boîte support et la doc : l\'agent lit tout, en tire les règles de la maison et choisit son ton. Aucun prompt à écrire.', built: ['Connexion des sources', 'Indexation et recherche (RAG)'] },
       { label: 'Agent', title: 'Il enquête, répond et agit', desc: 'Commande retrouvée, suivi vérifié, règle appliquée : la réponse cite ses sources et l\'action est exécutée. Sous un seuil de confiance, un humain prend le relais.', built: ['Agent et outils', 'Citations et garde-fous'] },
-      { label: 'Analyses', title: 'Il rend des comptes, chiffres à l\'appui', desc: 'Taux de résolution, temps gagné, sujets qui montent : le tableau de bord se lit en trois secondes, et l\'IA propose la prochaine action.', built: ['Tableau de bord', 'Synthèses IA'] },
+      { label: 'Analyses', title: 'Il rend des comptes, chiffres à l\'appui', desc: 'Taux de résolution, temps gagné, sujets qui montent : le tableau de bord se lit en trois secondes, et l\'IA propose la prochaine action.', built: ['Télémétrie et coûts IA', 'Synthèses IA'] },
     ],
   },
   {

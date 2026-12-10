@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Local Netlify folder
 .netlify
+
+# Projet vidéo Remotion (motion/)
+motion/node_modules
+motion/out

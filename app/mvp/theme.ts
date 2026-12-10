@@ -5,7 +5,7 @@ export const OFFER = {
   price: 5000,
   days: 30,
   years: 5,
-  email: 'info.ozirus@gmail.com',
+  email: 'wilfried@ozirus.agency',
 };
 
 // Les deux formats de l'offre (landing /mvp + section « Projet IA » de la home).
@@ -16,8 +16,8 @@ export const OFFERS = [
     priceXaf: 650000,
     name: 'Sprint MVP',
     label: 'Pour valider une idée rapidement',
-    desc: 'Le cœur de votre produit, cadré, construit et mis entre les mains de vos premiers utilisateurs.',
-    features: ['Cadrage du produit et des priorités', 'Une livraison fonctionnelle tous les 2 jours', 'Itérations continues pendant tout le sprint', 'Prototype en ligne dès les premiers jours', 'Code source et accès remis à votre nom'],
+    desc: 'Le cœur de votre produit IA, cadré, construit et mis entre les mains de vos premiers utilisateurs.',
+    features: ['Cadrage du produit, des agents et des priorités', 'Une livraison fonctionnelle tous les 2 jours', 'Fonction IA centrale : agent, recherche ou génération', 'Télémétrie produit et suivi des erreurs dès la v1', 'Prototype en ligne dès les premiers jours', 'Code source et accès remis à votre nom'],
   },
   {
     days: 30,
@@ -25,8 +25,8 @@ export const OFFERS = [
     priceXaf: 1100000,
     name: 'MVP complet',
     label: 'Pour lancer et commencer à vendre',
-    desc: 'Une première version prête pour vos utilisateurs, vos premiers paiements et vos premiers apprentissages.',
-    features: ['Atelier produit et maquettes UI/UX', 'Une livraison fonctionnelle tous les 2 jours', 'MVP web, mobile ou desktop', 'Authentification, base de données et back-office', 'Itérations continues jusqu’à la mise en ligne', 'Landing page + vidéo de lancement 60 s', 'Mise en production et déploiement', 'Code source et accès remis à votre nom'],
+    desc: 'Un produit IA-native prêt pour vos utilisateurs, vos premiers paiements et vos premiers apprentissages.',
+    features: ['Atelier produit et maquettes UI/UX', 'Une livraison fonctionnelle tous les 2 jours', 'SaaS, app mobile ou desktop', 'Agents IA avec outils, garde-fous et évals', 'Serveur MCP : votre produit utilisable depuis Claude, ChatGPT ou Cursor', 'Observabilité : traces, coûts IA par utilisateur, alertes', 'Authentification, base de données, back-office et facturation', 'Landing page + vidéo de lancement 60 s', 'Mise en production et déploiement', 'Code source et accès remis à votre nom'],
   },
 ];
 
