@@ -1,4 +1,6 @@
 // Image d'aperçu (1200×630) d'une ressource, affichée par LinkedIn sous le lien.
+// Composition du haut de la home : logo violet, titre centré (ligne noire + ligne violette),
+// bouton pilule violet, adresse discrète en pied.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
@@ -11,28 +13,29 @@ export function generateStaticParams() {
   return listRessources(true).map(r => ({ slug: r.slug }));
 }
 
+// Clash Display en .ttf (seul format lu par le générateur) et logo officiel teinté #7967FF.
+const asset = (name: string) => fs.readFileSync(path.join(process.cwd(), 'lib', 'og-assets', name));
+
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const r = getRessource(slug);
   if (!r) return new Response('Ressource introuvable', { status: 404 });
-  // Coupe sur un mot entier : l'aperçu LinkedIn n'affiche que 2 ou 3 lignes.
-  const description = r.description.length > 120 ? `${r.description.slice(0, 120).replace(/[\s,;:.]+\S*$/, '')}…` : r.description;
-  // Clash Display (titres) : converti en .ttf, le seul format lu par le générateur d'images.
-  const font = (weight: string) => fs.readFileSync(path.join(process.cwd(), 'lib', 'og-fonts', `ClashDisplay-${weight}.ttf`));
+  const logo = `data:image/png;base64,${asset('logo-violet.png').toString('base64')}`;
+  const long = r.title.length + r.tagline.length > 56;
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '64px 72px', background: '#fff', color: '#0A0A0A', fontFamily: 'sans-serif' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', fontSize: 40, fontWeight: 600, fontFamily: 'Clash Display' }}>Ozirus<span style={{ color: '#7967FF' }}>.</span></div>
-          <div style={{ display: 'flex', fontSize: 24, color: '#525252' }}>Ressource gratuite</div>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '56px 72px 48px', background: '#fff', color: '#0A0A0A' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo} width={154} height={44} alt="" />
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', fontFamily: 'Clash Display', fontWeight: 500, fontSize: long ? 70 : 84, lineHeight: 1.04, letterSpacing: '-0.03em', maxWidth: 1060 }}>
+          <div style={{ display: 'flex' }}>{r.title}</div>
+          {r.tagline && <div style={{ display: 'flex', color: '#7967FF' }}>{r.tagline}</div>}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <div style={{ display: 'flex', width: 72, height: 8, borderRadius: 8, background: '#7967FF' }} />
-          <div style={{ display: 'flex', fontSize: r.title.length > 40 ? 64 : 80, fontWeight: 500, fontFamily: 'Clash Display', lineHeight: 1.04, letterSpacing: '-0.02em', maxWidth: 1000 }}>{r.title}</div>
-          {description && <div style={{ display: 'flex', fontSize: 28, lineHeight: 1.4, color: '#525252', maxWidth: 980 }}>{description}</div>}
-        </div>
-        <div style={{ display: 'flex' }}>
-          <div style={{ display: 'flex', padding: '12px 22px', borderRadius: 999, background: '#F6F4FF', color: '#5242D9', fontSize: 26, fontWeight: 700 }}>{`${HUB_HOST}/${r.slug}`}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '20px 36px', borderRadius: 999, background: '#7967FF', color: '#fff', fontFamily: 'Clash Display', fontWeight: 600, fontSize: 30, boxShadow: '0 18px 36px -14px rgba(121,103,255,.75)' }}>
+            {r.cta} <span style={{ display: 'flex', fontSize: 30 }}>→</span>
+          </div>
+          <div style={{ display: 'flex', fontSize: 22, color: '#71717A' }}>{`${HUB_HOST}/${r.slug}`}</div>
         </div>
       </div>
     ),
@@ -40,8 +43,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       width: 1200,
       height: 630,
       fonts: [
-        { name: 'Clash Display', data: font('Medium'), weight: 500, style: 'normal' },
-        { name: 'Clash Display', data: font('Semibold'), weight: 600, style: 'normal' },
+        { name: 'Clash Display', data: asset('ClashDisplay-Medium.ttf'), weight: 500, style: 'normal' },
+        { name: 'Clash Display', data: asset('ClashDisplay-Semibold.ttf'), weight: 600, style: 'normal' },
       ],
     },
   );

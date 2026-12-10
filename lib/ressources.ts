@@ -9,6 +9,8 @@
 //   { "artifact": "https://claude.ai/artifact/…",   d'où re-télécharger la ressource à jour
 //     "title": "…",                                  remplace le <title>
 //     "description": "…",                            résumé (hub + aperçu LinkedIn)
+//     "tagline": "…",                                2e ligne en violet de l'image d'aperçu
+//     "cta": "…",                                    bouton de l'image d'aperçu (défaut « Commencer »)
 //     "date": "2026-12-10",                          tri du hub, la plus récente d'abord
 //     "hidden": true }                               lien direct seulement, absente du hub
 // À défaut de fiche, les mêmes infos sont lues dans le HTML : <meta name="description">,
@@ -30,6 +32,8 @@ export interface Ressource {
   date: string;
   hidden: boolean;
   artifact?: string;
+  tagline: string;
+  cta: string;
   html: string;
 }
 
@@ -49,7 +53,7 @@ function read(slug: string): Ressource | null {
   if (!fs.existsSync(file)) return null;
   const html = fs.readFileSync(file, 'utf8');
   const sidecar = path.join(RESSOURCES_DIR, `${slug}.json`);
-  const info: { artifact?: string; title?: string; description?: string; date?: string; hidden?: boolean } =
+  const info: { artifact?: string; title?: string; description?: string; tagline?: string; cta?: string; date?: string; hidden?: boolean } =
     fs.existsSync(sidecar) ? JSON.parse(fs.readFileSync(sidecar, 'utf8')) : {};
   return {
     slug,
@@ -58,6 +62,8 @@ function read(slug: string): Ressource | null {
     date: info.date || metaContent(html, 'ozirus:date'),
     hidden: info.hidden ?? metaContent(html, 'ozirus:hub') === 'hidden',
     artifact: info.artifact,
+    tagline: info.tagline ?? '',
+    cta: info.cta || 'Commencer',
     html,
   };
 }
