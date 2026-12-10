@@ -14,8 +14,8 @@ puis erreurs 500 `ENOENT _buildManifest.js.tmp`). Remède : arrêter les deux, `
 ## Landings sur sous-domaine
 
 `lib/subdomains.ts` (`SUBDOMAIN_ROUTES`) est la source unique : `mvp.ozirus.agency` → `/mvp`,
-`formation.ozirus.agency` → `/formation-ia`, `resto.ozirus.agency` → `/resto`, `cdc.ozirus.agency` → `/cdc`. `next.config.ts` en génère les rewrites (seul `/`
-est réécrit). Sur un sous-domaine, un lien relatif vers `/` resservirait la landing : les liens
+`formation.ozirus.agency` → `/formation-ia`, `resto.ozirus.agency` → `/resto`, `cdc.ozirus.agency` → `/cdc`, `ressources.ozirus.agency` → `/ressources`. `next.config.ts` en génère les rewrites (seul `/`
+est réécrit, sauf entrée `subpaths: true`). Sur un sous-domaine, un lien relatif vers `/` resservirait la landing : les liens
 vers le site principal passent par `useMainSiteHref()` (`lib/useMainSiteHref.ts`). Chaque
 landing a son propre header autonome (ancres de la page + CTA, aucun lien vers le reste du site) :
 `SharedNav` se masque pour ces routes, détectées via `useSelectedLayoutSegment` (la route rendue),
@@ -139,6 +139,19 @@ réciprocité (le diagnostic offert laisse un plan), engagement (freins **à coc
 modale de contact via `ozirus:open-contact-modal` `detail.message`), preuve sociale + autorité (`PROJECTS` réels d'Ozirus,
 3 par secteur via `projectsFor`, ceux centrés WhatsApp/Mobile Money marqués `africaOnly`), sympathie (`TEAM`), unité et rareté
 honnête (`PERSUASION_COPY` par région). Les récits WA/Ozia sont étiquetés « Scénario type » : aucun témoignage ni chiffre inventé.
+
+## Hub de ressources (`ressources.ozirus.agency`, `lib/ressources.ts`)
+
+Liens à envoyer en réponse aux commentaires LinkedIn (quiz, calculateurs, guides). **Une ressource = un fichier HTML
+autonome** dans `content/ressources/<slug>.html` (typiquement un artifact Claude collé tel quel) :
+`plan-ia.html` → `ressources.ozirus.agency/plan-ia`. Aucun code à toucher : titre = `<title>`, résumé =
+`<meta name="description">`, tri = `<meta name="ozirus:date" content="AAAA-MM-JJ">`, `<meta name="ozirus:hub" content="hidden">`
+= lien direct seulement. La route `app/ressources/[slug]/route.ts` sert le fichier en y injectant l'aperçu de lien
+(Open Graph, canonical, favicon) et la police « Clash Display » (`public/fonts/`) ; l'image d'aperçu est générée par
+`[slug]/og` (Clash Display en `.ttf` dans `lib/og-fonts/`). Tout est prérendu au build : nouvelle ressource = en ligne au
+prochain déploiement. L'accueil (`app/ressources/page.tsx`) liste les ressources non masquées. Les ressources ne passent
+pas par le layout du site (ni bandeau cookies, ni mesure d'audience) : un traceur ajouté dans une ressource doit respecter
+`/cookies`. Sous-domaine déclaré avec `subpaths: true` dans `SUBDOMAIN_ROUTES` (réécrit aussi `/<slug>`).
 
 ## Cookies (`lib/consent.ts`, `components/CookieConsent.tsx`, `/cookies`)
 
