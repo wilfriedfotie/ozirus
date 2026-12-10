@@ -788,6 +788,15 @@ function AdminContent() {
         tags: ['Campagnes', 'Scoring', 'CRM', 'Export CSV'],
       },
       {
+        id: 'partners',
+        label: 'Partners · Setters',
+        description: 'Sous-domaine partners.ozirus.agency : import Excel avec épuration automatique, attribution de lots aux setters et workflow Email + Call J+3.',
+        icon: <Users size={28} color="#7967FF" />,
+        color: '#7967FF',
+        action: () => router.push('/partners'),
+        tags: ['Excel', 'Épuration', 'Setters', 'Mail + Call'],
+      },
+      {
         id: 'marketing',
         label: 'Plan Marketing',
         description: 'Gérez vos objectifs marketing hebdomadaires, suivez vos secteurs cibles et planifiez vos actions.',

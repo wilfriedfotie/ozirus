@@ -1,5 +1,6 @@
 'use client';
 
+import CookieSettingsLink from '@/components/CookieSettingsLink';
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -1518,6 +1519,7 @@ export default function FormationPage() {
               <Link href={siteHref('/')} style={{ color: FAINT, textDecoration: 'none' }}>Accueil</Link>
               <Link href={siteHref('/terms')} style={{ color: FAINT, textDecoration: 'none' }}>Conditions</Link>
               <Link href={siteHref('/privacy')} style={{ color: FAINT, textDecoration: 'none' }}>Confidentialité</Link>
+              <CookieSettingsLink style={{ color: FAINT }} />
             </div>
           </div>
         </footer>

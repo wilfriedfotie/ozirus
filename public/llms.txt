@@ -1,0 +1,35 @@
+# Ozirus Agency
+
+> Agence internationale spécialisée en Intelligence Artificielle appliquée, agents IA WhatsApp/Web, automatisations métier et développement logiciel sur mesure pour PME et fondateurs en Afrique (Cameroun, Côte d’Ivoire, Sénégal), Europe (France, Suisse, Belgique) et Amérique du Nord (Canada, USA).
+
+## Site & Offres principales
+
+- Accueil : https://ozirus.agency
+- Hub des 17 secteurs IA : https://ozirus.agency/secteurs
+- Offre MVP & lancement de produit IA : https://ozirus.agency/mvp
+- Formation IA entreprises : https://ozirus.agency/formation-ia
+
+## Études sectorielles IA (Goulots d’étranglement, Avant/Après, Schémas & FAQ)
+
+- Commerce & boutiques : https://ozirus.agency/secteurs/commerce — Ventes WhatsApp/Instagram 24/7, relance paniers H+2, synchronisation stock & réassort prédictif.
+- Restaurants & traiteurs : https://ozirus.agency/secteurs/restaurant — Commande QR à table, livraison WhatsApp 0 % commission, contrôle des pertes cuisine & avis Google 5★.
+- Beauté & bien-être : https://ozirus.agency/secteurs/beaute — Prise de RDV Instagram/WhatsApp 24/7, acompte anti no-show, liste d’attente et relances retouches.
+- Santé & cliniques : https://ozirus.agency/secteurs/sante — Désengorgement du standard, consignes pré-examen J-1, rappels contrôles/vaccins et stock consommables.
+- Pharmacies : https://ozirus.agency/secteurs/pharmacie — Lecture photo d’ordonnances sur WhatsApp (sous validation pharmacien), alertes péremption J-90/J-60 et renouvellements chroniques.
+- Hôtels & résidences : https://ozirus.agency/secteurs/hotellerie — Réservations directes 0 % commission, conciergerie IA multilingue FR/EN, pré-check-in et upsell séjour.
+- Immobilier : https://ozirus.agency/secteurs/immobilier — Qualification 24/7 des leads locaux et diaspora, scoring avant visite, collecte de pièces et matching mandats.
+- BTP & construction : https://ozirus.agency/secteurs/btp — Pré-chiffrage devis BTP par la voix, comptes-rendus photo de chantier WhatsApp, suivi matériaux et avenants.
+- Écoles & formations : https://ozirus.agency/secteurs/formation — Admissions 24/7, collecte dossiers élèves, rappels d’échéances scolarité J-3 et communication parents.
+- Transport & logistique : https://ozirus.agency/secteurs/logistique — Devis instantanés, pré-confirmation destinataire GPS, preuve de livraison photo et réconciliation cash livreurs.
+- Distribution & grossistes : https://ozirus.agency/secteurs/distribution — Commandes revendeurs B2B par texte/vocal WhatsApp, tarifs par client, contrôle encours et stock entrepôt.
+- E-commerce : https://ozirus.agency/secteurs/ecommerce — Personal shopper IA, récupération paniers abandonnés sur WhatsApp, confirmation anti-retour COD et SAV autonome.
+- Agriculture & agro : https://ozirus.agency/secteurs/agriculture — Collecte pesées terrain WhatsApp, analyse prix marchés, planification transformation et pré-commandes B2B.
+- Garages & auto : https://ozirus.agency/secteurs/garage — Devis illustrés par photo validés en 1 clic sur WhatsApp, suivi atelier, rappels vidange/entretien et flottes B2B.
+- Salles de sport : https://ozirus.agency/secteurs/sport — Détection précoce des membres inactifs (anti-churn J+10), renouvellements 1 clic et réservations séances d’essai.
+- Événementiel : https://ozirus.agency/secteurs/evenementiel — Qualification date/invités/budget 24/7, pré-devis express, suivi acomptes/soldes et coordination prestataires.
+- Microfinance & services financiers : https://ozirus.agency/secteurs/finance — Collecte KYC & dossiers crédit sur WhatsApp avec pré-contrôle OCR, rappels préventifs J-3 et traçabilité auditable.
+
+## Contact
+
+- Email : info.ozirus@gmail.com
+- WhatsApp : https://wa.me/237694086571

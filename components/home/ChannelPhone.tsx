@@ -44,13 +44,23 @@ import {
   X,
 } from 'lucide-react';
 import { IOSStatusBar, SAFE_TOP } from '@/app/mvp/devices';
-import { SECTORS, formatMoney, type ChannelId, type Sector } from './osData';
+import { SECTORS, type ChannelId, type Sector } from './osData';
+import { useCurrency, useMoney, useRegion } from '@/lib/currency';
+import { EU_OS_BUSINESS } from './europe';
 
 const SANS = 'var(--font-sans-loaded), sans-serif';
 const DISPLAY = 'var(--font-display-loaded), var(--font-sans-loaded), sans-serif';
 
 /* Contenu du WhatsApp Flow et de la commande, par secteur. */
 type FlowDef = { title: string; pick: [string, string]; slot: [string, string[]]; summary: string; line: string };
+/* Version européenne (hors Afrique) : mêmes parcours, contenus d'ici (cf. europe.ts). */
+const FLOW_EU: Record<string, Partial<FlowDef>> = {
+  commerce: { pick: ['Article', 'Pull mérinos bleu · taille M'], slot: ['Retrait', ['Demain dès 10 h', 'Livraison à domicile']], summary: 'Pull mérinos bleu (M) · retrait demain', line: 'Pull mérinos bleu (M)' },
+  restaurant: { summary: 'Table pour 4 · 20 h 15 · entrecôte', line: 'Précommande entrecôte ×4' },
+  beaute: { pick: ['Prestation', 'Balayage · avec Inès'], summary: 'Balayage · samedi 9 h', line: 'Acompte balayage' },
+  sante: { pick: ['Médecin', 'Dr Martin · cardiologie'] },
+  immobilier: { line: 'Honoraires de location' },
+};
 const FLOW: Record<string, FlowDef> = {
   commerce: { title: 'Votre commande', pick: ['Article', 'Robe wax bleue · taille M'], slot: ['Livraison', ['Demain avant 14 h', 'Retrait en boutique']], summary: 'Robe wax bleue (M) · livraison demain', line: 'Robe wax bleue (M)' },
   restaurant: { title: 'Votre réservation', pick: ['Table', 'Terrasse · 4 personnes'], slot: ['Heure', ['20 h 15', '21 h 00']], summary: 'Table pour 4 · 20 h 15 · poulet DG', line: 'Précommande poulet DG ×4' },
@@ -82,10 +92,15 @@ export default function ChannelPhone(props: PhoneProps) {
   const ref = useRef<HTMLDivElement>(null);
   // l'animation part quand le téléphone est bien visible, pas au chargement de la page
   const play = useInView(ref, { amount: 0.5 });
+  const [qty, setQty] = useState(DEFAULT_QTY);
+  const [touched, setTouched] = useState(false);
+  const cart: Cart = { qty, touched, set: (name, q) => { setTouched(true); setQty(prev => ({ ...prev, [name]: Math.max(0, Math.min(9, q)) })); } };
   return (
     <div ref={ref} style={{ position: 'absolute', inset: 0 }}>
       <PlayCtx.Provider value={play}>
-        {props.channel === 'whatsapp' ? <WhatsAppScreen {...props} /> : <ChatScreen {...props} />}
+        <CartCtx.Provider value={cart}>
+          {props.channel === 'whatsapp' ? <WhatsAppScreen {...props} /> : <ChatScreen {...props} />}
+        </CartCtx.Provider>
       </PlayCtx.Provider>
     </div>
   );
@@ -102,8 +117,10 @@ function useStory({ sector, channel, step, last }: PhoneProps) {
   const c = useStage(step === last ? [500] : [], key);
   const done0 = !live;
   const done1 = step > 1;
+  const world = useRegion() === 'world';
+  const baseFlow = FLOW[sector.id] ?? FLOW.commerce;
   return {
-    flow: FLOW[sector.id] ?? FLOW.commerce,
+    flow: world ? { ...baseFlow, ...FLOW_EU[sector.id] } : baseFlow,
     amount: sector.events.find(e => e.amount)?.amount ?? 25,
     seg: sector.loyalty.segments[0],
     aiReply: done0 || a >= 1,
@@ -148,6 +165,7 @@ function WhatsAppScreen(props: PhoneProps) {
 }
 
 function WaGeneric(props: PhoneProps) {
+  const money = useMoney();
   const { sector } = props;
   const s = useStory(props);
   const t = sector.thread;
@@ -156,7 +174,7 @@ function WaGeneric(props: PhoneProps) {
       sector={sector}
       typing={s.typing}
       draft={s.draft}
-      sheet={s.flowOpen ? <WaFlowSheet key="flow" sector={sector} flow={s.flow} /> : s.paySheet ? <WaPaySheet key="pay" sector={sector} amount={formatMoney(s.amount, 'XAF')} success={s.paySuccess} /> : null}
+      sheet={s.flowOpen ? <WaFlowSheet key="flow" sector={sector} flow={s.flow} /> : s.paySheet ? <WaPaySheet key="pay" sector={sector} amount={money(s.amount)} success={s.paySuccess} /> : null}
     >
         <span style={{ alignSelf: 'center', background: '#fff', color: WA.meta, fontSize: 12, fontWeight: 500, padding: '4px 10px', borderRadius: 8, boxShadow: '0 1px 0.5px rgba(11,20,26,0.13)', marginBottom: 6 }}>Aujourd’hui</span>
         <span style={{ alignSelf: 'center', background: '#FFEECD', color: '#54656F', fontSize: 11.5, textAlign: 'center', lineHeight: 1.35, padding: '5px 10px', borderRadius: 8, maxWidth: '86%', marginBottom: 6 }}>
@@ -296,6 +314,7 @@ function WaTyping() {
 
 /** Message « commande » de WhatsApp Business (order details), avec bouton de paiement. */
 function WaOrder({ sector, flow, amount, paid }: { sector: Sector; flow: FlowDef; amount: number; paid: boolean }) {
+  const money = useMoney();
   return (
     <motion.div
       initial={{ opacity: 0, y: 8, scale: 0.97 }}
@@ -315,7 +334,7 @@ function WaOrder({ sector, flow, amount, paid }: { sector: Sector; flow: FlowDef
         <div style={{ padding: '4px 10px 8px', fontSize: 14.5 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span style={{ color: WA.meta }}>Total</span>
-            <span style={{ fontWeight: 700, fontSize: 17 }}>{formatMoney(amount, 'XAF')}</span>
+            <span style={{ fontWeight: 700, fontSize: 17 }}>{money(amount)}</span>
           </div>
           <div style={{ marginTop: 4, fontSize: 12.5, fontWeight: 600, color: paid ? WA.teal : '#B26B00' }}>{paid ? '✓ Payée · Mobile Money' : 'En attente de paiement'}</div>
           <span style={{ display: 'block', textAlign: 'right', fontSize: 11, color: WA.meta, marginTop: -2 }}>{TIME}</span>
@@ -461,8 +480,10 @@ function ChatScreen(props: PhoneProps) {
 }
 
 function ChatGeneric(props: PhoneProps & { skin: Skin }) {
+  const money = useMoney();
   const { sector, skin } = props;
   const s = useStory(props);
+  const world = useRegion() === 'world';
   const t = sector.thread;
   return (
     <ChatShell sector={sector} channel={props.channel} skin={skin} typing={s.typing} draft={s.draft} sheet={null}>
@@ -478,9 +499,9 @@ function ChatGeneric(props: PhoneProps & { skin: Skin }) {
           style={{ alignSelf: 'flex-start', width: '80%', background: '#fff', borderRadius: 20, padding: 14, border: '1px solid rgba(0,0,0,0.08)', boxShadow: '0 8px 24px rgba(16,16,20,0.06)', flexShrink: 0 }}
         >
           <div style={{ fontSize: 13, color: '#737373', fontWeight: 500 }}>{s.flow.line}</div>
-          <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 600, margin: '2px 0 10px' }}>{formatMoney(s.amount, 'XAF')}</div>
+          <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 600, margin: '2px 0 10px' }}>{money(s.amount)}</div>
           <div style={{ height: 44, borderRadius: 999, background: s.paid ? '#16A34A' : skin.accent, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 15, fontWeight: 600, transition: 'background .4s' }}>
-            {s.paid ? <><Check size={17} strokeWidth={3} /> Payé</> : 'Payer avec Mobile Money'}
+            {s.paid ? <><Check size={17} strokeWidth={3} /> Payé</> : world ? 'Payer par carte' : 'Payer avec Mobile Money'}
           </div>
         </motion.div>
       )}
@@ -651,17 +672,53 @@ function Draft({ text, placeholder = '', color = WA.meta }: { text: string; plac
    Instagram, Messenger ou le chat du site. Réservé au vrai restaurant : hôtel et événementiel
    réutilisent ses données mais gardent le parcours générique. */
 const RESTO_BUSINESS = SECTORS.find(x => x.id === 'restaurant')?.business;
-const isResto = (s: Sector) => s.id === 'restaurant' && s.business === RESTO_BUSINESS;
+const isResto = (s: Sector) => s.id === 'restaurant' && (s.business === RESTO_BUSINESS || s.business === EU_OS_BUSINESS.restaurant);
 
-const MENU_ITEMS: { name: string; price: number; img: string; qty: number }[] = [
-  { name: 'Ndolé crevettes', price: 5000, img: '/home/ndole-480.webp', qty: 1 },
-  { name: 'Poulet DG', price: 4500, img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=240&h=240&q=70', qty: 0 },
-  { name: 'Jus de bissap', price: 1000, img: 'https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=240&h=240&q=70', qty: 1 },
-  { name: 'Jus de gingembre', price: 1200, img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=240&h=240&q=70', qty: 0 },
+type MenuCat = 'Plats' | 'Boissons' | 'Desserts';
+const MENU_CATS: MenuCat[] = ['Plats', 'Boissons', 'Desserts'];
+// `price` en centimes d'euro, `xaf` en FCFA (prix de carte dans chaque devise) ; `qty` : panier de la démo animée (ce que « Lina » ajoute toute seule).
+const MENU_ITEMS: { name: string; price: number; xaf: number; img: string; qty: number; cat: MenuCat }[] = [
+  { name: 'Ndolé crevettes', price: 750, xaf: 5000, img: '/home/ndole-480.webp', qty: 1, cat: 'Plats' },
+  { name: 'Poulet DG', price: 690, xaf: 4500, img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Plats' },
+  { name: 'Jus de bissap', price: 150, xaf: 1000, img: 'https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=240&h=240&q=70', qty: 1, cat: 'Boissons' },
+  { name: 'Jus de gingembre', price: 180, xaf: 1200, img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Boissons' },
+  { name: 'Yaourt fraise', price: 230, xaf: 1500, img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Desserts' },
+  { name: 'Crêpes chantilly', price: 300, xaf: 2000, img: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Desserts' },
 ];
-const ORDERED = MENU_ITEMS.filter(i => i.qty);
-const fcfa = (n: number) => `${new Intl.NumberFormat('fr-FR').format(n).replace(/ | /g, ' ')} FCFA`;
-const ORDER_TOTAL = ORDERED.reduce((n, i) => n + i.price * i.qty, 0);
+/* Carte européenne (visiteur hors Afrique) : plats d'une brasserie, prix de carte en euros. */
+const U240 = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=240&h=240&q=70`;
+const MENU_ITEMS_EU: typeof MENU_ITEMS = [
+  { name: 'Entrecôte frites', price: 2400, xaf: 15700, img: U240('photo-1600891964092-4316c288032e'), qty: 1, cat: 'Plats' },
+  { name: 'Burger du chef', price: 1690, xaf: 11100, img: U240('photo-1568901346375-23c9450c58cd'), qty: 0, cat: 'Plats' },
+  { name: 'Citronnade maison', price: 450, xaf: 3000, img: U240('photo-1556679343-c7306c1976bc'), qty: 1, cat: 'Boissons' },
+  { name: 'Café', price: 250, xaf: 1600, img: U240('photo-1509042239860-f550ce710b93'), qty: 0, cat: 'Boissons' },
+  { name: 'Crème brûlée', price: 750, xaf: 4900, img: U240('photo-1470124182917-cc6e71b22ecc'), qty: 0, cat: 'Desserts' },
+  { name: 'Crêpes chantilly', price: 650, xaf: 4300, img: U240('photo-1587314168485-3236d6710814'), qty: 0, cat: 'Desserts' },
+];
+/** Carte affichée : africaine (FCFA) ou européenne (€), selon la région du visiteur. */
+const useMenu = () => (useRegion() === 'world' ? MENU_ITEMS_EU : MENU_ITEMS);
+// Prix en centimes d'euro (équivalents des prix FCFA d'origine, 1 € = 655,957 FCFA, arrondis comme sur une carte).
+const eur = (cents: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 }).format(cents / 100);
+const fcfa = (n: number) => `${new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f|\u00a0/g, ' ')} FCFA`;
+/** Prix d'un plat et format des montants du menu dans la devise du visiteur (lib/currency.tsx). */
+function useMenuMoney() {
+  const xaf = useCurrency() === 'XAF';
+  return { priceOf: (i: { price: number; xaf: number }) => (xaf ? i.xaf : i.price), fmt: (v: number) => (xaf ? fcfa(v) : eur(v)) };
+}
+const DEFAULT_QTY: Record<string, number> = Object.fromEntries([...MENU_ITEMS, ...MENU_ITEMS_EU].map(i => [i.name, i.qty]));
+
+/* Panier : le visiteur peut cliquer dans le menu (onglets, + / −). Son panier est repris par les
+   étapes suivantes (carte commande, paiement, plat servi) ; vide, on revient au panier de la démo. */
+type Cart = { qty: Record<string, number>; touched: boolean; set: (name: string, q: number) => void };
+const CartCtx = createContext<Cart>({ qty: DEFAULT_QTY, touched: false, set: () => {} });
+function useOrder() {
+  const { qty } = useContext(CartCtx);
+  const { priceOf, fmt } = useMenuMoney();
+  const menu = useMenu();
+  let items = menu.filter(i => (qty[i.name] ?? 0) > 0).map(i => ({ ...i, qty: qty[i.name] }));
+  if (!items.length) items = menu.filter(i => i.qty);
+  return { items, total: items.reduce((n, i) => n + priceOf(i) * i.qty, 0), count: items.reduce((n, i) => n + i.qty, 0), fmt, priceOf };
+}
 const TABLE = 'Table 7';
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -675,6 +732,9 @@ function RestoFlow(props: PhoneProps & { skin?: Skin }) {
   const theme = skin ? chatTheme(skin) : WA_THEME;
   const key = `${step}-${channel}-${sector.id}`;
   const first = sector.thread.name.split(' ')[0];
+  const order = useOrder();
+  const world = useRegion() === 'world';
+  const avatar = world ? U240('photo-1600891964092-4316c288032e') : '/home/ndole-96.webp';
   const a = useStage(step === 0 ? [700, 1800, 2700, 3800, 5000] : [], key);
   const b = useStage(step === 1 ? [500, 1300, 2300, 3700, 4700, 5600] : [], key);
   const c = useStage(step === last ? [500, 1400, 2300, 3300] : [], key);
@@ -706,13 +766,13 @@ function RestoFlow(props: PhoneProps & { skin?: Skin }) {
       {step === 0 && <RBubble me text={`Bonjour ! Je suis à la ${TABLE.toLowerCase()} 👋`} />}
       {step === 0 && st.welcome && (
         <RBubble replies={['Voir le menu', 'Appeler un serveur']}>
-          Bienvenue chez <b>{sector.business}</b> 🌴 Je suis Lina : je prends votre commande, sans attendre le serveur.
+          Bienvenue chez <b>{sector.business}</b> {world ? '✨' : '🌴'} Je suis Lina : je prends votre commande, sans attendre le serveur.
         </RBubble>
       )}
       {step === 0 && st.askMenu && <RBubble me text="Voir le menu" />}
       {step === 0 && st.catalog && <Catalog />}
 
-      {step === 1 && st.cart && <RBubble me text={`🛒 2 articles · ${fcfa(ORDER_TOTAL)}`} />}
+      {step === 1 && st.cart && <RBubble me text={`🛒 ${order.count} article${order.count > 1 ? 's' : ''} · ${order.fmt(order.total)}`} />}
       {step === 1 && st.order && <OrderCard paid={st.paid} />}
       {step >= 1 && step < last && st.tracker && <Tracker done={st.kitchen ? 2 : 1} />}
 
@@ -725,9 +785,9 @@ function RestoFlow(props: PhoneProps & { skin?: Skin }) {
   return (
     <ThemeCtx.Provider value={theme}>
       {skin ? (
-        <ChatShell sector={sector} channel={channel} skin={skin} typing={typing} draft="" sheet={sheet} avatar="/home/ndole-96.webp">{body}</ChatShell>
+        <ChatShell sector={sector} channel={channel} skin={skin} typing={typing} draft="" sheet={sheet} avatar={avatar}>{body}</ChatShell>
       ) : (
-        <WaShell sector={sector} typing={typing} draft="" sheet={sheet} avatar="/home/ndole-96.webp">{body}</WaShell>
+        <WaShell sector={sector} typing={typing} draft="" sheet={sheet} avatar={avatar}>{body}</WaShell>
       )}
     </ThemeCtx.Provider>
   );
@@ -800,6 +860,8 @@ const Img = ({ src, h, r = 0 }: { src: string; h: number | string; r?: number })
 
 /** Catalogue « Menu du jour » : mosaïque de photos + bouton. */
 function Catalog() {
+  const { priceOf, fmt } = useMenuMoney();
+  const MENU_ITEMS = useMenu();
   const t = useContext(ThemeCtx);
   return (
     <RCard
@@ -814,7 +876,7 @@ function Catalog() {
     >
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
         <b style={{ fontSize: 16 }}>Menu du jour</b>
-        <span style={{ fontSize: 12.5, color: t.meta, whiteSpace: 'nowrap' }}>dès {fcfa(1000)}</span>
+        <span style={{ fontSize: 12.5, color: t.meta, whiteSpace: 'nowrap' }}>dès {fmt(Math.min(...MENU_ITEMS.map(priceOf)))}</span>
       </div>
       <span style={{ display: 'block', fontSize: 13.5, color: t.meta }}>8 plats · 6 boissons · servi à table</span>
     </RCard>
@@ -837,10 +899,31 @@ function FlowHead({ title }: { title: string }) {
   );
 }
 
-/** Menu (Flow) : table, catégories, plats en cartes photo, barre panier. */
+/** Menu (Flow) : table, catégories, plats en cartes photo, barre panier. Cliquable par le visiteur :
+ *  un onglet fait défiler le menu jusqu'à sa catégorie, + / − sur chaque plat, la barre panier suit.
+ *  Le défilement est uniquement piloté par les onglets (overflow masqué) : la molette garde la main
+ *  sur la pagination de la page. */
 function MenuSheet({ sector, added }: { sector: Sector; added: boolean }) {
   const t = useContext(ThemeCtx);
-  const count = added ? ORDERED.reduce((n, i) => n + i.qty, 0) : 0;
+  const cart = useContext(CartCtx);
+  const { priceOf, fmt } = useMenuMoney();
+  const MENU_ITEMS = useMenu();
+  const [cat, setCat] = useState<MenuCat>('Plats');
+  const listRef = useRef<HTMLDivElement>(null);
+  const goCat = (c: MenuCat) => {
+    setCat(c);
+    const list = listRef.current;
+    const sec = list?.querySelector<HTMLElement>(`[data-cat="${c}"]`);
+    // offsetTop est relatif à la liste (position: relative) ; 12 = son padding haut
+    if (list && sec) list.scrollTo({ top: sec.offsetTop - 12, behavior: 'smooth' });
+  };
+  // avant que la démo n'ajoute les plats (et tant que le visiteur n'a rien touché) : panier vide
+  const shown = added || cart.touched;
+  const qtyOf = (name: string) => (shown ? cart.qty[name] ?? 0 : 0);
+  const count = MENU_ITEMS.reduce((n, i) => n + qtyOf(i.name), 0);
+  const total = MENU_ITEMS.reduce((n, i) => n + qtyOf(i.name) * priceOf(i), 0);
+  const bump = (name: string, d: number) => cart.set(name, qtyOf(name) + d);
+  const btn: React.CSSProperties = { border: 'none', background: 'none', color: 'inherit', padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer', font: 'inherit' };
   return (
     <motion.div {...sheetMotion} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: SAFE_TOP + 10, background: '#fff', borderRadius: '14px 14px 0 0', zIndex: 6, display: 'flex', flexDirection: 'column' }}>
       <FlowHead title={sector.business} />
@@ -850,40 +933,54 @@ function MenuSheet({ sector, added }: { sector: Sector; added: boolean }) {
           <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12.5, color: t.meta }}><Clock3 size={13} /> ~15 min</span>
         </div>
         <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.01em' }}>Menu du jour</div>
-        <div style={{ display: 'flex', gap: 6 }}>
-          {['Plats', 'Boissons', 'Desserts'].map((c, i) => (
-            <span key={c} style={{ padding: '6px 13px', borderRadius: 99, fontSize: 13.5, fontWeight: 600, background: i === 0 ? '#111B21' : '#F0F2F5', color: i === 0 ? '#fff' : '#3B4A54' }}>{c}</span>
+        <div style={{ display: 'flex', gap: 6 }} role="tablist" aria-label="Catégories du menu">
+          {MENU_CATS.map(c => (
+            <button key={c} type="button" role="tab" aria-selected={c === cat} onClick={() => goCat(c)} style={{ ...btn, display: 'inline-block', padding: '6px 13px', borderRadius: 99, fontSize: 13.5, fontWeight: 600, background: c === cat ? '#111B21' : '#F0F2F5', color: c === cat ? '#fff' : '#3B4A54', transition: 'background .2s, color .2s' }}>{c}</button>
           ))}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          {MENU_ITEMS.map(i => {
-            const q = added ? i.qty : 0;
-            return (
-              <div key={i.name}>
-                <div style={{ position: 'relative' }}>
-                  <Img src={i.img} h={100} r={12} />
-                  <span style={{ position: 'absolute', right: 6, bottom: 6 }}>
-                    {q ? (
-                      <motion.span initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 20 }} style={{ display: 'flex', alignItems: 'center', gap: 9, height: 30, padding: '0 8px', borderRadius: 15, background: t.accent, color: '#fff', fontSize: 14, fontWeight: 700, boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
-                        <Minus size={13} strokeWidth={3} />{q}<Plus size={13} strokeWidth={3} />
-                      </motion.span>
-                    ) : (
-                      <span style={{ width: 30, height: 30, borderRadius: '50%', background: '#fff', color: t.accent, display: 'grid', placeItems: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.18)' }}><Plus size={17} strokeWidth={2.6} /></span>
-                    )}
-                  </span>
-                </div>
-                <div style={{ fontSize: 14.5, fontWeight: 600, marginTop: 6 }}>{i.name}</div>
-                <div style={{ fontSize: 13.5, color: t.meta }}>{fcfa(i.price)}</div>
-              </div>
-            );
-          })}
-        </div>
-        <div style={{ marginTop: 2, height: 52, borderRadius: 14, background: count ? t.accent : '#C7CED3', color: '#fff', display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', fontSize: 15.5, fontWeight: 600, transition: 'background .3s' }}>
+      </div>
+      {/* hauteur de deux rangées de plats : la barre panier reste juste dessous, dans la partie visible du téléphone */}
+      <div ref={listRef} style={{ position: 'relative', height: 330, overflow: 'hidden', padding: '12px 16px 0' }}>
+        {MENU_CATS.map(c => (
+          <div key={c} data-cat={c} style={{ paddingBottom: 14 }}>
+            {c !== 'Plats' && <div style={{ fontSize: 15, fontWeight: 700, margin: '2px 0 10px' }}>{c}</div>}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              {MENU_ITEMS.filter(i => i.cat === c).map(i => {
+                const q = qtyOf(i.name);
+                return (
+                  <div key={i.name}>
+                    <div style={{ position: 'relative' }}>
+                      <Img src={i.img} h={100} r={12} />
+                      <span style={{ position: 'absolute', right: 6, bottom: 6 }}>
+                        {q ? (
+                          <motion.span initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 20 }} style={{ display: 'flex', alignItems: 'center', gap: 9, height: 30, padding: '0 8px', borderRadius: 15, background: t.accent, color: '#fff', fontSize: 14, fontWeight: 700, boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
+                            <button type="button" aria-label={`Retirer un ${i.name}`} onClick={() => bump(i.name, -1)} style={btn}><Minus size={13} strokeWidth={3} /></button>
+                            {q}
+                            <button type="button" aria-label={`Ajouter un ${i.name}`} onClick={() => bump(i.name, 1)} style={btn}><Plus size={13} strokeWidth={3} /></button>
+                          </motion.span>
+                        ) : (
+                          <button type="button" aria-label={`Ajouter ${i.name}`} onClick={() => bump(i.name, 1)} style={{ ...btn, width: 30, height: 30, borderRadius: '50%', background: '#fff', color: t.accent, boxShadow: '0 2px 8px rgba(0,0,0,0.18)' }}><Plus size={17} strokeWidth={2.6} /></button>
+                        )}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 14.5, fontWeight: 600, marginTop: 6 }}>{i.name}</div>
+                    <div style={{ fontSize: 13.5, color: t.meta }}>{fmt(priceOf(i))}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        {/* marge de fin : la dernière catégorie peut remonter en haut de la liste */}
+        <div aria-hidden style={{ height: 200 }} />
+      </div>
+      <div style={{ padding: '6px 16px 0', background: '#fff' }}>
+        <div style={{ height: 52, borderRadius: 14, background: count ? t.accent : '#C7CED3', color: '#fff', display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', fontSize: 15.5, fontWeight: 600, transition: 'background .3s' }}>
           {count ? (
             <>
               <span style={{ minWidth: 26, height: 26, borderRadius: 8, background: 'rgba(255,255,255,0.25)', display: 'grid', placeItems: 'center', fontSize: 14 }}>{count}</span>
               Voir le panier
-              <span style={{ marginLeft: 'auto' }}>{fcfa(ORDER_TOTAL)}</span>
+              <span style={{ marginLeft: 'auto' }}>{fmt(total)}</span>
             </>
           ) : (
             <span style={{ margin: '0 auto' }}>Ajoutez vos plats</span>
@@ -897,8 +994,9 @@ function MenuSheet({ sector, added }: { sector: Sector; added: boolean }) {
 /** Commande récapitulée : vignettes, total, statut, bouton de paiement. */
 function OrderCard({ paid }: { paid: boolean }) {
   const t = useContext(ThemeCtx);
+  const { items: ORDERED, total: ORDER_TOTAL, fmt, priceOf } = useOrder();
   return (
-    <RCard actions={[paid ? [Receipt, 'Voir le reçu'] : [Wallet, `Payer ${fcfa(ORDER_TOTAL)}`, true]]}>
+    <RCard actions={[paid ? [Receipt, 'Voir le reçu'] : [Wallet, `Payer ${fmt(ORDER_TOTAL)}`, true]]}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <b>Commande #LP-1847</b>
         <span style={{ marginLeft: 'auto', fontSize: 11.5, fontWeight: 700, padding: '3px 8px', borderRadius: 99, background: paid ? '#DCFCE7' : '#FEF3C7', color: paid ? '#15803D' : '#B45309', transition: 'all .3s' }}>{paid ? 'Payée' : 'À payer'}</span>
@@ -908,12 +1006,12 @@ function OrderCard({ paid }: { paid: boolean }) {
           <div key={i.name} style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 14.5 }}>
             <span style={{ width: 34, flexShrink: 0 }}><Img src={i.img} h={34} r={7} /></span>
             <span style={{ flex: 1 }}>{i.qty}× {i.name}</span>
-            <span style={{ fontWeight: 600 }}>{fcfa(i.price * i.qty)}</span>
+            <span style={{ fontWeight: 600 }}>{fmt(priceOf(i) * i.qty)}</span>
           </div>
         ))}
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px dashed rgba(0,0,0,0.15)', fontWeight: 700, fontSize: 16 }}>
-        <span>Total</span><span>{fcfa(ORDER_TOTAL)}</span>
+        <span>Total</span><span>{fmt(ORDER_TOTAL)}</span>
       </div>
       <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, color: t.meta, marginTop: 3 }}><Armchair size={12} /> {TABLE} · prêt en ~15 min</span>
     </RCard>
@@ -923,11 +1021,9 @@ function OrderCard({ paid }: { paid: boolean }) {
 /** Paiement Mobile Money : récapitulatif, moyens (Orange Money, MTN MoMo, Wave), succès. */
 function PaySheet({ success }: { success: boolean }) {
   const t = useContext(ThemeCtx);
-  const methods: [string, string, string, string, boolean][] = [
-    ['Orange Money', 'OM', '#FF7900', '#fff', true],
-    ['MTN MoMo', 'MoMo', '#FFCC00', '#000', false],
-    ['Wave', 'W', '#1DC4FF', '#fff', false],
-  ];
+  const { items: ORDERED, total: ORDER_TOTAL, count, fmt } = useOrder();
+  const pay = usePayLabels();
+  const methods = pay.methods;
   return (
     <motion.div {...sheetMotion} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 200, background: '#fff', borderRadius: '14px 14px 0 0', zIndex: 6 }}>
       <FlowHead title="Paiement" />
@@ -939,8 +1035,8 @@ function PaySheet({ success }: { success: boolean }) {
               <span style={{ width: 72, height: 72, borderRadius: '50%', background: t.accent, color: '#fff', display: 'grid', placeItems: 'center' }}><Check size={38} strokeWidth={3} /></span>
             </span>
             <span style={{ fontSize: 21, fontWeight: 700, marginTop: 6 }}>Paiement réussi</span>
-            <span style={{ fontSize: 14, color: t.meta }}>{fcfa(ORDER_TOTAL)} · Orange Money</span>
-            <span style={{ fontSize: 12.5, color: t.meta }}>Reçu #OM-72841 · commande envoyée en cuisine</span>
+            <span style={{ fontSize: 14, color: t.meta }}>{fmt(ORDER_TOTAL)} · {pay.name}</span>
+            <span style={{ fontSize: 12.5, color: t.meta }}>Reçu {pay.receipt} · commande envoyée en cuisine</span>
           </motion.div>
         ) : (
           <motion.div key="form" exit={{ opacity: 0 }} style={{ padding: '14px 18px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -948,8 +1044,8 @@ function PaySheet({ success }: { success: boolean }) {
               <span style={{ display: 'flex' }}>
                 {ORDERED.map((i, k) => <span key={i.name} style={{ width: 34, marginLeft: k ? -10 : 0, border: '2px solid #F5F6F7', borderRadius: 9 }}><Img src={i.img} h={30} r={7} /></span>)}
               </span>
-              <span style={{ fontSize: 13, color: t.meta, flex: 1 }}>2 articles · {TABLE}</span>
-              <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 600 }}>{fcfa(ORDER_TOTAL)}</span>
+              <span style={{ fontSize: 13, color: t.meta, flex: 1 }}>{count} article{count > 1 ? 's' : ''} · {TABLE}</span>
+              <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 600 }}>{fmt(ORDER_TOTAL)}</span>
             </div>
             <div style={{ fontSize: 13, fontWeight: 600, color: t.meta, marginTop: 4 }}>Payer avec</div>
             {methods.map(([m, abbr, bg, ink, sel]) => (
@@ -962,7 +1058,7 @@ function PaySheet({ success }: { success: boolean }) {
               </div>
             ))}
             <motion.div animate={{ scale: [1, 0.97, 1] }} transition={{ duration: 0.3, delay: 1 }} style={{ marginTop: 6, height: 50, borderRadius: 14, background: t.accent, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 16, fontWeight: 600 }}>
-              <Lock size={15} /> Payer {fcfa(ORDER_TOTAL)}
+              <Lock size={15} /> Payer {fmt(ORDER_TOTAL)}
             </motion.div>
           </motion.div>
         )}
@@ -971,8 +1067,18 @@ function PaySheet({ success }: { success: boolean }) {
   );
 }
 
+/** Moyens de paiement du parcours resto : Mobile Money en Afrique, carte / Apple Pay ailleurs. */
+function usePayLabels() {
+  const world = useRegion() === 'world';
+  const methods: [string, string, string, string, boolean][] = world
+    ? [['Carte bancaire', 'CB', '#1A1F71', '#fff', true], ['Apple Pay', 'Pay', '#000', '#fff', false], ['Google Pay', 'G', '#fff', '#1A73E8', false]]
+    : [['Orange Money', 'OM', '#FF7900', '#fff', true], ['MTN MoMo', 'MoMo', '#FFCC00', '#000', false], ['Wave', 'W', '#1DC4FF', '#fff', false]];
+  return world ? { methods, name: 'carte bancaire', receipt: '#CB-72841' } : { methods, name: 'Orange Money', receipt: '#OM-72841' };
+}
+
 /** Suivi de commande : temps restant, étapes illustrées, reçu. */
 function Tracker({ done }: { done: number }) {
+  const pay = usePayLabels();
   const t = useContext(ThemeCtx);
   const steps: [React.ComponentType<{ size?: number; strokeWidth?: number }>, string][] = [[Wallet, 'Payée'], [ChefHat, 'Cuisine'], [Flame, 'Préparation'], [UtensilsCrossed, 'Servie']];
   return (
@@ -1005,7 +1111,7 @@ function Tracker({ done }: { done: number }) {
         })}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(0,0,0,0.07)', fontSize: 12.5, color: t.meta }}>
-        <Receipt size={13} /> Reçu #OM-72841 · payé par Orange Money
+        <Receipt size={13} /> Reçu {pay.receipt} · payé par {pay.name}
       </div>
     </RCard>
   );
@@ -1014,13 +1120,15 @@ function Tracker({ done }: { done: number }) {
 /** Plat servi : photo et mot de la maison. */
 function Served({ first }: { first: string }) {
   const t = useContext(ThemeCtx);
+  const { items } = useOrder();
+  const names = items.map(i => i.name).join(' · ');
   return (
-    <RCard media={<Img src={MENU_ITEMS[0].img} h={104} />}>
+    <RCard media={<Img src={items[0].img} h={104} />}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <b>Servi à la {TABLE.toLowerCase()}</b>
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 3, fontSize: 11.5, fontWeight: 700, color: '#15803D' }}><Check size={13} strokeWidth={3} /> 12 min</span>
       </div>
-      <span style={{ display: 'block', fontSize: 13.5, color: t.meta }}>Ndolé crevettes · jus de bissap. Bon appétit, {first} !</span>
+      <span style={{ display: 'block', fontSize: 13.5, color: t.meta }}>{names.charAt(0) + names.slice(1).toLowerCase()}. Bon appétit, {first} !</span>
     </RCard>
   );
 }

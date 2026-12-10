@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CookieSettingsLink from '@/components/CookieSettingsLink';
 import { RESTO_WHATSAPP_URL } from "@/app/resto/_lib/links";
 import { Heart } from "lucide-react";
 import { RestoAvatar } from "@/app/resto/_components/RestoAvatar";
@@ -30,6 +31,7 @@ export function Footer() {
               {link.label}
             </Link>
           ))}
+          <CookieSettingsLink className="text-sm font-medium text-text-2 transition-colors hover:text-primary" />
         </nav>
 
         <p className="flex items-center gap-1.5 text-[13px] text-text-3">

@@ -2,11 +2,13 @@
 
 /**
  * Carrousel des secteurs (section « Secteurs » de la home) : une carte centrale, les voisines
- * en retrait de part et d'autre, flèches, points, glisser au doigt et recherche (loupe).
+ * en retrait de part et d'autre, défilement automatique (demande explicite : il continue au survol de la souris ;
+ * pause seulement pendant un appui ou un glisser, recherche ouverte, hors écran ou mouvement réduit), flèches, points, glisser au doigt et recherche (loupe).
  * L'index choisi (dans CAROUSEL) est remonté au parent, qui adapte la démo Ozirus OS.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import Link from 'next/link';
+import { AnimatePresence, motion, useInView } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -26,9 +28,12 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { SECTORS } from './osData';
-import { CAROUSEL, carouselStory } from './sectorStory';
+import { CAROUSEL, carouselStory as baseStory } from './sectorStory';
+import { storyFor } from './europe';
+import { useRegion } from '@/lib/currency';
 
 const INK = '#0A0A0A';
+const AUTOPLAY_MS = 4500;
 
 const EXTRA_ICONS: Record<string, LucideIcon> = {
   pharmacie: Pill,
@@ -51,22 +56,66 @@ const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 export default function SectorCarousel({
   index,
   onChange,
-  onSeeTool,
+  autoplay = true,
 }: {
   index: number;
   onChange: (i: number) => void;
-  onSeeTool: () => void;
+  /** Coupé quand le visiteur a choisi son métier dans le hero : le carrousel reste sur lui. */
+  autoplay?: boolean;
 }) {
+  const region = useRegion();
+  const carouselStory = (id: string) => storyFor(id, baseStory(id), region);
   const count = CAROUSEL.length;
   const go = (dir: 1 | -1) => onChange((index + dir + count) % count);
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(rootRef, { amount: 0.3 });
+  const [pressed, setPressed] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+
+  useEffect(() => {
+    if (!pressed) return;
+    const release = () => setPressed(false);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('touchend', release);
+    window.addEventListener('touchcancel', release);
+    return () => {
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+      window.removeEventListener('touchend', release);
+      window.removeEventListener('touchcancel', release);
+    };
+  }, [pressed]);
+
+  const paused = !autoplay || pressed || searchOpen || reduced || !inView;
+
+  useEffect(() => {
+    if (paused) return;
+    const id = window.setTimeout(() => onChange((index + 1) % count), AUTOPLAY_MS);
+    return () => window.clearTimeout(id);
+  }, [index, count, paused, onChange]);
+
   return (
     <div
+      ref={rootRef}
       className="ozh-car"
+      data-paused={paused ? '' : undefined}
       role="region"
       aria-roledescription="carrousel"
       aria-label="Secteurs d’activité"
       tabIndex={0}
+      onPointerDown={() => setPressed(true)}
+      onTouchStart={() => setPressed(true)}
       onKeyDown={e => {
         if (e.target instanceof HTMLInputElement) return; // on tape dans la recherche
         if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
@@ -131,9 +180,14 @@ export default function SectorCarousel({
                 </div>
                 <h3 className="ozh-car-title">{story.title}</h3>
                 <p style={{ fontSize: 14, lineHeight: 1.55, color: '#525252', margin: 0 }}>{story.body}</p>
-                <button onClick={onSeeTool} className="ozh-link" tabIndex={center ? 0 : -1}>
-                  Voir l’outil pour ce secteur <span className="ozh-link-dot"><ArrowRight size={11} /></span>
-                </button>
+                <Link
+                  href={`/secteurs/${c.id}`}
+                  className="ozh-link"
+                  tabIndex={center ? 0 : -1}
+                  onClick={e => e.stopPropagation()}
+                >
+                  Explorer l’IA dans ce secteur <span className="ozh-link-dot"><ArrowRight size={11} /></span>
+                </Link>
                 <div className="ozh-car-stats">
                   {story.stats.map(st => (
                     <div key={st.l}>
@@ -171,18 +225,24 @@ export default function SectorCarousel({
             />
           ))}
         </div>
-        <SectorSearch onPick={onChange} />
+        <SectorSearch onPick={onChange} onOpenChange={setSearchOpen} />
       </div>
     </div>
   );
 }
 
 /** Loupe : ouvre un champ de recherche et la liste filtrée des secteurs. */
-function SectorSearch({ onPick }: { onPick: (i: number) => void }) {
+function SectorSearch({ onPick, onOpenChange }: { onPick: (i: number) => void; onOpenChange?: (open: boolean) => void }) {
+  const region = useRegion();
+  const carouselStory = (id: string) => storyFor(id, baseStory(id), region);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
 
   const results = useMemo(() => {
     const n = norm(q.trim());

@@ -1,5 +1,6 @@
 'use client';
 
+import CookieSettingsLink from '@/components/CookieSettingsLink';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -13,8 +14,11 @@ import dynamic from 'next/dynamic';
 import { CarouselSkeleton, NearView, StepperSkeleton, useIdlePrefetch } from '@/components/home/LazySection';
 import { usePagedScroll } from '@/components/home/usePagedScroll';
 import { CAROUSEL } from '@/components/home/sectorStory';
+import HeroChoice, { readProfile, saveProfile, sectorMessage, useSectorLabel } from '@/components/home/HeroChoice';
+import { track } from '@vercel/analytics';
 import type { NavTheme } from '@/components/SharedNav';
-import { OFFERS, PROMO, promoPrice } from '@/app/mvp/theme';
+import { OFFERS, PROMO, promoPrice, offerPrice, formatOfferPrice } from '@/app/mvp/theme';
+import { CurrencyProvider, useCurrency, useRegion } from '@/lib/currency';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -23,6 +27,7 @@ const loadCarousel = () => import('@/components/home/SectorCarousel');
 const loadStepper = () => import('@/components/home/OsStepper');
 const SectorCarousel = dynamic(loadCarousel, { ssr: false, loading: () => <CarouselSkeleton /> });
 const OsStepper = dynamic(loadStepper, { ssr: false, loading: () => <StepperSkeleton intro={STEPPER_INTRO} /> });
+const ProductOrbit = dynamic(() => import('@/components/home/ProductOrbit'), { ssr: false, loading: () => <div className="ozh-orbit" aria-hidden /> });
 
 const STEPPER_INTRO = (
   <>
@@ -38,10 +43,15 @@ const reveal = (delay = 0) => ({
   transition: { duration: 0.7, delay, ease: EASE },
 });
 
-const openContactModal = () => window.dispatchEvent(new CustomEvent('ozirus:open-contact-modal'));
+const openContactModal = (message?: string) =>
+  window.dispatchEvent(new CustomEvent('ozirus:open-contact-modal', { detail: message ? { message } : null }));
+/** Saut vers une page de la home : animé en mode paginé (la home annule l'événement), natif sinon. */
+const jumpTo = (id: string) => {
+  if (window.dispatchEvent(new CustomEvent('ozirus:goto-anchor', { detail: id, cancelable: true }))) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  }
+};
 
-const WHATSAPP =
-  'https://wa.me/237694086571?text=Bonjour%20Ozirus%2C%20je%20souhaiterais%20discuter%20d%27un%20projet%20IA%20pour%20mon%20entreprise.';
 
 /* Pages de la home : fond (fondu au changement de page) et thème du texte. */
 /* `nav` : thème transmis au header fixe (SharedNav), qui prend la couleur de la page affichée. */
@@ -50,16 +60,18 @@ const PAGES: { id: string; label: string; bg: string; dark: boolean; nav: NavThe
   { id: 'secteurs', label: 'Secteurs', bg: '#F4F4F5', dark: false, nav: { dark: false, bg: 'rgba(244,244,245,0.86)' } },
   { id: 'services', label: 'Services', bg: '#0A0A0A', dark: true, nav: { dark: true, bg: 'rgba(10,10,10,0.86)' } },
   { id: 'produits', label: 'Produits', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
-  { id: 'projet-ia', label: 'Projet IA', bg: '#F3F1FF', dark: false, nav: { dark: false, bg: 'rgba(243,241,255,0.86)' } },
+  { id: 'projet-ia', label: 'Projet IA', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
   { id: 'realisations', label: 'Résultats', bg: '#F4F4F5', dark: false, nav: { dark: false, bg: 'rgba(244,244,245,0.86)' } },
   { id: 'contact', label: 'Contact', bg: '#7967FF', dark: true, nav: { dark: true, bg: 'rgba(121,103,255,0.9)', ctaBg: '#fff', ctaColor: '#0A0A0A', accent: '#fff' } },
 ];
 
+/* Hors Afrique : outils et canaux d'Europe (aucun WhatsApp ni Mobile Money). */
+const CAPABILITIES_EU = ['Agents IA', 'Chat du site', 'CRM', 'Gestion de stock', 'Automatisations', 'Applications mobiles', 'Paiement en ligne', 'Stripe', 'Chatbots', 'Tableaux de bord'];
 const CAPABILITIES = ['Agents IA', 'WhatsApp Business', 'CRM', 'Gestion de stock', 'Automatisations', 'Applications mobiles', 'Mobile Money', 'Stripe', 'Chatbots', 'Tableaux de bord'];
 
 const SERVICES = [
   { title: 'Intégration IA', body: 'On identifie les tâches où l’IA vous fait gagner du temps, puis on la branche sur vos outils existants.' },
-  { title: 'Agents IA & automatisations', body: 'Des assistants qui répondent, vendent et qualifient sur WhatsApp et le web ; relances, devis et reporting qui tournent seuls.' },
+  { title: 'Agents IA & automatisations', body: 'Des assistants qui répondent, vendent et qualifient sur WhatsApp et le web ; relances, devis et reporting qui tournent seuls.', bodyEu: 'Des assistants qui répondent, vendent et qualifient sur votre site, par e-mail et sur les réseaux ; relances, devis et reporting qui tournent seuls.' },
   { title: 'Lancement de projets IA', body: 'Vous avez l’idée : on cadre, on prototype et on met en ligne votre produit IA, avec un CTO partenaire.' },
   { title: 'Logiciels sur mesure', body: 'Plateformes web, SaaS et applications mobiles quand aucun outil du marché ne colle à votre métier.' },
 ];
@@ -70,7 +82,6 @@ const MVP_PROMISES = [
   { title: 'Une version tous les 2 jours', body: 'Vous testez, on ajuste : le produit avance sous vos yeux.' },
   { title: '0 % de participation', body: 'Forfait fixe. Le code, les comptes et la société restent à vous.' },
 ];
-const eur = (n: number) => `${n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} €`;
 
 const METHOD = ['Diagnostic', 'Prototype', 'Mise en production', 'Suivi'];
 
@@ -86,11 +97,16 @@ const CASES = [
     metricLabel: 'de pertes de stock',
     title: 'Supérette Bonamoussadi · Commerce',
     body: 'Gestion IA des stocks et alertes WhatsApp automatiques.',
+    // hors Afrique : même cas réel, sans le quartier ni le canal africain
+    titleEu: 'Supérette de quartier · Commerce',
+    bodyEu: 'Gestion IA des stocks et alertes automatiques au gérant.',
   },
   {
-    metric: '+2,8 M FCFA',
+    metric: '+4 300 €',
+    metricXaf: '+2,8 M FCFA',
     metricLabel: 'par mois',
     title: 'Transformation de manioc · Agroalimentaire',
+    titleEu: 'Transformation agroalimentaire · Agro',
     body: 'Prédiction des prix du marché et planification de la production.',
   },
 ];
@@ -98,7 +114,24 @@ const CASES = [
 export default function HomePage() {
   const { active, paged, goTo } = usePagedScroll();
   const [sectorIdx, setSectorIdx] = useState(1);
+  // Métier choisi dans le hero (mémorisé) : la page s'organise autour de lui.
+  const [profile, setProfile] = useState<string | null>(null);
   useIdlePrefetch([loadCarousel, loadStepper]);
+  useEffect(() => {
+    const p = readProfile();
+    if (!p) return;
+    setProfile(p);
+    setSectorIdx(CAROUSEL.findIndex(c => c.id === p));
+  }, []);
+  const pickSector = (id: string) => {
+    setProfile(id);
+    saveProfile(id);
+    setSectorIdx(CAROUSEL.findIndex(c => c.id === id));
+    track('home_sector', { sector: id });
+    // la page se reconfigure : on emmène le visiteur voir son métier
+    window.setTimeout(() => jumpTo('secteurs'), 650);
+  };
+  const clearProfile = () => { setProfile(null); saveProfile(null); };
 
   const car = CAROUSEL[sectorIdx];
   const page = PAGES[active] ?? PAGES[0];
@@ -121,6 +154,7 @@ export default function HomePage() {
 
 
   return (
+    <CurrencyProvider>
     <main className="ozh" style={{ color: '#0A0A0A' }}>
       {/* Fond global : change de couleur à chaque page (mode paginé, grand écran). */}
       <div aria-hidden className="ozh-backdrop" style={{ background: page.bg }} />
@@ -161,17 +195,17 @@ export default function HomePage() {
             Vous portez un projet IA : on le conçoit, le développe et le lance avec vous.
           </motion.p>
           <motion.div
-            style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.24, ease: EASE }}
           >
-            <button onClick={openContactModal} className="ozh-pill-btn ozh-pill-dark">
-              Diagnostic gratuit <ArrowRight size={15} />
-            </button>
-            <Link href="/mvp" className="ozh-pill-btn ozh-pill-light">
-              Lancer mon projet IA
-            </Link>
+            <HeroChoice
+              profile={profile}
+              onPick={pickSector}
+              onClear={clearProfile}
+              onContact={label => { track('home_contact', { from: 'hero', sector: profile ?? '' }); openContactModal(sectorMessage(label)); }}
+              onExplore={() => jumpTo('secteurs')}
+            />
           </motion.div>
         </div>
         <motion.div
@@ -182,9 +216,7 @@ export default function HomePage() {
           transition={{ duration: 1, delay: 0.5 }}
         >
           <div className="ozh-marquee-track">
-            {[...CAPABILITIES, ...CAPABILITIES].map((c, i) => (
-              <span key={i}>{c}</span>
-            ))}
+            <Capabilities />
           </div>
         </motion.div>
       </section>
@@ -198,13 +230,16 @@ export default function HomePage() {
         </div>
         <motion.div {...reveal(0.1)}>
           <NearView fallback={<CarouselSkeleton />}>
-            <SectorCarousel index={sectorIdx} onChange={setSectorIdx} onSeeTool={() => goTo(3)} />
+            <SectorCarousel index={sectorIdx} onChange={setSectorIdx} autoplay={!profile} />
           </NearView>
         </motion.div>
-        <div className="ozh-container" style={{ textAlign: 'center', marginTop: 'clamp(24px, 4vh, 40px)' }}>
-          <button onClick={openContactModal} className="ozh-pill-btn ozh-pill-dark">
+        <div className="ozh-container" style={{ textAlign: 'center', marginTop: 'clamp(24px, 4vh, 40px)', display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <ContactButton profile={profile} from="secteurs" className="ozh-pill-btn ozh-pill-dark">
             Parler de mon secteur
-          </button>
+          </ContactButton>
+          <Link href="/secteurs" className="ozh-pill-btn ozh-pill-light">
+            Tous les secteurs (17) <ArrowRight size={14} />
+          </Link>
         </div>
       </section>
 
@@ -236,7 +271,7 @@ export default function HomePage() {
                 <span className="ozh-service-n">{String(i + 1).padStart(2, '0')}</span>
                 <div>
                   <div style={{ fontSize: 'clamp(18px, 1.8vw, 22px)', fontWeight: 500, letterSpacing: '-0.02em', color: '#fff' }}>{s.title}</div>
-                  <p style={{ fontSize: 14, lineHeight: 1.6, color: '#A3A3A3', margin: '6px 0 0' }}>{s.body}</p>
+                  <p style={{ fontSize: 14, lineHeight: 1.6, color: '#A3A3A3', margin: '6px 0 0' }}><ByRegion africa={s.body} world={('bodyEu' in s && s.bodyEu) || s.body} /></p>
                 </div>
               </motion.div>
             ))}
@@ -249,20 +284,20 @@ export default function HomePage() {
         <div className="ozh-container">
           <motion.div {...reveal(0)}>
             <NearView fallback={<StepperSkeleton intro={STEPPER_INTRO} />}>
-              <OsStepper sectorId={car.base} business={car.business} intro={STEPPER_INTRO} />
+              <OsStepper sectorId={car.base} carouselId={car.id} business={car.business} intro={STEPPER_INTRO} />
             </NearView>
           </motion.div>
         </div>
       </section>
 
       {/* ══ 05 · PROJET IA (passerelle vers /mvp) ══ */}
-      <section id="projet-ia" data-page className="ozh-page" style={{ ['--page-bg' as string]: PAGES[4].bg }}>
+      <section id="projet-ia" data-page className="ozh-page ozh-pia" style={{ ['--page-bg' as string]: PAGES[4].bg }}>
         <div className="ozh-container ozh-split ozh-mvp">
           <motion.div {...reveal(0)}>
-            <h2 className="ozh-h2" style={{ fontSize: 'clamp(2.1rem, 3.8vw, 3.1rem)' }}>
-              Vous avez une idée de produit IA&nbsp;?
+            <h2 className="ozh-h2 ozh-pia-title" style={{ fontSize: 'min(clamp(2.3rem, 4.4vw, 3.7rem), 6.4vh)' }}>
+              Vous avez une idée&nbsp;?
               <br />
-              <span style={{ color: '#7967FF' }}>On la met en ligne.</span>
+              <span>On la met en ligne.</span>
             </h2>
             <p className="ozh-lead" style={{ maxWidth: 440 }}>
               Pour les fondateurs et porteurs de projet : votre MVP cadré, construit et lancé en 15 ou 30 jours,
@@ -279,46 +314,25 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
+            {/* les deux offres, en ligne de prix compacte (source : OFFERS / PROMO de app/mvp/theme.ts) */}
+            <div className="ozh-pia-offers">
+              {OFFERS.map(o => (
+                <Link key={o.name} href="/mvp#offre" className="ozh-pia-offer">
+                  <span className="ozh-pia-offer-name">{o.name} <em>{o.days} jours</em></span>
+                  <span className="ozh-pia-offer-price">
+                    <OfferPrice offer={o} />
+                  </span>
+                </Link>
+              ))}
+            </div>
             <Link href="/mvp" className="ozh-pill-btn ozh-pill-dark">
               Découvrir l’offre MVP <ArrowRight size={15} />
             </Link>
           </motion.div>
 
-          <div className="ozh-mvp-offers">
-            {OFFERS.map((o, i) => (
-              <motion.div key={o.name} {...reveal(0.08 * i)}>
-                <Link href="/mvp#offre" className="ozh-mvp-card" data-featured={i === 1 ? '' : undefined}>
-                  <div className="ozh-mvp-card-head">
-                    <span className="ozh-mvp-days">{o.days} jours</span>
-                    {PROMO.percent > 0 && <span className="ozh-mvp-promo">-{PROMO.percent} %</span>}
-                  </div>
-                  <div className="ozh-mvp-name">{o.name}</div>
-                  <p className="ozh-mvp-label">{o.label}</p>
-                  <div className="ozh-mvp-price">
-                    {eur(promoPrice(o.price))}
-                    <small>HT</small>
-                    {PROMO.percent > 0 && <s>{eur(o.price)}</s>}
-                  </div>
-                  {/* une livraison tous les 2 jours, jusqu'à la mise en ligne */}
-                  <div className="ozh-mvp-track" aria-label={`${Math.ceil(o.days / 2)} versions livrées, une tous les 2 jours`}>
-                    {Array.from({ length: Math.ceil(o.days / 2) }, (_, k) => (
-                      <motion.i
-                        key={k}
-                        initial={{ scaleY: 0.3, opacity: 0.3 }}
-                        whileInView={{ scaleY: 1, opacity: 1 }}
-                        viewport={{ once: true, amount: 0.6 }}
-                        transition={{ duration: 0.4, delay: 0.3 + k * 0.05, ease: EASE }}
-                      />
-                    ))}
-                  </div>
-                  <div className="ozh-mvp-track-legend">
-                    <span>Jour 1 · cadrage</span>
-                    <span>Jour {o.days} · en ligne</span>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
+          <motion.div {...reveal(0.1)}>
+            <ProductOrbit />
+          </motion.div>
         </div>
       </section>
 
@@ -368,10 +382,10 @@ export default function HomePage() {
               <motion.div key={c.title} {...reveal(0.08 * i)} className="ozh-res-card ozh-res-case">
                 <span className="ozh-res-tag">{c.title.split(' · ')[1] ?? 'Client'}</span>
                 <div className="ozh-res-metric">
-                  {c.metric} <span>{c.metricLabel}</span>
+                  <CaseMetric metric={c.metric} xaf={'metricXaf' in c ? c.metricXaf : undefined} /> <span>{c.metricLabel}</span>
                 </div>
-                <div className="ozh-res-client">{c.title.split(' · ')[0]}</div>
-                <p className="ozh-res-desc">{c.body}</p>
+                <div className="ozh-res-client"><ByRegion africa={c.title.split(' · ')[0]} world={c.titleEu.split(' · ')[0]} /></div>
+                <p className="ozh-res-desc"><ByRegion africa={c.body} world={('bodyEu' in c && c.bodyEu) || c.body} /></p>
               </motion.div>
             ))}
           </div>
@@ -391,12 +405,10 @@ export default function HomePage() {
               30 minutes pour comprendre votre besoin et repartir avec un plan clair et chiffré. Gratuit, sans engagement.
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <button onClick={openContactModal} className="ozh-pill-btn" style={{ background: '#fff', color: '#0A0A0A' }}>
+              <ContactButton profile={profile} from="contact" className="ozh-pill-btn" style={{ background: '#fff', color: '#0A0A0A' }}>
                 Obtenir mon diagnostic <ArrowRight size={15} />
-              </button>
-              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="ozh-pill-btn" style={{ background: 'rgba(255,255,255,.14)', color: '#fff' }}>
-                <MessageCircle size={15} /> WhatsApp
-              </a>
+              </ContactButton>
+              <ContactAlt profile={profile} />
             </div>
           </motion.div>
         </div>
@@ -405,6 +417,7 @@ export default function HomePage() {
           <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
             <Link href="/terms">Conditions</Link>
             <Link href="/privacy">Confidentialité</Link>
+            <CookieSettingsLink />
             <a href="mailto:info.ozirus@gmail.com" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <Mail size={13} /> info.ozirus@gmail.com
             </a>
@@ -412,5 +425,61 @@ export default function HomePage() {
         </footer>
       </section>
     </main>
+    </CurrencyProvider>
   );
+}
+
+/** Prix d'une offre MVP (remisé + barré), en FCFA pour un visiteur africain (grille dédiée). */
+function OfferPrice({ offer }: { offer: (typeof OFFERS)[number] }) {
+  const cur = useCurrency();
+  const full = offerPrice(offer, cur);
+  return (
+    <>
+      {formatOfferPrice(promoPrice(full), cur)}<small>HT</small>
+      {PROMO.percent > 0 && <s>{formatOfferPrice(full, cur)}</s>}
+    </>
+  );
+}
+
+/** Texte selon la région du visiteur (FCFA = Afrique). */
+function ByRegion({ africa, world }: { africa: string; world: string }) {
+  return <>{useRegion() === 'world' ? world : africa}</>;
+}
+
+function Capabilities() {
+  const list = useRegion() === 'world' ? CAPABILITIES_EU : CAPABILITIES;
+  return <>{[...list, ...list].map((c, i) => <span key={i}>{c}</span>)}</>;
+}
+
+/** 2e bouton du contact : WhatsApp en Afrique, rien ailleurs (formulaire seul). */
+function ContactAlt({ profile }: { profile: string | null }) {
+  const world = useRegion() === 'world';
+  const label = useSectorLabel();
+  const msg = encodeURIComponent(sectorMessage(profile ? label(profile) : null));
+  const style = { background: 'rgba(255,255,255,.14)', color: '#fff' };
+  // Hors Afrique : pas de WhatsApp ni d'autre canal, le formulaire de contact suffit.
+  return world ? null : (
+    <a href={`https://wa.me/237694086571?text=${msg}`} target="_blank" rel="noopener noreferrer" className="ozh-pill-btn" style={style}><MessageCircle size={15} /> WhatsApp</a>
+  );
+}
+
+/** Bouton de contact : modale pré-remplie avec le métier choisi dans le hero. */
+function ContactButton({ profile, from, className, style, children }: { profile: string | null; from: string; className: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  const label = useSectorLabel();
+  return (
+    <button
+      type="button"
+      className={className}
+      style={style}
+      onClick={() => { track('home_contact', { from, sector: profile ?? '' }); openContactModal(profile ? sectorMessage(label(profile)) : undefined); }}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Chiffre d'un cas client, en FCFA pour un visiteur africain (lib/currency.tsx). */
+function CaseMetric({ metric, xaf }: { metric: string; xaf?: string }) {
+  const cur = useCurrency();
+  return <>{cur === 'XAF' && xaf ? xaf : metric}</>;
 }

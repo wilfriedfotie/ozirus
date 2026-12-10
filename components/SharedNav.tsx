@@ -1,8 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
+import { ArrowRight, ChevronDown, Search } from 'lucide-react';
 import { useMainSiteHref } from '@/lib/useMainSiteHref';
+import RegionSwitch from './RegionSwitch';
+import { ALL_SECTORS } from '@/lib/sectors';
+
+const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 interface NavAnchor { label: string; href: string }
 
@@ -31,21 +36,57 @@ const LANDING_ANCHORS: NavAnchor[] = [
 ];
 
 // Lien vers la landing MVP (porteurs de projet IA), affiché sur toutes les pages du site.
-const MVP_LINK: NavAnchor = { label: 'Lancer un projet IA', href: '/mvp' };
+const MVP_LINK: NavAnchor = { label: 'Développer mon application', href: '/mvp' };
 
 export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel, ctaHref: propCtaHref, dark: propDark = false, onContactClick }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [sectorsOpen, setSectorsOpen] = useState(false);
+  const [mobileSectorsOpen, setMobileSectorsOpen] = useState(false);
+  const [sectorQuery, setSectorQuery] = useState('');
+  const sectorsRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const segment = useSelectedLayoutSegment();
   const siteHref = useMainSiteHref();
   // Route réellement rendue (sur un sous-domaine, `pathname` vaut `/` quelle que soit la page).
   const route = segment ? `/${segment}` : pathname;
   const isLanding = route === '/';
+  const isSectorsRoute = route === '/secteurs' || pathname.startsWith('/secteurs');
+
+  const filteredSectors = useMemo(() => {
+    const q = norm(sectorQuery.trim());
+    if (!q) return ALL_SECTORS;
+    return ALL_SECTORS.filter(s => norm(s.name).includes(q));
+  }, [sectorQuery]);
+
+  // Ferme le dropdown Secteurs au clic extérieur, sur Échap ou au changement de route.
+  useEffect(() => {
+    setSectorsOpen(false);
+    setMobileSectorsOpen(false);
+    setSectorQuery('');
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!sectorsOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (sectorsRef.current && !sectorsRef.current.contains(e.target as Node)) {
+        setSectorsOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSectorsOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [sectorsOpen]);
 
   /* ── auto-config based on route ── */
   const config = {
-    ctaLabel: propCtaLabel || 'Obtenir mon diagnostic gratuit',
+    ctaLabel: propCtaLabel || 'Diagnostic gratuit',
     ctaHref: propCtaHref || '#contact',
     dark: propDark,
   };
@@ -56,7 +97,6 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
   const navLinks = isLanding
     ? [...(propAnchors ?? LANDING_ANCHORS), { ...MVP_LINK, href: siteHref(MVP_LINK.href) }]
     : [
-        { label: 'Accueil', href: siteHref('/') },
         { label: 'Services', href: siteHref('/#services') },
         { label: 'Produits', href: siteHref('/#produits') },
         { label: 'Résultats', href: siteHref('/#realisations') },
@@ -115,7 +155,7 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
 
   // `segment` suit la route rendue (et non l'URL) : sur mvp.ozirus.agency, l'URL est `/`
   // mais la page rendue est `/mvp`. Les landings sur sous-domaine ont leur propre header.
-  if (pathname.startsWith('/admin') || segment === 'mvp' || segment === 'formation-ia' || segment === 'resto' || segment === 'cdc' || segment === 'book') return null;
+  if (pathname.startsWith('/admin') || segment === 'mvp' || segment === 'formation-ia' || segment === 'resto' || segment === 'cdc' || segment === 'book' || segment === 'partners') return null;
 
   /* ── theme tokens ── */
   const textColor     = dark ? 'rgba(255,255,255,0.65)' : '#555';
@@ -140,6 +180,8 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
   const drawerSectionLabel = dark ? 'rgba(255,255,255,0.3)' : '#bbb';
 
   const showBurger = isMobile;
+  // Sélecteur Afrique / Europe : seulement là où le contenu change selon la région.
+  const showRegion = isLanding || isSectorsRoute;
 
   return (
     <>
@@ -166,7 +208,218 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
 
           {/* desktop nav (hidden on mobile) */}
           {!isMobile && (
-            <nav style={{ display: 'flex', gap: 26, alignItems: 'center' }}>
+            <nav style={{ flex: 1, display: 'flex', gap: 30, alignItems: 'center', justifyContent: 'center', padding: '0 28px' }}>
+              {/* Menu déroulant Secteurs */}
+              <div ref={sectorsRef} style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  onClick={() => setSectorsOpen(o => !o)}
+                  aria-expanded={sectorsOpen}
+                  aria-haspopup="menu"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    color: (isSectorsRoute || activeId === 'secteurs' || sectorsOpen) ? accent : textColor,
+                    fontSize: 14,
+                    fontWeight: (isSectorsRoute || activeId === 'secteurs' || sectorsOpen) ? 600 : 500,
+                    fontFamily: 'inherit',
+                    transition: 'color 0.15s',
+                    whiteSpace: 'nowrap',
+                    position: 'relative',
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.color = accent)}
+                  onMouseLeave={e =>
+                    (e.currentTarget.style.color =
+                      isSectorsRoute || activeId === 'secteurs' || sectorsOpen ? accent : textColor)
+                  }
+                >
+                  Secteurs
+                  <ChevronDown
+                    size={14}
+                    style={{
+                      transform: sectorsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.18s',
+                    }}
+                  />
+                  {(isSectorsRoute || activeId === 'secteurs') && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        bottom: -6,
+                        left: 0,
+                        right: 19,
+                        height: 1.5,
+                        borderRadius: 99,
+                        background: accent,
+                      }}
+                    />
+                  )}
+                </button>
+
+                {sectorsOpen && (
+                  <div
+                    role="menu"
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 14px)',
+                      left: -24,
+                      width: 540,
+                      maxWidth: 'calc(100vw - 48px)',
+                      borderRadius: 18,
+                      background: dark ? '#111116' : '#FFFFFF',
+                      border: `1px solid ${dark ? 'rgba(255,255,255,0.12)' : '#E4E4E7'}`,
+                      boxShadow: '0 24px 60px -20px rgba(0,0,0,0.28)',
+                      overflow: 'hidden',
+                      zIndex: 80,
+                    }}
+                  >
+                    {/* Recherche rapide */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        padding: '10px 14px',
+                        borderBottom: `1px solid ${dark ? 'rgba(255,255,255,0.08)' : '#F0F0F2'}`,
+                      }}
+                    >
+                      <Search size={14} color={dark ? '#A1A1AA' : '#71717A'} />
+                      <input
+                        value={sectorQuery}
+                        onChange={e => setSectorQuery(e.target.value)}
+                        placeholder="Choisir un secteur d’activité…"
+                        aria-label="Rechercher un secteur"
+                        autoFocus
+                        style={{
+                          flex: 1,
+                          border: 'none',
+                          outline: 'none',
+                          background: 'transparent',
+                          font: 'inherit',
+                          fontSize: 13.5,
+                          color: dark ? '#FFFFFF' : '#0A0A0A',
+                        }}
+                      />
+                    </div>
+
+                    {/* Grille des 17 secteurs */}
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                        gap: 4,
+                        padding: 10,
+                        maxHeight: 340,
+                        overflowY: 'auto',
+                      }}
+                    >
+                      {filteredSectors.length === 0 ? (
+                        <div
+                          style={{
+                            gridColumn: '1 / -1',
+                            padding: '14px 10px',
+                            fontSize: 13,
+                            color: dark ? '#A1A1AA' : '#71717A',
+                          }}
+                        >
+                          Aucun secteur trouvé.
+                        </div>
+                      ) : (
+                        filteredSectors.map(sec => {
+                          const isCurrent = pathname === `/secteurs/${sec.slug}`;
+                          return (
+                            <a
+                              key={sec.slug}
+                              href={siteHref(`/secteurs/${sec.slug}`)}
+                              role="menuitem"
+                              onClick={() => setSectorsOpen(false)}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 9,
+                                padding: '8px 10px',
+                                borderRadius: 10,
+                                textDecoration: 'none',
+                                fontSize: 13.5,
+                                fontWeight: isCurrent ? 600 : 500,
+                                color: isCurrent ? '#7967FF' : dark ? '#E4E4E7' : '#18181B',
+                                background: isCurrent
+                                  ? dark
+                                    ? 'rgba(121,103,255,0.16)'
+                                    : '#F4F2FF'
+                                  : 'transparent',
+                                transition: 'background 0.12s, color 0.12s',
+                              }}
+                              onMouseEnter={e => {
+                                e.currentTarget.style.background = dark ? 'rgba(255,255,255,0.06)' : '#F4F4F5';
+                                e.currentTarget.style.color = '#7967FF';
+                              }}
+                              onMouseLeave={e => {
+                                e.currentTarget.style.background = isCurrent
+                                  ? dark
+                                    ? 'rgba(121,103,255,0.16)'
+                                    : '#F4F2FF'
+                                  : 'transparent';
+                                e.currentTarget.style.color = isCurrent ? '#7967FF' : dark ? '#E4E4E7' : '#18181B';
+                              }}
+                            >
+                              <span
+                                style={{
+                                  width: 8,
+                                  height: 8,
+                                  borderRadius: '50%',
+                                  background: sec.accent,
+                                  flexShrink: 0,
+                                }}
+                              />
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {sec.name}
+                              </span>
+                            </a>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {/* Pied du menu : lien vers le hub */}
+                    <div
+                      style={{
+                        padding: '10px 14px',
+                        borderTop: `1px solid ${dark ? 'rgba(255,255,255,0.08)' : '#F0F0F2'}`,
+                        background: dark ? 'rgba(255,255,255,0.03)' : '#FAFAFA',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <span style={{ fontSize: 12, color: dark ? '#A1A1AA' : '#71717A' }}>
+                        Avant / Après, schémas IA & ROI par métier
+                      </span>
+                      <a
+                        href={siteHref('/secteurs')}
+                        onClick={() => setSectorsOpen(false)}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 5,
+                          fontSize: 12.5,
+                          fontWeight: 600,
+                          color: '#7967FF',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        Tous les secteurs ({ALL_SECTORS.length}) <ArrowRight size={13} />
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {navLinks.map(({ href, label }) => {
                 const isAnchor = href.startsWith('#');
                 const anchorId = isAnchor ? href.slice(1) : null;
@@ -192,8 +445,8 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
                     {label}
                     {isActive && (
                       <span style={{
-                        position: 'absolute', bottom: -4, left: 0, right: 0,
-                        height: 2, borderRadius: 99, background: accent,
+                        position: 'absolute', bottom: -6, left: 0, right: 0,
+                        height: 1.5, borderRadius: 99, background: accent,
                       }} />
                     )}
                   </a>
@@ -204,14 +457,19 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
 
           {/* right side: CTA (desktop only) + burger (mobile) */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            {/* marché (home et pages secteur : le contenu en dépend) */}
+            {!showBurger && showRegion && (
+              <RegionSwitch color={textColor} activeBg={ctaBg} activeInk={ctaColor} line={dark ? 'rgba(255,255,255,0.16)' : '#E4E4E7'} />
+            )}
             {/* CTA desktop */}
             {!showBurger && (
               <a
                 href={ctaHref}
                 onClick={(e) => handleAnchorClick(e, ctaHref)}
                 style={{
-                  background: ctaBg, color: ctaColor, padding: '10px 20px',
-                  borderRadius: 8, fontSize: 14, fontWeight: 600,
+                  display: 'inline-flex', alignItems: 'center', gap: 6,
+                  background: ctaBg, color: ctaColor, padding: '9px 18px',
+                  borderRadius: 999, fontSize: 14, fontWeight: 600,
                   textDecoration: 'none', transition: 'background 0.4s, color 0.4s, opacity 0.15s', whiteSpace: 'nowrap',
                 }}
                 onMouseEnter={e => (e.currentTarget.style.opacity = '0.88')}
@@ -286,6 +544,92 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
                   Sur cette page
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  {/* Secteurs (accordéon mobile) */}
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setMobileSectorsOpen(o => !o)}
+                      aria-expanded={mobileSectorsOpen}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '12px 14px',
+                        fontSize: 15,
+                        fontWeight: isSectorsRoute || mobileSectorsOpen ? 600 : 500,
+                        color: isSectorsRoute ? '#7967FF' : drawerLinkColor,
+                        background: isSectorsRoute ? 'rgba(121,103,255,0.08)' : 'transparent',
+                        border: 'none',
+                        borderRadius: 8,
+                        cursor: 'pointer',
+                        fontFamily: 'inherit',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <span>Secteurs ({ALL_SECTORS.length})</span>
+                      <ChevronDown
+                        size={16}
+                        style={{
+                          transform: mobileSectorsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                          transition: 'transform 0.18s',
+                        }}
+                      />
+                    </button>
+                    {mobileSectorsOpen && (
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 2,
+                          padding: '6px 0 10px 14px',
+                          borderLeft: `2px solid ${dark ? 'rgba(121,103,255,0.3)' : '#EDE9FE'}`,
+                          marginLeft: 14,
+                          marginTop: 4,
+                        }}
+                      >
+                        <a
+                          href={siteHref('/secteurs')}
+                          onClick={() => setMenuOpen(false)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            padding: '8px 10px',
+                            fontSize: 13.5,
+                            fontWeight: 600,
+                            color: '#7967FF',
+                            textDecoration: 'none',
+                            borderRadius: 6,
+                          }}
+                        >
+                          Voir tous les secteurs <ArrowRight size={13} />
+                        </a>
+                        {ALL_SECTORS.map(sec => (
+                          <a
+                            key={sec.slug}
+                            href={siteHref(`/secteurs/${sec.slug}`)}
+                            onClick={() => setMenuOpen(false)}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8,
+                              padding: '8px 10px',
+                              fontSize: 14,
+                              color: pathname === `/secteurs/${sec.slug}` ? '#7967FF' : drawerLinkColor,
+                              fontWeight: pathname === `/secteurs/${sec.slug}` ? 600 : 400,
+                              textDecoration: 'none',
+                              borderRadius: 6,
+                            }}
+                          >
+                            <span style={{ width: 7, height: 7, borderRadius: '50%', background: sec.accent, flexShrink: 0 }} />
+                            {sec.name}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
                   {navLinks.map(({ href, label }) => {
                     const isAnchor = href.startsWith('#');
                     const anchorId = isAnchor ? href.slice(1) : null;
@@ -324,6 +668,13 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
 
               {/* separator before CTA */}
               <div style={{ height: 1, background: drawerBorder, marginBottom: 24, marginTop: 'auto' }} />
+
+              {showRegion && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: drawerLinkColor }}>Votre marché</span>
+                  <RegionSwitch color={drawerLinkColor} activeBg="#7967FF" activeInk="#fff" line={drawerBorder} />
+                </div>
+              )}
 
               {/* CTA */}
               <a

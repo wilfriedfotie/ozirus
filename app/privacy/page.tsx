@@ -54,6 +54,14 @@ export default function PrivacyPage() {
           </p>
         </section>
 
+        <section style={{ marginBottom: 40 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 16 }}>6. Cookies et traceurs</h2>
+          <p style={{ lineHeight: 1.7, color: '#444' }}>
+            Aucun cookie publicitaire. La mesure d’audience anonyme n’est activée qu’avec votre accord. Le détail de ce que le site garde sur votre appareil, et le réglage de vos choix, sont sur la page{' '}
+            <Link href="/cookies" style={{ color: '#7967FF' }}>Cookies et traceurs</Link>.
+          </p>
+        </section>
+
         <footer style={{ marginTop: 80, borderTop: '1px solid #eee', paddingTop: 40, textAlign: 'center' }}>
           <p style={{ color: '#999', fontSize: 14 }}>© {new Date().getFullYear()} Ozirus Agency · Douala, Cameroun</p>
         </footer>

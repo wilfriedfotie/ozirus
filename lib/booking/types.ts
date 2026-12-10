@@ -50,6 +50,8 @@ export interface BookingPage {
   confirmationMessage: string;
   /** Numéro WhatsApp (format international sans +) proposé au client après réservation. */
   whatsapp: string;
+  /** Boîte qui reçoit l'avis de chaque réservation (défaut : boîte d'Ozirus, cf. lib/mailer.ts). */
+  notifyEmail?: string;
   createdAt: string;
   updatedAt: string;
 }

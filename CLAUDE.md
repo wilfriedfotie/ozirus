@@ -42,19 +42,44 @@ Page « Par métier » : 12 métiers (`TRADES`), chacun avec une mini-démo anim
 Positionnement : agence IA pour deux cibles, **PME** (intégration IA, automatisations) **et porteurs de projet IA**
 (lancement de produit, lien vers `/mvp`). **Ozirus OS n'est cité que dans la section Produits.** Pas d'étiquettes
 en « bulles » au-dessus des titres (refusé : « ça fait trop IA »).
+**Hero = choix du visiteur** (`components/home/HeroChoice.tsx`, sans fenêtre bloquante) : « l'IA dans mon entreprise »
+→ son métier (17 secteurs, 1 clic) → la page se reconfigure (carrousel figé sur son secteur, démo Ozirus OS de son métier,
+contacts pré-remplis via `sectorMessage`) ; « faire développer mon application » → `/mvp` (lien du header : « Développer mon application » ; ne pas énumérer app/SaaS/automatisation). Mémorisé dans `localStorage['ozirus_home_profile']`.
+Région : sélecteur Europe / Afrique du header (Europe en premier) (`components/RegionSwitch.tsx`, `chooseCurrency` de `lib/currency.tsx`,
+choix manuel gardé 90 j, appliqué en direct à tout le site), affiché sur la home et les pages secteur seulement.
+Événements de mesure (après accord cookies) : `home_path`, `home_sector`, `home_contact`, `region_switch`.
 Sept pages : `#accueil`, `#secteurs` (`SectorCarousel`), `#services`, `#produits` (`OsStepper`, piloté
-par le secteur choisi dans le carrousel), `#projet-ia` (passerelle vers `/mvp` : promesses + les deux offres,
-prix et promo lus dans `OFFERS`/`PROMO` de `app/mvp/theme.ts`, source unique partagée avec la landing),
+par le secteur choisi dans le carrousel), `#projet-ia` (passerelle vers `/mvp`, fond blanc : promesses + les deux offres en ligne de prix,
+prix et promo lus dans `OFFERS`/`PROMO` de `app/mvp/theme.ts`, source unique partagée avec la landing ; à droite
+`ProductOrbit` : 4 visuels qui tournent sur un cercle 3D — app mobile (onboarding), SaaS,
+automatisation (`AutomationFlow`, workflow dessiné pour la home), app desktop ; seul celui de devant est sans conteneur — appareils et écrans repris de la démo
+`/mvp` via `ShowcaseDevice` exporté par `app/mvp/ProductExperience.tsx`),
 `#realisations`, `#contact` (+ footer).
 Textes par secteur (dont le **stock**, indispensable pour l'Afrique) : `sectorStory.ts`, avec la photo du carrousel
 (`image` : photo **sans personne**, pas d'icône — demande explicite) ; données simulées : `osData.ts`.
+
+**Devise de la home** (`lib/currency.tsx`, `CurrencyProvider` dans `app/page.tsx`) : FCFA si le visiteur vient d'un
+pays africain (pays lu par `/api/geo`, en-tête Vercel `x-vercel-ip-country`, gardé 7 j en localStorage), euro sinon.
+Forçage pour tester : `?cur=XAF` / `?cur=EUR`. En local, pas d'en-tête : euro. Montants des démos stockés en euros
+(`formatMoney`, taux fixe 655,957) ; le menu resto a un prix de carte par devise (`price` centimes, `xaf`).
+Tarifs MVP (`OFFERS` de `app/mvp/theme.ts`) : grille Afrique **dédiée** en FCFA (`priceXaf` : Sprint 650 000,
+complet 1 100 000, promo appliquée par `promoPrice`), euros ailleurs ; même détection sur `/mvp` (`useDetectedCurrency`)
+et dans la section Projet IA de la home. Les métadonnées SEO de `app/mvp/layout.tsx` restent en euros.
+**Version européenne de la home** (`components/home/europe.ts`, `useRegion()` de `lib/currency.tsx` = même source que
+la devise affichée) : hors Afrique, **aucun WhatsApp, Mobile Money, FCFA ni lieu africain**. Ozirus OS (`osSectorFor` :
+commerces, clients, conversations, posts ; canaux `OS_CHANNELS` = site, Instagram, Facebook, TikTok), carrousel
+(`storyFor`, `EU_BUSINESS`), carte resto (`MENU_ITEMS_EU` de `ChannelPhone.tsx`, paiement carte / Apple Pay / Google Pay),
+`AutomationFlow`, capacités, services, cas clients (sans le quartier) et CTA (e-mail au lieu de WhatsApp). Toute nouvelle
+donnée de démo africaine de la home doit avoir sa version dans `europe.ts`.
 
 `OsStepper` : stepper en 6 étapes pilotées par le visiteur (clic ou flèches), **un seul appareil à la fois** :
 iPhone Liquid Glass (`IPhone` de `app/mvp/devices.tsx`) côté client — commande sur le canal choisi (« on s'adapte »),
 paiement, fidélité — et écran à bordure noire (`Bezel`, encoche, incliné en 3D) côté commerçant : lanceur des
 18 modules, tableau de bord (style dashboard SaaS premium : cartes + graphiques en points, prévision, transactions),
 « L'IA vous prévient » (rapport hebdo généré + notifications). Barre latérale = **tous** les modules, groupés
-(`MENU`). Couleurs : base blanche neutre, primaire `#7967FF` (boutons/actif), une couleur par module (`MOD_COLOR`),
+(`MENU`). Le menu resto du téléphone (`MenuSheet` de `ChannelPhone.tsx`) est **cliquable** : onglets Plats/Boissons/Desserts
+(défilement), + / − ; le panier du visiteur (`CartCtx`/`useOrder`) est repris par la commande et le paiement.
+Couleurs : base blanche neutre, primaire `#7967FF` (boutons/actif), une couleur par module (`MOD_COLOR`),
 statuts colorés — retour client : « le noir sur blanc partout fait cheap ». Peu d'infos côté texte, animations
 du logiciel minimales. Logo : `public/ozirus-mark.png` (copie de `app/favicon.ico`).
 Mise en page : appareil très grand à gauche (débord), texte + étapes à droite.
@@ -68,6 +93,51 @@ selon la page active (`PAGES` dans `page.tsx`). Sinon : défilement libre, chaqu
 Les ancres de `SharedNav` (route `/`) doivent suivre ces ids.
 Nav fixe ↔ page : la home émet `ozirus:nav-theme` (`NavTheme` : fond, sombre, CTA, accent) à chaque changement de
 page, et SharedNav émet `ozirus:goto-anchor` (annulable) sur ses liens `#…` pour que la home fasse le saut animé.
+
+## Pages secteur (`/secteurs`, `/secteurs/[slug]`)
+
+Données des 17 secteurs dans `lib/sectors/` (slugs = ids de `CAROUSEL` de la home). Rendu : `components/sectors/`
+(`SectorExperienceClient`, `BeforeAfterShowcase`, `AiArchitectureDiagram`, `SectorsHub`, `SectorCard`, un seul module CSS).
+**Même DA que la home**, refus explicite du « slop IA » : pas de pastille/icône au-dessus des titres, pas de Sparkles,
+pas de dégradé décoratif, pas de jauge ou de « % d'impact » inventés, pas d'autoplay « simulation ». Fonds #F4F4F5 / blanc /
+#0A0A0A / #7967FF (CTA), listes à filets, cartes blanches arrondies ; la couleur `accent` du secteur ne sert qu'au point
+et au voile de la photo. Le hub ne reçoit que `toCardData` (pas toutes les données côté client).
+**Communication axée WhatsApp** (marché africain) : chaque secteur a un récit dans `lib/sectors/whatsapp.ts`
+(`WA_STORIES` : personnage + lieu, scène, conversation, résultat, 3 fonctions WhatsApp) joué dans un iPhone par
+`WhatsAppStory.tsx` (vocaux, photos, demande de paiement, bandeau « Paiement MTN MoMo reçu »). Paiements cités :
+Orange Money, MTN MoMo, Wave (plus de Stripe) ; montants en FCFA ; CTA principal = écrire sur WhatsApp.
+**Deux expériences selon la région** (`useDetectedRegion` de `lib/currency.tsx`, même détection et même forçage
+`?cur=XAF` / `?cur=EUR` que la devise) : WhatsApp = l'expérience **africaine** uniquement. Hors Afrique (défaut, et en
+local), récit à part : le **récap du matin d'Ozia** (`lib/sectors/ozia.ts`, `OPS_STORIES` : commerce européen, e-mail /
+site / appel / avis / paiement carte, une ligne « à valider » par le dirigeant ; rendu `OziaRecap.tsx`), CTA = réserver un
+appel / e-mail, et le contenu commun passe par `localizeSector` (`lib/sectors/localize.ts` : FCFA → €, Mobile Money →
+carte, WhatsApp → SMS / en ligne, lieux africains → européens). **Adapter, pas traduire** : la version européenne d'un métier est écrite à la main dans `lib/sectors/europe.ts`
+(`EU_OVERRIDES`, chemin → texte : Doctolib, Planity, Zenchef, Shopify, espace client, appli chantier, retours e-commerce,
+finance = courtage et non microfinance) ; les règles génériques de `localize.ts` ne sont que le filet de sécurité. Une nouvelle
+donnée de secteur doit avoir sa version européenne et rester propre (aucune trace de WhatsApp, MoMo, FCFA, cash, diaspora,
+Douala… dans le rendu hors Afrique) ; `staleEuropeOverrides()` liste les chemins devenus invalides. Le hub passe par `localizeCard`. La page reste invisible le
+temps de la détection. Le `<title>` / les métadonnées SEO (serveur, statiques) restent ceux de la version africaine.
+Un nouveau secteur doit avoir son entrée dans `WA_STORIES` **et** dans `OPS_STORIES`.
+**Lisibilité + GEO** (« peu de gens lisent ») : sommaire collant (`Toc`), freins en cartes (coût mis en avant), délai de
+mise en place en grand chiffre, frise de déploiement, résultat avant/après affiché en premier ; le détail passe dans des
+`<details>` (`More`). **Hero = schéma du système en 4 temps** (`HeroSchema.tsx` : vos clients demandent → Ozia comprend →
+c'est fait → vous pilotez, outils + exemple concret par étape, chiffres clés en pied) ; titre pleine largeur, sans étiquette au-dessus ;
+la photo du métier + la démo WhatsApp / récap Ozia sont dans « L'exemple » (`#histoire`).
+Ordre : hero → **freins (ce qui coûte le plus cher)** → l'exemple → avant / après → comment ça marche → projets → … **Tout le texte reste dans le HTML serveur** : onglets avant/après et étapes du flux rendus en entier
+avec `hidden` (jamais seulement l'onglet actif), comparatif dans un `<details>`.
+**Leviers de Cialdini** (`lib/sectors/proof.ts`, preuves réelles uniquement, jamais passées par `localizeSector`) :
+réciprocité (le diagnostic offert laisse un plan), engagement (freins **à cocher**, repris dans le message WhatsApp / e-mail /
+modale de contact via `ozirus:open-contact-modal` `detail.message`), preuve sociale + autorité (`PROJECTS` réels d'Ozirus,
+3 par secteur via `projectsFor`, ceux centrés WhatsApp/Mobile Money marqués `africaOnly`), sympathie (`TEAM`), unité et rareté
+honnête (`PERSUASION_COPY` par région). Les récits WA/Ozia sont étiquetés « Scénario type » : aucun témoignage ni chiffre inventé.
+
+## Cookies (`lib/consent.ts`, `components/CookieConsent.tsx`, `/cookies`)
+
+Consentement maison : cookie `ozirus_consent` (`{analytics, at, v}`, 182 j, domaine `.ozirus.agency` en prod pour
+les sous-domaines). Vercel Analytics n'est monté qu'après accord (`LayoutClientWrapper`) et `beforeSend` jette tout
+événement si l'accord est retiré. Bandeau masqué sur `/admin`, `/book`, `/login`, `/dev`. Chaque footer a un lien
+« Cookies » (`CookieSettingsLink`, événement `ozirus:open-cookie-settings`). Tout nouveau traceur non essentiel doit
+passer par `analyticsAllowed()` et être décrit sur `/cookies`.
 
 ## Styles de formulaire (`lib/adminUi.ts`)
 
@@ -237,4 +307,12 @@ hebdo dans le fuseau de la page, préavis, tampon, jours fermés, questions, con
   (lien d'annulation à jeton remis au client).
 - `components/booking/BookingWidget.tsx` — widget réutilisable (landing MVP : page `mvp-appel`,
   repli WhatsApp si la page n'existe pas) ; `/book/<slug>?embed=1` pour l'iframe sur un site tiers.
-- Pas encore d'email de notification : le client peut prévenir via WhatsApp depuis la confirmation.
+- E-mails à chaque réservation (`notifyBooking` dans la route) : avis à `page.notifyEmail` (défaut : boîte Ozirus) + confirmation
+  au client avec son lien d'annulation. Un échec d'envoi n'annule jamais la réservation.
+
+## E-mails (`lib/mailer.ts`)
+
+`sendMail` côté serveur : Resend (`RESEND_API_KEY` + `RESEND_FROM_EMAIL`/`PARTNERS_EMAIL_FROM`) sinon SMTP (`SMTP_HOST/USER/PASS`),
+boîte Ozirus = `CONTACT_EMAIL_TO` (défaut info.ozirus@gmail.com). Le formulaire de contact (`ContactModal`) poste sur
+`/api/contact` (e-mail à Ozirus avec reply-to du visiteur + accusé de réception, champ piège `website`). Sans clés : 503.
+**Hors Afrique, le seul canal de contact est ce formulaire** (ni WhatsApp ni lien e-mail sur la home et les pages secteur).

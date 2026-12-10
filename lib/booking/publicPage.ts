@@ -1,7 +1,7 @@
 import type { Booking, BookingPage, PublicBookingPage } from './types';
 
 export function toPublicPage(page: BookingPage): PublicBookingPage {
-  const { createdAt, updatedAt, active, ...rest } = page;
+  const { createdAt, updatedAt, active, notifyEmail, ...rest } = page;
   return rest;
 }
 

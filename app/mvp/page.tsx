@@ -1,5 +1,6 @@
 'use client';
 
+import CookieSettingsLink from '@/components/CookieSettingsLink';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   motion, AnimatePresence, MotionConfig, animate, useInView, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform,
@@ -8,11 +9,12 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import type { MuxPlayerRefAttributes } from '@mux/mux-player-react';
 import {
-  ArrowRight, CheckCircle2, X, ChevronDown, Layers, Compass, Rocket, Gift, Film, LayoutTemplate, Mail,
+  ArrowLeft, ArrowRight, CheckCircle2, X, ChevronDown, Layers, Compass, Rocket, Gift, Film, LayoutTemplate, Mail,
   Target, Scissors, Bot, Eye, ShieldCheck, Sparkles, AlertTriangle, Play, CalendarDays, KeyRound, Percent, RotateCcw,
   Volume2, VolumeX,
 } from 'lucide-react';
 import { useMainSiteHref } from '@/lib/useMainSiteHref';
+import { useDetectedCurrency } from '@/lib/currency';
 import dynamic from 'next/dynamic';
 import { OPEN_BOOKING_EVENT, openMvpBooking } from './bookingEvents';
 import MethodScroll from './MethodScroll';
@@ -24,8 +26,10 @@ import { PIN_QUERY, isLiteNetwork, isSlowNetwork, usePinned } from './scroll';
 // Experience quand on approche de sa section. Rien de tout cela n'est utile au premier affichage.
 const BookingModal = dynamic(() => import('./BookingModal'), { ssr: false });
 const ProductExperience = dynamic(() => import('./ProductExperience'), { ssr: false });
+// Miniature de la vidéo (vrais appareils de la démo) : chargée à part, fond noir en attendant.
+const VideoPoster = dynamic(() => import('./VideoPoster'), { ssr: false, loading: () => <span style={{ position: 'absolute', inset: 0, background: '#0A0A0A' }} /> });
 import {
-  ACCENT, ACCENT_INK, ACCENT_SOFT, AMBER, DISPLAY, EASE, FAINT, GREEN, INK, LINE, MUTED, OFFER, OFFERS, PROMO, promoPrice, RED,
+  ACCENT, ACCENT_INK, ACCENT_SOFT, AMBER, DISPLAY, EASE, FAINT, GREEN, INK, LINE, MUTED, OFFER, OFFERS, PROMO, promoPrice, offerPrice, formatOfferPrice, RED,
 } from './theme';
 
 
@@ -42,8 +46,8 @@ const VIDEO = {
   // Hébergée sur Cloudinary (compte ndougssa-palace), compressée à 86 Mo, 1080p.
   src: 'https://res.cloudinary.com/tjzy52kn/video/upload/v1796291746/ozirus/mvp-presentation.mp4',
   youtubeId: '',
-  // Vide + Mux : la vignette de l'asset Mux est utilisée.
-  poster: 'https://res.cloudinary.com/tjzy52kn/video/upload/so_1,w_1600/ozirus/mvp-presentation.jpg',
+  // Image d'affiche optionnelle. Vide (recommandé) : miniature Ozirus dessinée en code (VideoPoster.tsx).
+  poster: '',
   // Sous-titres WebVTT (ex. '/videos/mvp.fr.vtt'), utilisés par le lecteur natif.
   captions: '',
   photo: '',
@@ -54,7 +58,6 @@ const VIDEO = {
 // Formatage fr-FR fait à la main : la méthode Intl dépend de l'ICU du moteur (Node et le
 // navigateur n'emploient pas toujours la même espace insécable), d'où des erreurs d'hydratation.
 const frNum = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202F');
-const eur = (n: number) => `${frNum(n)} €`;
 
 
 const T = (delay = 0) => ({ duration: 0.7, delay, ease: EASE });
@@ -197,6 +200,8 @@ const PAGE_CSS = `
   @keyframes mvp-pulse { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,.45); } 100% { box-shadow: 0 0 0 9px rgba(22,163,74,0); } }
   .mvp-navlink { color: ${MUTED}; font-size: 14px; font-weight: 500; background: none; border: none; cursor: pointer; padding: 6px 2px; transition: color .2s; }
   .mvp-navlink:hover { color: ${INK}; }
+  .mvp-back { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 8px; margin-left: -8px; border-radius: 9px; color: ${MUTED}; font-size: 13px; font-weight: 500; text-decoration: none; transition: background .2s, color .2s; }
+  .mvp-back:hover { background: rgba(16,16,20,0.05); color: ${INK}; }
   .mvp-video-chip { bottom: 9%; }
   @media (max-width: 720px) {
     .mvp-video-chip { bottom: auto; top: 7%; }
@@ -218,6 +223,10 @@ const PAGE_CSS = `
   .mvp-word-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; word-spacing: .14em; }
   .mvp-word { display: inline-block; animation: mvp-word .85s cubic-bezier(.22,1,.36,1) backwards; }
   @keyframes mvp-word { from { opacity: 0; transform: translateY(110%); } }
+  .mvp-hero-price { display: inline-flex; align-items: baseline; gap: 8px; background: none; border: none; padding: 0; cursor: pointer; transition: opacity .2s; }
+  .mvp-hero-price:hover { opacity: .7; }
+  .mvp-hero-sep { width: 1px; height: 28px; background: ${LINE}; }
+  @media (max-width: 520px) { .mvp-hero-cta { flex-direction: column; } .mvp-hero-sep { display: none; } }
   .mvp-pop { animation: mvp-pop .7s cubic-bezier(.22,1,.36,1) backwards; }
   @keyframes mvp-pop { from { opacity: 0; transform: scale(.94); } }
   @media (prefers-reduced-motion: reduce) {
@@ -560,49 +569,20 @@ function ProgressRace() {
 }
 
 function VideoPosterArt() {
-  return (
-    <motion.div
-      variants={{ rest: { scale: 1 }, hover: { scale: 1.025 } }}
-      transition={{ duration: 0.8, ease: EASE }}
-      style={{ position: 'absolute', inset: 0, background: '#111113', color: '#fff' }}
-    >
-      <svg aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.06 }}>
-        <defs>
-          <pattern id="mvp-video-grid" width="44" height="44" patternUnits="userSpaceOnUse">
-            <path d="M44 0 L0 0 0 44" fill="none" stroke="#fff" strokeWidth="1" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#mvp-video-grid)" />
-      </svg>
-      <span aria-hidden style={{ position: 'absolute', right: '4%', bottom: '-12%', fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(140px, 30vw, 340px)', lineHeight: 1, letterSpacing: '-0.05em', color: 'rgba(255,255,255,0.05)' }}>
-        {OFFER.days}
-      </span>
-      <div style={{ position: 'absolute', top: '9%', left: '6%', right: '6%' }}>
-        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.45)', marginBottom: 'clamp(6px, 1.5vw, 14px)' }}>Vidéo · avant de réserver</p>
-        <p style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(20px, 4vw, 44px)', lineHeight: 1.05, letterSpacing: '-0.03em' }}>
-          Comment on construit
-          <br />
-          <span style={{ color: 'rgba(255,255,255,0.45)' }}>votre MVP.</span>
-        </p>
-      </div>
-      <div style={{ position: 'absolute', left: '6%', bottom: '9%', display: 'flex', alignItems: 'center', gap: 12 }}>
-        {VIDEO.photo ? (
-          <img src={VIDEO.photo} alt="Wilfried Fotie" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', border: '2px solid rgba(255,255,255,0.2)' }} />
-        ) : (
-          <span style={{ width: 44, height: 44, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: ACCENT_SOFT, color: ACCENT_INK, fontSize: 15, fontWeight: 700 }}>WF</span>
-        )}
-        <div>
-          <p style={{ fontSize: 14, fontWeight: 600 }}>Wilfried Fotie</p>
-          <p className="mvp-hide-sm" style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 2 }}>CTO · {OFFER.years} ans d&apos;expérience</p>
-        </div>
-      </div>
-    </motion.div>
-  );
+  return <VideoPoster />;
 }
 
 // Vidéo de présentation. Sur grand écran, la section est épinglée et le scroll agrandit la vidéo ;
 // arrivée à sa taille maximale, elle la garde et la page reprend son défilement (elle ne rétrécit
 // qu'en remontant). Un clic sur lecture la garde grande ; quitter la section l'arrête.
+// La piste vidéo épinglée est remontée (marge négative) pour coller la vidéo au hero. Ce décalage
+// doit être compensé partout où l'on mesure la piste (zoom, mode immersif).
+const HERO_VIDEO_GAP = 150;
+function videoLift(vh: number, w: number) {
+  const smallH = (Math.min(920, w - 48, ((vh - 200) * 16) / 9) * 9) / 16;
+  return (vh - smallH) / 2 - HERO_VIDEO_GAP;
+}
+
 function VideoSection() {
   const pinned = usePinned();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -627,7 +607,10 @@ function VideoSection() {
       if (!el) return;
       const vh = window.innerHeight;
       const range = el.offsetHeight - vh;
-      progress.set(Math.min(1, Math.max(0, (vh - el.getBoundingClientRect().top) / (vh + range * 0.5))));
+      // La piste est remontée (marge négative) pour coller la vidéo au hero : on compense ce
+      // décalage pour que le zoom démarre quand on scrolle vers la vidéo, pas dès l'arrivée.
+      const lift = videoLift(vh, stageRef.current?.clientWidth ?? window.innerWidth);
+      progress.set(Math.min(1, Math.max(0, (vh - (el.getBoundingClientRect().top + lift)) / (vh + range * 0.5))));
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -743,7 +726,8 @@ function VideoSection() {
               ? <img src={poster} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
               : <VideoPosterArt />}
 
-            <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {/* sur la miniature Ozirus, le bouton se pose sur les appareils (66 %), pas sur le titre */}
+            <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', left: poster ? 0 : '32%' }}>
               <span style={{ position: 'relative', width: 'clamp(64px, 9vw, 96px)', aspectRatio: '1' }}>
                 {[0, 1.2].map(delay => (
                   <motion.span
@@ -832,8 +816,9 @@ function VideoSection() {
     return (
       // Bord à bord : on annule le padding horizontal du hero.
       <>
-      <div style={{ margin: '56px auto 0' }}>{divider}</div>
-      <div id="video" ref={trackRef} style={{ position: 'relative', height: '170vh', margin: '0 -24px' }}>
+      {/* La vidéo est centrée dans un écran épinglé : on remonte la piste pour que son haut arrive
+          à 150px sous les boutons du hero, au lieu de laisser une demi-hauteur d'écran vide. */}
+      <div id="video" ref={trackRef} style={{ position: 'relative', height: '170vh', margin: `${-videoLift(stage.h, stage.w)}px -24px 0` }}>
         <div ref={stageRef} style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden' }}>
           <motion.div
             style={{ position: 'absolute', left: '50%', top: '50%', x: '-50%', y: '-50%', width, height, padding: frame, borderRadius: radius, background: '#fff', boxShadow: '0 2px 4px rgba(16,16,20,0.04), 0 40px 100px rgba(16,16,20,0.14)', zIndex: 2 }}
@@ -850,7 +835,7 @@ function VideoSection() {
   }
 
   return (
-    <div id="video" ref={trackRef} style={{ position: 'relative', paddingTop: 56, scrollMarginTop: 90 }}>
+    <div id="video" ref={trackRef} style={{ position: 'relative', paddingTop: HERO_VIDEO_GAP - 64 - 32, scrollMarginTop: 90 }}>
       <div style={{ marginBottom: 32 }}>{divider}</div>
       <div ref={stageRef} style={{ maxWidth: 980, margin: '0 auto', padding: 8, borderRadius: 26, background: '#fff', border: `1px solid ${LINE}`, boxShadow: '0 2px 4px rgba(16,16,20,0.04), 0 30px 80px rgba(16,16,20,0.12)' }}>
         <div style={{ aspectRatio: '16 / 9', borderRadius: 20, overflow: 'hidden' }}>{card}</div>
@@ -1084,7 +1069,8 @@ function useImmersive() {
           const rect = el.getBoundingClientRect();
           if (id === 'video') {
             const vh = window.innerHeight;
-            if (rect.top <= vh * 0.45 && rect.bottom >= vh * 0.55) { on = true; break; }
+            const top = rect.top + videoLift(vh, el.clientWidth);
+            if (top <= vh * 0.45 && rect.bottom >= vh * 0.55) { on = true; break; }
             continue;
           }
           const range = el.offsetHeight - window.innerHeight;
@@ -1138,6 +1124,9 @@ export default function MvpOfferPage() {
   const lenisRef = useRef<Lenis | null>(null);
   const heroRef = useRef<HTMLElement>(null);
   const mainHref = useMainSiteHref();
+  // Prix en FCFA (grille Afrique) pour un visiteur d'un pays africain, en euros sinon.
+  const cur = useDetectedCurrency();
+  const price = (o: (typeof OFFERS)[number], promo = true) => formatOfferPrice(promo ? promoPrice(offerPrice(o, cur)) : offerPrice(o, cur), cur);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // Source du premier clic sur un CTA : c'est lui qui déclenche le chargement de la modale. Une
@@ -1161,7 +1150,20 @@ export default function MvpOfferPage() {
 
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
-  useMotionValueEvent(scrollY, 'change', y => setScrolled(y > 24));
+  // Nav masquée en descendant, réaffichée dès qu'on remonte ; toujours visible en haut de page.
+  // Le défilement est cumulé par direction : Lenis émet de tout petits pas, un seuil par pas ne
+  // se déclencherait jamais sur un scroll lent.
+  const [navHidden, setNavHidden] = useState(false);
+  const travel = useRef({ last: 0, down: 0, up: 0 });
+  useMotionValueEvent(scrollY, 'change', y => {
+    setScrolled(y > 24);
+    const t = travel.current;
+    if (y > t.last) { t.down += y - t.last; t.up = 0; } else { t.up += t.last - y; t.down = 0; }
+    t.last = y;
+    if (y < 120) setNavHidden(false);
+    else if (t.down > 16) setNavHidden(true);
+    else if (t.up > 16) setNavHidden(false);
+  });
 
   const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroFade = useTransform(heroProgress, [0, 0.5], [1, 0.35]);
@@ -1198,14 +1200,49 @@ export default function MvpOfferPage() {
     return () => { cancelAnimationFrame(id); lenis.destroy(); lenisRef.current = null; root.style.scrollBehavior = previousBehavior; };
   }, []);
 
+  // Défilements programmés (liens de la nav, lecture auto de la démo) : le calage de section
+  // ci-dessous ne doit pas les détourner en cours de route.
+  const autoScrollUntil = useRef(0);
+  const markAuto = (seconds: number) => { autoScrollUntil.current = performance.now() + seconds * 1000 + 250; };
+
+  // Calage : en descendant depuis la démo produit, dès que le haut de « Le vrai enjeu » entre
+  // dans l'écran, le scroll se cale pile dessus (titre en haut), puis le défilement redevient libre.
+  // Réarmé quand la section repasse sous l'écran.
+  useEffect(() => {
+    let armed = true;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const el = document.getElementById('enjeux');
+      const lenis = lenisRef.current;
+      const y = window.scrollY;
+      const down = y > last;
+      last = y;
+      if (!el || !lenis) return;
+      const top = el.getBoundingClientRect().top;
+      const vh = window.innerHeight;
+      if (top > vh) { armed = true; return; }
+      if (!armed || !down || performance.now() < autoScrollUntil.current) return;
+      if (top <= 0) { armed = false; return; }
+      if (top < vh * 0.75) {
+        armed = false;
+        markAuto(0.8);
+        lenis.scrollTo(el, { duration: 0.8, lock: true, easing: (t: number) => 1 - Math.pow(1 - t, 3) });
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const scrollTo = (id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
+    markAuto(1.6);
     if (lenisRef.current) lenisRef.current.scrollTo(target, { offset: -20, duration: 1.6 });
     else target.scrollIntoView({ behavior: 'smooth' });
   };
 
   const scrollToY = (y: number, { immediate = false, duration = 1, easing }: { immediate?: boolean; duration?: number; easing?: (t: number) => number } = {}) => {
+    markAuto(immediate ? 0 : duration);
     if (lenisRef.current) lenisRef.current.scrollTo(y, immediate ? { immediate: true } : { duration, easing });
     else window.scrollTo({ top: y, behavior: immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
@@ -1238,16 +1275,23 @@ export default function MvpOfferPage() {
           {/* ── 01 HEADER ── transparent en haut de page, verre dépoli dès le premier scroll */}
           <motion.header
             initial={false}
-            animate={immersive ? { opacity: 0, y: -90 } : { opacity: 1, y: 0 }}
-            transition={{ duration: immersive ? 0.35 : 0.5, ease: EASE }}
-            aria-hidden={immersive || undefined}
-            inert={immersive || undefined}
+            animate={immersive || navHidden ? { opacity: 0, y: -90 } : { opacity: 1, y: 0 }}
+            transition={{ duration: immersive || navHidden ? 0.35 : 0.5, ease: EASE }}
+            aria-hidden={immersive || navHidden || undefined}
+            inert={immersive || navHidden || undefined}
             style={{ position: 'sticky', top: 14, zIndex: 50, padding: '14px 16px 0' }}
           >
             <div style={{ maxWidth: 820, margin: '0 auto', height: 58, padding: '0 8px 0 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, borderRadius: 16, transition: 'background .3s, border-color .3s, box-shadow .3s', background: scrolled ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0)', backdropFilter: scrolled ? 'blur(16px) saturate(160%)' : 'none', WebkitBackdropFilter: scrolled ? 'blur(16px) saturate(160%)' : 'none', border: `1px solid ${scrolled ? LINE : 'transparent'}`, boxShadow: scrolled ? '0 1px 2px rgba(16,16,20,0.04), 0 10px 30px rgba(16,16,20,0.06)' : 'none' }}>
-              <a href="https://ozirus.agency" aria-label="Ozirus Agency" style={{ display: 'flex' }}>
-                <img src="/logo.png" alt="Ozirus" style={{ height: 24, filter: 'brightness(0)' }} />
-              </a>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                <a href={mainHref('/') || '/'} className="mvp-back" aria-label="Retour au site Ozirus">
+                  <ArrowLeft size={15} />
+                  <span className="mvp-hide-sm">Site Ozirus</span>
+                </a>
+                <span aria-hidden style={{ width: 1, height: 20, background: LINE }} />
+                <a href={mainHref('/') || '/'} aria-label="Ozirus Agency" style={{ display: 'flex' }}>
+                  <img src="/logo.png" alt="Ozirus" style={{ height: 24, filter: 'brightness(0)' }} />
+                </a>
+              </div>
               <nav aria-label="Sections de la page" className="mvp-hide-sm" style={{ display: 'flex', gap: 22 }}>
                 {[['methode', 'Méthode'], ['offre', 'Offre'], ['faq', 'FAQ']].map(([id, label]) => (
                   <button key={id} type="button" className="mvp-navlink" onClick={() => scrollTo(id)}>{label}</button>
@@ -1266,54 +1310,34 @@ export default function MvpOfferPage() {
           </motion.header>
 
           {/* ── 02 HERO : proposition de valeur + vidéo ── */}
-          <section id="hero" ref={heroRef} style={{ position: 'relative', padding: '72px 24px 104px' }}>
+          <section id="hero" ref={heroRef} style={{ position: 'relative', padding: '72px 24px 64px' }}>
             <motion.div style={{ position: 'relative', maxWidth: 1040, margin: '0 auto', textAlign: 'center', opacity: heroFade }}>
-              <motion.button
-                className="mvp-rise"
-                type="button"
-                onClick={() => scrollTo('offre')}
-                style={{ animationDelay: '0s', display: 'inline-flex', alignItems: 'center', gap: 10, padding: '5px 12px 5px 5px', borderRadius: 999, background: '#fff', border: `1px solid ${LINE}`, boxShadow: '0 1px 2px rgba(16,16,20,0.04)', fontSize: 13, fontWeight: 500, color: INK, marginBottom: 28, cursor: 'pointer' }}
-              >
-                <span style={{ padding: '3px 9px', borderRadius: 999, background: INK, color: '#fff', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>2 formats</span>
-                <span style={{ whiteSpace: 'nowrap' }}>15 ou 30 jours<span className="mvp-hide-sm"> · une version tous les 2 jours</span></span>
-                <ArrowRight size={13} color={FAINT} />
-              </motion.button>
-
-              <h1 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(2.4rem, 6vw, 4.6rem)', lineHeight: 1.06, letterSpacing: '-0.035em', color: INK, marginBottom: 24 }}>
+              <h1 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(2.9rem, 8vw, 6.4rem)', lineHeight: 1, letterSpacing: '-0.045em', color: INK, margin: '24px 0 28px' }}>
                 <HeroTitle
                   segments={[
-                    { text: 'Votre MVP en', br: true },
-                    { text: '15 ou 30 jours,', pill: true },
-                    { text: 'avec un CTO qui pilote.', br: true },
+                    { text: 'Votre MVP en ligne', br: true },
+                    { text: 'en' },
+                    { text: '15 ou 30 jours.', pill: true },
                   ]}
                 />
               </h1>
 
-              <motion.p className="mvp-rise" style={{ animationDelay: '0.55s', fontSize: 'clamp(16px, 2vw, 18px)', lineHeight: 1.7, color: MUTED, maxWidth: 660, margin: '0 auto 36px' }}>
-                Pour les fondateurs de SaaS et de startups : on cadre le bon périmètre, on construit votre application web, mobile, desktop ou produit IA, et vous demandez des ajustements jusqu&apos;à la mise en ligne.
-                <strong style={{ color: INK, fontWeight: 600 }}> Une version tous les 2 jours, délai fixe et prix clair — sans prise de participation.</strong>
-              </motion.p>
+              <p className="mvp-rise" style={{ animationDelay: '0.45s', fontSize: 'clamp(16px, 2vw, 19px)', lineHeight: 1.6, color: MUTED, maxWidth: 560, margin: '0 auto 40px' }}>
+                Un <strong style={{ color: INK, fontWeight: 600 }}>CTO partenaire</strong> cadre, construit et met en ligne votre produit.
+                Délai fixe, prix clair, 0&nbsp;% de participation.
+              </p>
 
-              <motion.div className="mvp-rise" style={{ animationDelay: '0.7s', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 40 }}>
+              <div className="mvp-rise mvp-hero-cta" style={{ animationDelay: '0.6s', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '16px 24px' }}>
                 <BookButton big source="hero" onClick={() => trackMvp('hero_cta_clicked', { cta: 'booking' })}>
                   <CalendarDays size={17} /> Réserver un appel
                 </BookButton>
-              </motion.div>
-
-              <motion.div className="mvp-rise" style={{ animationDelay: '0.85s', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
-                <span style={{ fontFamily: DISPLAY, fontSize: 'clamp(2.2rem, 5vw, 3.2rem)', fontWeight: 600, letterSpacing: '-0.02em' }}>
-                  À partir de {eur(promoPrice(OFFERS[0].price))}
-                </span>
-                {PROMO.percent > 0 && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-                    <s style={{ fontSize: 20, color: FAINT, fontWeight: 500 }}>{eur(OFFERS[0].price)}</s>
-                    <span style={{ padding: '5px 10px', borderRadius: 999, background: RED, color: '#fff', fontSize: 13, fontWeight: 700 }}>-{PROMO.percent} %</span>
-                  </span>
-                )}
-              </motion.div>
-              <motion.p className="mvp-rise" style={{ animationDelay: '1s', fontSize: 14, color: FAINT, marginTop: 10 }}>
-                Sprint 15 jours : {eur(promoPrice(OFFERS[0].price))} HT · MVP complet 30 jours : {eur(promoPrice(OFFERS[1].price))} HT
-              </motion.p>
+                <span aria-hidden className="mvp-hero-sep" />
+                <button type="button" onClick={() => scrollTo('offre')} className="mvp-hero-price" aria-label="Voir l'offre et les deux formats">
+                  <span style={{ fontSize: 14, color: MUTED }}>À partir de</span>
+                  <span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', color: INK }}>{price(OFFERS[0])}&nbsp;HT</span>
+                  {PROMO.percent > 0 && <s style={{ fontSize: 14, color: FAINT }}>{price(OFFERS[0], false)}</s>}
+                </button>
+              </div>
             </motion.div>
 
             <VideoSection />
@@ -1470,10 +1494,10 @@ export default function MvpOfferPage() {
                   <p style={{ fontSize: 15, fontWeight: 600, color: INK, marginBottom: 8 }}>{offer.label}</p>
                   <p style={{ minHeight: 50, fontSize: 14, lineHeight: 1.6, color: MUTED, marginBottom: 22 }}>{offer.desc}</p>
                   <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px 12px', marginBottom: 4 }}>
-                    <p style={{ fontFamily: DISPLAY, fontSize: 42, fontWeight: 600, letterSpacing: '-0.02em' }}>{eur(promoPrice(offer.price))}</p>
+                    <p style={{ fontFamily: DISPLAY, fontSize: 42, fontWeight: 600, letterSpacing: '-0.02em' }}>{price(offer)}</p>
                     {PROMO.percent > 0 && (
                       <>
-                        <s style={{ fontSize: 18, color: FAINT, fontWeight: 500 }}>{eur(offer.price)}</s>
+                        <s style={{ fontSize: 18, color: FAINT, fontWeight: 500 }}>{price(offer, false)}</s>
                         <span style={{ alignSelf: 'center', padding: '4px 9px', borderRadius: 999, background: RED, color: '#fff', fontSize: 12, fontWeight: 700 }}>-{PROMO.percent} %</span>
                       </>
                     )}
@@ -1559,6 +1583,7 @@ export default function MvpOfferPage() {
               <a href={`mailto:${OFFER.email}`} style={{ color: MUTED }}>{OFFER.email}</a>
               <a href={mainHref('/terms')} style={{ color: MUTED }}>Conditions</a>
               <a href={mainHref('/privacy')} style={{ color: MUTED }}>Confidentialité</a>
+              <CookieSettingsLink style={{ color: MUTED }} />
               <SoundToggle />
             </nav>
           </footer>

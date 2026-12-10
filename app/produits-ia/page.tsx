@@ -1,5 +1,6 @@
 'use client';
 
+import CookieSettingsLink from '@/components/CookieSettingsLink';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -703,6 +704,7 @@ export default function ProduitsPage() {
             <Link href="/formation-ia" style={{ color: '#aaa', textDecoration: 'none' }}>Formation</Link>
             <Link href="/terms" style={{ color: '#aaa', textDecoration: 'none' }}>Conditions</Link>
             <Link href="/privacy" style={{ color: '#aaa', textDecoration: 'none' }}>Confidentialité</Link>
+            <CookieSettingsLink style={{ color: '#aaa' }} />
           </div>
         </div>
       </footer>

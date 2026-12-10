@@ -76,5 +76,11 @@ service cloud.firestore {
     match /cdc_studio_posts/{docId} { allow read, write: if true; }
     match /cdc_studio_niche/{docId} { allow read, write: if true; }
     match /cdc_studio_plans/{docId} { allow read, write: if true; }
+
+    // Qualification Leads & Setters (partners.ozirus.agency → /partners).
+    match /partners_leads/{docId} { allow read, write: if true; }
+    match /partners_setters/{docId} { allow read, write: if true; }
+    match /partners_batches/{docId} { allow read, write: if true; }
+    match /partners_settings/{docId} { allow read, write: if true; }
   }
 }

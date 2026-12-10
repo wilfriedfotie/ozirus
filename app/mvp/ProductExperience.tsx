@@ -82,7 +82,7 @@ const PRODUCTS: { id: Product; label: string; short: string; icon: typeof Globe;
 const STEPS = 3;
 const INTRO = 0.04; // part de la piste consacrée à l'entrée en scène
 // Sortie + entrée de `screenSlide` : l'animation d'une étape ne démarre qu'une fois son écran en place.
-const SCREEN_SETTLE = 0.85;
+const SCREEN_SETTLE = 0.45;
 const STEP_PLAY = 2.4; // durée de lecture d'une étape lancée par les flèches, les onglets ou un glissement
 
 const frNum = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -910,8 +910,8 @@ const DESIGN: Record<Product, { w: number; h: number }> = {
 
 const screenSlide = {
   initial: { opacity: 0, x: 60 },
-  animate: { opacity: 1, x: 0, transition: { duration: 0.55, ease: EASE } },
-  exit: { opacity: 0, x: -60, transition: { duration: 0.3, ease: EASE } },
+  animate: { opacity: 1, x: 0, transition: { duration: 0.4, ease: EASE } },
+  exit: { opacity: 0, x: -60, transition: { duration: 0.2, ease: EASE } },
 };
 
 function StepScreen({ product, step, story }: { product: Product; step: number; story: MotionValue<number> }) {
@@ -1181,7 +1181,7 @@ const DEFAULT_BEATS: Beat[] = [{ at: 1, hold: 0 }];
 const BEATS: Partial<Record<Product, Beat[][]>> = {
   mobile: [
     // arrêt sur le splash, puis sur chaque page de l'onboarding une fois son animation jouée
-    [{ at: 0.07, hold: 1.1 }, ...PAGES.map((_, i) => ({ at: SPLASH + SEG * (i + 0.8), hold: 1.5 }))],
+    [{ at: 0.07, hold: 0.7 }, ...PAGES.map((_, i) => ({ at: SPLASH + SEG * (i + 0.8), hold: 1.5 }))],
     // astuce affichée, puis cours réservé
     [{ at: 0.4, hold: 1.2 }, { at: 1, hold: 0.8 }],
     // feuille en attente, confirmée, rappels activés, billet dans le Wallet
@@ -1267,7 +1267,7 @@ export default function ProductExperience({ scrollToY }: { scrollToY: ScrollToY 
     const at = [0, SCREEN_SETTLE];
     let prev = 0;
     for (const b of beatsFor(product, activeStep)) {
-      const d = Math.max(0.9, (b.at - prev) * STEP_PLAY);
+      const d = Math.max(prev === 0 ? 0.55 : 0.9, (b.at - prev) * STEP_PLAY);
       prev = b.at;
       values.push(storyAt(activeStep, b.at), storyAt(activeStep, b.at));
       at.push(at[at.length - 1] + d, at[at.length - 1] + d + b.hold);
@@ -1324,13 +1324,13 @@ export default function ProductExperience({ scrollToY }: { scrollToY: ScrollToY 
       const entry = stepY(s + 0.01);
       if (s === start && !smooth) later(ms, () => scrollToY(entry, { immediate: true }));
       else {
-        later(ms, () => scrollToY(entry, { duration: 0.7, easing: easeInOutSine }));
-        ms += 700;
+        later(ms, () => scrollToY(entry, { duration: 0.55, easing: easeInOutSine }));
+        ms += 550;
       }
       ms += SCREEN_SETTLE * 1000;
       let prev = 0;
       for (const b of beatsFor(p, s)) {
-        const d = Math.max(0.9, (b.at - prev) * STEP_PLAY);
+        const d = Math.max(prev === 0 ? 0.55 : 0.9, (b.at - prev) * STEP_PLAY);
         prev = b.at;
         later(ms, () => scrollToY(stepY(storyAt(s, b.at)), { duration: d, easing: easeInOutSine }));
         ms += (d + b.hold) * 1000;
@@ -1352,7 +1352,7 @@ export default function ProductExperience({ scrollToY }: { scrollToY: ScrollToY 
     // fois l'appareil entré en scène.
     stopAuto();
     window.requestAnimationFrame(() => scrollToY(sectionTop()));
-    timers.current.push(window.setTimeout(() => play(id, 0, true), 700));
+    timers.current.push(window.setTimeout(() => play(id, 0, true), 350));
   };
 
   const backToChooser = () => {
@@ -1495,3 +1495,15 @@ function StepTab({ index, label, active, story, onClick }: { index: number; labe
 }
 
 const roundBtn: React.CSSProperties = { width: 44, height: 44, borderRadius: 999, border: `1px solid ${LINE}`, background: 'rgba(255,255,255,0.85)', color: INK, display: 'grid', placeItems: 'center', cursor: 'pointer' };
+
+/* ═══ vitrine réutilisée par la home (section « Projet IA », components/home/ProductOrbit.tsx) ═══ */
+// Un appareil et un écran de la démo, en taille « design » (DESIGN), joués par `progress` (0 → 1).
+export const SHOWCASE_DESIGN = DESIGN;
+export type ShowcaseProduct = Product;
+export function ShowcaseDevice({ product, step, progress }: { product: Product; step: number; progress: MotionValue<number> }) {
+  const story = useTransform(progress, v => step + v / 1.15); // useLocal(story, step) redonne `progress`
+  const screen = <StepScreen product={product} step={step} story={story} />;
+  if (product === 'web') return <MacBookPro14 play><div style={{ position: 'absolute', inset: 0, background: '#0A0A0D' }}>{screen}</div></MacBookPro14>;
+  if (product === 'mobile') return <div style={{ padding: 20 }}><IPhone>{screen}</IPhone></div>;
+  return <DesktopMonitor>{screen}</DesktopMonitor>;
+}

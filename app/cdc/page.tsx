@@ -5,6 +5,7 @@
 // orange brûlé granuleux, flou de mouvement, noir profond, cartes photo inclinées.
 // Grand écran : pagination section par section (usePagedScroll de la home, header flottant → offset 0).
 
+import CookieSettingsLink from '@/components/CookieSettingsLink';
 import { ArrowUpRight, BarChart3, Bot, CalendarDays, Clapperboard, FileText, Flame, LayoutDashboard, MapPin, MessageCircle, Radar, Sparkles, Store } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { usePagedScroll } from '@/components/home/usePagedScroll';
@@ -576,6 +577,7 @@ export default function CdcPage() {
               <img src="/logo.png" alt="Ozirus" className={styles.footerLogo} />
               <span>Contenu · Stratégie · Croissance</span>
               <span>Douala · Yaoundé</span>
+              <CookieSettingsLink />
             </div>
           </footer>
         </section>

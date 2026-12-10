@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { BookingError, bookingPagesService, bookingsService } from '@/lib/booking/service';
 import { toPublicPage } from '@/lib/booking/publicPage';
 import { addDaysKey, isValidTimeZone } from '@/lib/booking/slots';
+import { OZIRUS_INBOX, sendMail } from '@/lib/mailer';
+import type { Booking, BookingPage } from '@/lib/booking/types';
 
 // API publique du widget de réservation (landing MVP, sites clients en iframe…).
 // GET  /api/booking/<slug>?from=YYYY-MM-DD&to=YYYY-MM-DD → page + créneaux libres
@@ -81,11 +83,60 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       source: clean(body.source, 300) || clean(req.headers.get('referer'), 300),
     });
 
+    const manageUrl = `/book/manage/${booking.id}?t=${booking.token}`;
+    // E-mails (avis à l'hôte + confirmation au client) : un échec n'annule jamais la réservation.
+    await notifyBooking(page, booking, `${req.nextUrl.origin}${manageUrl}`).catch(e => console.error('[booking:mail]', e));
+
     return NextResponse.json({
       booking: { id: booking.id, start: booking.start, end: booking.end, status: booking.status, partySize: booking.partySize },
-      manageUrl: `/book/manage/${booking.id}?t=${booking.token}`,
+      manageUrl,
     }, { status: 201 });
   } catch (error) {
     return fail(error);
   }
+}
+
+function when(iso: string, timeZone: string) {
+  return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeStyle: 'short', timeZone }).format(new Date(iso));
+}
+
+async function notifyBooking(page: BookingPage, booking: Booking, manageLink: string) {
+  const answers = page.fields
+    .filter(f => booking.answers[f.id])
+    .map(f => `${f.label} : ${booking.answers[f.id]}`);
+  const status = booking.status === 'pending' ? 'en attente de confirmation' : 'confirmée';
+
+  await sendMail({
+    to: page.notifyEmail?.trim() || OZIRUS_INBOX,
+    replyTo: booking.email || undefined,
+    subject: `Nouvelle réservation : ${page.title} · ${booking.name}`,
+    text: [
+      `${booking.name} a réservé « ${page.title} » (${status}).`,
+      `Quand : ${when(booking.start, page.timezone)} (${page.timezone})`,
+      booking.email && `E-mail : ${booking.email}`,
+      booking.phone && `Téléphone : ${booking.phone}`,
+      page.partySize.enabled && `${page.partySize.label} : ${booking.partySize}`,
+      ...answers,
+      booking.source && `Source : ${booking.source}`,
+    ].filter(Boolean).join('\n'),
+  });
+
+  if (!booking.email) return;
+  await sendMail({
+    to: booking.email,
+    replyTo: page.notifyEmail?.trim() || OZIRUS_INBOX,
+    subject: `${page.title} : réservation ${status}`,
+    text: [
+      `Bonjour ${booking.name},`,
+      '',
+      `Votre réservation « ${page.title} » est ${status}.`,
+      `Quand : ${when(booking.start, booking.guestTimezone || page.timezone)}`,
+      page.location.value && `Où : ${page.location.value}`,
+      page.confirmationMessage && `\n${page.confirmationMessage}`,
+      '',
+      `Pour annuler : ${manageLink}`,
+      '',
+      page.hostName,
+    ].filter((l): l is string => typeof l === 'string').join('\n'),
+  });
 }

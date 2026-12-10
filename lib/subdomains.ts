@@ -6,4 +6,5 @@ export const SUBDOMAIN_ROUTES = [
   { subdomain: 'formation', route: '/formation-ia' },
   { subdomain: 'resto', route: '/resto' },
   { subdomain: 'cdc', route: '/cdc' },
+  { subdomain: 'partners', route: '/partners' },
 ] as const;

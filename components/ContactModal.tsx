@@ -8,11 +8,18 @@ import emailjs from '@emailjs/browser';
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Message proposé à l'ouverture (ex. freins cochés sur une page secteur), modifiable. */
+  initialMessage?: string;
 }
 
-export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
+export default function ContactModal({ isOpen, onClose, initialMessage }: ContactModalProps) {
   const [form, setForm] = useState({ name: '', email: '', company: '', message: '' });
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+
+  // Pré-remplit le message à l'ouverture, sans écraser ce que le visiteur a déjà écrit.
+  useEffect(() => {
+    if (isOpen && initialMessage) setForm(f => (f.message ? f : { ...f, message: initialMessage }));
+  }, [isOpen, initialMessage]);
 
   // Prevent scroll when modal is open
   useEffect(() => {
@@ -31,28 +38,13 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     setStatus('sending');
 
     try {
-      // ID Formspree réel pour Ozirus Agency
-      const FORMSPREE_ID = 'mdajqpaj'; 
-
-      if (FORMSPREE_ID === 'YOUR_FORMSPREE_ID') {
-         // Simulation si l'ID n'est pas renseigné
-         await new Promise(resolve => setTimeout(resolve, 1500));
-         console.log('Simulation: Email prêt à être envoyé via Formspree', form);
-      } else {
-         const response = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-               name: form.name,
-               email: form.email,
-               company: form.company,
-               message: form.message,
-               _subject: `Nouveau message de ${form.name} (Ozirus Agency)`
-            })
-         });
-
-         if (!response.ok) throw new Error('Erreur lors de l\'envoi');
-      }
+      // Envoi par e-mail côté serveur (app/api/contact, lib/mailer.ts) : à Ozirus + accusé au visiteur.
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, page: window.location.href }),
+      });
+      if (!response.ok) throw new Error((await response.json().catch(() => ({})))?.error || 'Erreur lors de l\'envoi');
 
       setStatus('success');
       setForm({ name: '', email: '', company: '', message: '' });
