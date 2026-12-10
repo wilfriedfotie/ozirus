@@ -155,7 +155,7 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
 
   // `segment` suit la route rendue (et non l'URL) : sur mvp.ozirus.agency, l'URL est `/`
   // mais la page rendue est `/mvp`. Les landings sur sous-domaine ont leur propre header.
-  if (pathname.startsWith('/admin') || segment === 'mvp' || segment === 'formation-ia' || segment === 'resto' || segment === 'cdc' || segment === 'book' || segment === 'partners') return null;
+  if (pathname.startsWith('/admin') || segment === 'mvp' || segment === 'formation-ia' || segment === 'resto' || segment === 'cdc' || segment === 'book' || segment === 'partners' || segment === 'ressources') return null;
 
   /* ── theme tokens ── */
   const textColor     = dark ? 'rgba(255,255,255,0.65)' : '#555';

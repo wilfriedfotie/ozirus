@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ton plan IA en 2 minutes</title>
+<meta name="description" content="10 questions sur ton activité. En retour : les 3 agents IA à lancer en premier, les heures et les euros récupérables chaque mois, et ton plan sur 90 jours. Sans inscription.">
+<meta name="ozirus:date" content="2026-12-10">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: net, direct, tutoiement, comme un consultant qui va droit au but
+   IDEA: le questionnaire de diagnostic qu'Ozirus ferait en rendez-vous, rendu en libre-service
+   PICTURE: le questionnaire lui-même, puis le plan personnalisé avec barres d'heures gagnées
+   COLOUR+TYPE: DA Ozirus, blanc, encre #0A0A0A, violet #7967FF; Clash Display (repli Space Grotesk) + DM Sans
+   LAYOUT: colonne centrée 680px pour le quiz, 960px pour le résultat; tout en une colonne sous 600px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0c17);--ink:light-dark(#0a0a0a,#f3f2fa);--mute:light-dark(#525252,#a9a8bd);--line:light-dark(#ebe8ff,#2a2840);--soft:light-dark(#f6f4ff,#17152a);--v:#7967ff;--vd:light-dark(#5242d9,#a397ff);--card:light-dark(#fff,#141226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Clash Display","Space Grotesk",sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 max(5vw,16px)}
+.wide{max-width:960px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,16px);max-width:960px;margin:0 auto}
+.brand{font-family:"Clash Display","Space Grotesk",sans-serif;font-weight:600;font-size:20px;color:var(--ink);text-decoration:none}
+.brand b{color:var(--v);font-weight:600}
+.top small{color:var(--mute);font-size:14px}
+</style>
+<header class="top"><a class="brand" href="https://ozirus.agency">Ozirus<b>.</b></a><small>Diagnostic IA · PME</small></header>
+
+<style>
+.intro{padding:28px 0 8px}
+.intro h1{font-size:clamp(34px,6vw,52px)}
+.intro h1 span{color:var(--v)}
+.intro p{color:var(--mute);font-size:17px;margin:14px 0 0;max-width:56ch}
+.bar{height:6px;border-radius:6px;background:var(--soft);margin:28px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--v);border-radius:6px;transition:width .35s ease}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+.q{padding:26px 0 40px}
+.q h2{font-size:clamp(24px,4.2vw,32px)}
+.q .help{color:var(--mute);margin:8px 0 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.opt{min-height:56px;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:500;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--v)}
+.opt[aria-pressed=true]{border-color:var(--v);background:color-mix(in srgb,var(--v) 10%,var(--card));color:var(--ink)}
+.opt small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.range{margin-top:26px}
+.range output{font-family:"Clash Display","Space Grotesk",sans-serif;font-size:44px;color:var(--v)}
+.range input{width:100%;accent-color:var(--v);height:44px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:26px}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--v);color:#fff;font-weight:700;font-size:16px}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.ghost{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="quiz" class="wrap">
+  <section class="intro">
+    <h1>Ton plan IA en 2 minutes. <span>Personnalisé pour ta PME.</span></h1>
+    <p>10 questions rapides sur ton activité. En retour : les 3 agents IA à lancer en premier, les heures et les euros que tu peux récupérer chaque mois, et ton plan sur 90 jours.</p>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <div class="meta"><span id="step"></span><span>Aucune inscription demandée</span></div>
+  </section>
+  <section class="q" id="qbox" aria-live="polite"></section>
+</main>
+
+<style>
+#res{display:none;padding:12px 0 60px}
+.rhead{padding:22px 0 10px}
+.rhead p.k{color:var(--v);font-weight:700;margin:0 0 10px;font-size:15px}
+.rhead h1{font-size:clamp(32px,5.6vw,52px)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0}
+.kpi{background:var(--soft);border-radius:18px;padding:18px}
+.kpi b{display:block;font-family:"Clash Display","Space Grotesk",sans-serif;font-weight:500;font-size:clamp(28px,4.4vw,40px);color:var(--vd);white-space:nowrap}
+.kpi span{color:var(--mute);font-size:14px}
+.top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ag{border:1.5px solid var(--line);border-radius:20px;padding:20px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.ag.first{border-color:var(--v);box-shadow:0 10px 30px -18px var(--v)}
+.ag .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--v);color:#fff;font-weight:700;font-size:14px}
+.ag h3{font-size:22px}
+.ag p{margin:0;color:var(--mute);font-size:15px}
+.ag .g{margin-top:auto;font-weight:700;color:var(--vd);white-space:nowrap}
+h2.sec{font-size:clamp(24px,3.6vw,30px);margin:48px 0 6px}
+p.sub{color:var(--mute);margin:0 0 18px}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr) 96px;gap:14px;align-items:center;font-size:15px}
+.row .t{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.row .t i{display:block;height:100%;border-radius:6px;background:color-mix(in srgb,var(--v) 35%,transparent)}
+.row.on .t i{background:var(--v)}
+.row.on .l{font-weight:700}
+.row .h{text-align:right;color:var(--mute);white-space:nowrap}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ph{background:var(--soft);border-radius:18px;padding:18px}
+.ph small{color:var(--v);font-weight:700}
+.ph h3{font-size:20px;margin:6px 0 6px}
+.ph p{margin:0;color:var(--mute);font-size:15px}
+.cta{margin-top:48px;background:var(--v);color:#fff;border-radius:28px;padding:clamp(24px,4vw,40px);display:grid;gap:14px}
+.cta h2{font-size:clamp(26px,4vw,36px)}
+.cta p{margin:0;opacity:.92;max-width:60ch}
+.cta .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.cta a.btn{display:inline-flex;align-items:center;background:#fff;color:#3b2fc9;text-decoration:none}
+.cta .btn.line{background:transparent;color:#fff;border:1.5px solid #ffffff99}
+.cta small{opacity:.85}
+.note{color:var(--mute);font-size:13px;margin-top:22px}
+@media(max-width:760px){.top3,.plan{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 80px}.row .t{grid-column:1/-1;order:3}}
+</style>
+<main id="res" class="wrap wide" aria-live="polite"></main>
+
+<script>
+{
+const AG=[
+ {id:1,n:'Accueil client 24/7',p:'Ventes',d:'Répond en moins d’une minute sur ton site, par e-mail et WhatsApp, et qualifie la demande.'},
+ {id:2,n:'Qualification des leads',p:'Ventes',d:'Note chaque prospect, complète la fiche (SIREN, taille) et oriente vers le bon commercial.'},
+ {id:3,n:'Devis express',p:'Ventes',d:'Prépare le devis depuis la demande, avec ta grille de prix. Tu valides en un clic.'},
+ {id:4,n:'Relances commerciales',p:'Ventes',d:'Relance les devis non signés à J+3, J+7, J+14 et s’arrête dès que le client répond.'},
+ {id:5,n:'Support client',p:'Clients',d:'Répond aux questions fréquentes depuis tes documents et ouvre un ticket sinon.'},
+ {id:6,n:'Rendez-vous',p:'Clients',d:'Propose des créneaux, confirme, envoie les rappels et gère les reports.'},
+ {id:7,n:'Avis et fidélisation',p:'Clients',d:'Demande un avis Google après chaque prestation et réactive les clients dormants.'},
+ {id:8,n:'Factures et impayés',p:'Finance',d:'Émet les factures (prêt pour la facture électronique 2027) et relance les retards.'},
+ {id:9,n:'Stock et fournisseurs',p:'Finance',d:'Alerte avant rupture et prépare le bon de commande fournisseur.'},
+ {id:10,n:'Reporting dirigeant',p:'Pilotage',d:'T’envoie chaque lundi tes chiffres clés et les 3 alertes de la semaine.'}
+];
+const Q=[
+ {k:'sec',t:'Dans quel secteur est ta PME ?',o:[['btp','Bâtiment, artisanat'],['com','Commerce, e-commerce'],['b2b','Services B2B','conseil, agence, cabinet'],['sante','Santé, bien-être'],['form','Formation, enseignement'],['autre','Autre secteur']]},
+ {k:'size',t:'Combien de personnes dans l’équipe ?',o:[['1','1 à 5'],['2','6 à 20'],['3','21 à 50'],['4','51 à 250']]},
+ {k:'inb',t:'Combien de demandes entrantes par semaine ?',h:'Messages, appels, formulaires, e-mails de clients et prospects.',o:[['5','Moins de 10'],['20','10 à 30'],['60','30 à 100'],['150','Plus de 100']]},
+ {k:'quo',t:'Combien de devis envoies-tu par mois ?',o:[['0','Je ne fais pas de devis'],['6','1 à 10'],['25','10 à 40'],['60','Plus de 40']]},
+ {k:'rdv',t:'Combien de rendez-vous clients par semaine ?',o:[['0','Aucun ou presque'],['5','1 à 10'],['20','10 à 30'],['45','Plus de 30']]},
+ {k:'inv',t:'Combien de factures émets-tu par mois ?',o:[['10','Moins de 20'],['50','20 à 100'],['150','Plus de 100']]},
+ {k:'late',t:'Les retards de paiement, chez toi ?',o:[['0','Rares'],['1','Réguliers'],['2','Un vrai problème de trésorerie']]},
+ {k:'stock',t:'Tu gères du stock ?',o:[['0','Non'],['1','Oui, un peu'],['2','Oui, c’est central']]},
+ {k:'pain',t:'Qu’est-ce qui te pèse le plus ?',h:'Choisis jusqu’à 2 réponses.',multi:2,o:[['reply','Répondre à tout le monde'],['follow','Relancer prospects et devis'],['bill','Facturer et encaisser'],['plan','Gérer le planning'],['num','Savoir où j’en suis'],['rev','Avoir des avis et fidéliser']]},
+ {k:'cost',t:'Combien coûte une heure de travail administratif ?',h:'Salaire chargé. Par défaut : 25 €, un ordre de grandeur courant en France.',range:[15,60,25]}
+];
+const KEY='ozirus-diag-v1';
+let S={i:0,a:{}};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.a)S=r}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function draw(){
+  if(S.done){showRes();return}
+  const q=Q[S.i],v=S.a[q.k];
+  $('prog').style.width=((S.i)/Q.length*100)+'%';
+  $('step').textContent=`Question ${S.i+1} sur ${Q.length}`;
+  let h=`<h2>${q.t}</h2>`+(q.h?`<p class="help">${q.h}</p>`:'');
+  if(q.range){const [a,b,d]=q.range,val=v??d;
+    h+=`<div class="range"><output id="ro">${val} €</output><span style="color:var(--mute)"> / heure</span><input id="ri" type="range" min="${a}" max="${b}" step="1" value="${val}" aria-label="Coût horaire chargé en euros"></div>`;
+  } else {
+    h+='<div class="opts">'+q.o.map(([k,l,s])=>{const on=q.multi?(v||[]).includes(k):v===k;return `<button class="opt" data-k="${k}" aria-pressed="${on}">${l}${s?`<small>${s}</small>`:''}</button>`}).join('')+'</div>';
+  }
+  const ok=q.range||(q.multi?(v||[]).length>0:v!==undefined);
+  h+=`<div class="nav"><button class="btn ghost" id="back" ${S.i===0?'disabled':''}>Retour</button><button class="btn" id="next" ${ok?'':'disabled'}>${S.i===Q.length-1?'Voir mon plan':'Suivant'}</button></div>`;
+  $('qbox').innerHTML=h;
+  if(q.range){const ri=$('ri');if(v===undefined){S.a[q.k]=q.range[2]}ri.oninput=()=>{S.a[q.k]=+ri.value;$('ro').textContent=ri.value+' €';save()}}
+  $('qbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;
+    if(q.multi){let a=S.a[q.k]||[];a=a.includes(k)?a.filter(x=>x!==k):[...a,k].slice(-q.multi);S.a[q.k]=a;save();draw()}
+    else{S.a[q.k]=k;save();setTimeout(()=>{if(S.i<Q.length-1){S.i++;save();draw()}else draw()},160);draw()}
+  });
+  $('back').onclick=()=>{if(S.i>0){S.i--;save();draw()}};
+  $('next').onclick=()=>{if(S.i<Q.length-1){S.i++;save();draw()}else{S.done=true;save();draw();scrollTo(0,0)}};
+}
+
+function calc(a){
+  const inb=+a.inb,quo=+a.quo,rdv=+a.rdv,inv=+a.inv,late=+a.late,st=+a.stock,size=+a.size,sec=a.sec,pain=a.pain||[];
+  const qw=quo/4.3,iw=inv/4.3;
+  let h={
+   1:inb*5/60*.6,
+   2:inb*.4*6/60*.7+(sec==='b2b'?.8:0),
+   3:qw*40/60*.6*(sec==='btp'?1.3:1),
+   4:qw*3*5/60*.8+(quo?1:0),
+   5:inb*.5*6/60*.5*(sec==='com'?1.4:1),
+   6:rdv*8/60*.7*(sec==='sante'?1.3:1),
+   7:iw*3/60*.8+.5,
+   8:iw*10/60*.6+late*1.2,
+   9:st?[0,2,4][st]*(size>2?1.3:1):0,
+   10:1.5+[0,.5,1,2,3][size]
+  };
+  const boost={reply:[1,5],follow:[4,2],bill:[8],plan:[6],num:[10],rev:[7]};
+  const sc={};for(const k in h){sc[k]=h[k]}
+  pain.forEach(p=>(boost[p]||[]).forEach(id=>sc[id]=sc[id]*1.6+1.5));
+  const r=v=>Math.max(.5,Math.round(v*2)/2);
+  const list=AG.map(g=>({...g,h:h[g.id]?r(h[g.id]):0,s:sc[g.id]})).sort((x,y)=>y.s-x.s);
+  return list;
+}
+const fmtH=v=>(v%1?v.toFixed(1).replace('.',','):v)+' h';
+const fmtE=v=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Math.round(v/10)*10)+' €';
+const why=(g,a)=>{
+  const P={1:'Avec ton volume de demandes, chaque réponse rapide est une vente de plus.',2:'Tes commerciaux passent leur temps sur les bons prospects.',3:'Tes devis partent le jour même au lieu de 2 ou 3 jours plus tard.',4:'Une grande partie des ventes se signe après la 2e ou 3e relance.',5:'Les questions répétitives sortent de ta journée.',6:'Moins d’allers-retours pour caler un créneau, moins de rendez-vous oubliés.',7:'Plus d’avis Google, plus de clients qui reviennent.',8:'Ta trésorerie rentre plus vite, sans relancer toi-même.',9:'Moins de ruptures et moins de stock qui dort.',10:'Tu pilotes avec des chiffres, chaque lundi, en 10 lignes.'};
+  return P[g.id];
+};
+
+function showRes(){
+  $('quiz').style.display='none';const R=$('res');R.style.display='block';
+  const a=S.a,cost=+a.cost||25,L=calc(a),top=L.slice(0,3),max=Math.max(...L.map(g=>g.h),1);
+  const th=top.reduce((s,g)=>s+g.h,0),all=L.reduce((s,g)=>s+g.h,0);
+  const em=th*4.3*cost;
+  R.innerHTML=`
+  <section class="rhead"><p class="k">Ton diagnostic est prêt</p>
+   <h1>Commence par ${esc(top[0].n.toLowerCase())}, ${esc(top[1].n.toLowerCase())} et ${esc(top[2].n.toLowerCase())}.</h1></section>
+  <div class="kpis">
+   <div class="kpi"><b>≈ ${fmtH(th)}</b><span>récupérées par semaine avec tes 3 premiers agents</span></div>
+   <div class="kpi"><b>≈ ${fmtE(em)}</b><span>de temps libéré par mois, à ${cost} € de l’heure</span></div>
+   <div class="kpi"><b>≈ ${fmtH(Math.round(all*2)/2)}</b><span>par semaine si tu déploies les 10 agents</span></div>
+  </div>
+  <div class="top3">${top.map((g,i)=>`<article class="ag ${i?'':'first'}"><span class="n">${i+1}</span><h3>${esc(g.n)}</h3><p>${esc(g.d)}</p><p>${esc(why(g,a))}</p><span class="g">≈ ${fmtH(g.h)} / semaine</span></article>`).join('')}</div>
+
+  <h2 class="sec">Les 10 agents, classés pour ta PME</h2>
+  <p class="sub">Classés selon tes réponses et tes priorités. Heures récupérables par semaine, en estimation.</p>
+  <div class="rows">${L.map((g,i)=>`<div class="row ${i<3?'on':''}"><span class="l">${i+1}. ${esc(g.n)}</span><span class="t"><i style="width:${(g.h/max*100).toFixed(1)}%"></i></span><span class="h">${g.h?fmtH(g.h):'non prioritaire'}</span></div>`).join('')}</div>
+
+  <h2 class="sec">Ton plan sur 90 jours</h2>
+  <p class="sub">Un agent à la fois, mesuré, puis le suivant.</p>
+  <div class="plan">
+   <div class="ph"><small>Jours 1 à 30</small><h3>${esc(top[0].n)}</h3><p>On le branche sur tes outils, avec une validation humaine au début. Tu mesures le temps gagné.</p></div>
+   <div class="ph"><small>Jours 31 à 60</small><h3>${esc(top[1].n)}</h3><p>Le premier agent tourne seul. On ajoute le deuxième sur la même base.</p></div>
+   <div class="ph"><small>Jours 61 à 90</small><h3>${esc(top[2].n)}</h3><p>Trois agents en production. On fait le bilan chiffré et on choisit la suite.</p></div>
+  </div>
+
+  <section class="cta">
+   <h2>On le met en place ensemble ?</h2>
+   <p>En 30 minutes, gratuitement et sans engagement, on vérifie ce plan sur tes vrais outils et tu repars avec un devis chiffré.</p>
+   <div class="acts"><a class="btn" href="https://ozirus.agency" target="_blank" rel="noopener">Réserver mon diagnostic gratuit</a><button class="btn line" id="copy">Copier mon plan</button><button class="btn line" id="redo">Refaire le test</button></div>
+   <small>Ou écris directement à wilfried@ozirus.agency</small>
+  </section>
+  <p class="note">Estimations indicatives, calculées à partir de tes réponses et de temps moyens par tâche. Le diagnostic gratuit sert à les vérifier sur ta situation réelle.</p>`;
+  $('redo').onclick=()=>{S={i:0,a:{}};save();R.style.display='none';$('quiz').style.display='block';draw();scrollTo(0,0)};
+  $('copy').onclick=async()=>{
+    const t=`Mon plan IA (diagnostic Ozirus)\n\nTop 3 :\n${top.map((g,i)=>`${i+1}. ${g.n} : ≈ ${fmtH(g.h)}/semaine`).join('\n')}\n\nTotal : ≈ ${fmtH(th)}/semaine, ≈ ${fmtE(em)}/mois\nPlan 90 jours : ${top.map(g=>g.n).join(' → ')}\n\nhttps://ozirus.agency`;
+    try{await navigator.clipboard.writeText(t);$('copy').textContent='Plan copié'}catch(e){$('copy').textContent='Copie impossible ici'}
+  };
+}
+draw();
+}
+</script>
+</body>
+</html>

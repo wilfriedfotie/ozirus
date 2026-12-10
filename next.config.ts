@@ -10,11 +10,15 @@ const nextConfig = {
   // déclarés dans lib/subdomains.ts. Chaque domaine doit aussi être ajouté au projet Vercel.
   async rewrites() {
     return {
-      beforeFiles: SUBDOMAIN_ROUTES.map(({ subdomain, route }) => ({
-        source: '/',
-        has: [{ type: 'host' as const, value: `${subdomain}\\..+` }],
-        destination: route,
-      })),
+      beforeFiles: SUBDOMAIN_ROUTES.flatMap(({ subdomain, route, subpaths }) => {
+        const has = [{ type: 'host' as const, value: `${subdomain}\\..+` }]
+        // Les réécritures s'enchaînent dans l'ordre : `/<slug>` passe AVANT `/`, sinon `/` → route
+        // serait ensuite repris par `/<slug>` (`/ressources` → `/ressources/ressources`).
+        return [
+          ...(subpaths ? [{ source: '/:slug([a-z0-9-]+)', has, destination: `${route}/:slug` }] : []),
+          { source: '/', has, destination: route },
+        ]
+      }),
     }
   },
 
