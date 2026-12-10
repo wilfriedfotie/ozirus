@@ -9,7 +9,7 @@
 // (restaurant…) où seul le fuseau de l'établissement a du sens.
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, Clock, Globe, LoaderCircle, MapPin, MessageCircle, Users, Video, Phone } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, Clock, Globe, LoaderCircle, MapPin, MessageCircle, Users, Video, Phone } from 'lucide-react';
 import { addDaysKey, computeSlots, dateKey, weekdayOf } from '@/lib/booking/slots';
 import { LOCATION_LABELS, type PublicBookingPage, type Slot } from '@/lib/booking/types';
 import { Select } from '@/components/forms/Select';
@@ -62,6 +62,7 @@ const fmt = (iso: string, timeZone: string, options: Intl.DateTimeFormatOptions)
   new Intl.DateTimeFormat('fr-FR', { timeZone, ...options }).format(new Date(iso));
 const fmtTime = (iso: string, timeZone: string) => fmt(iso, timeZone, { hour: '2-digit', minute: '2-digit' });
 const fmtDay = (key: string) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${key}T12:00:00Z`));
+const fmtWeekdayShort = (key: string) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'short' }).format(new Date(`${key}T12:00:00Z`)).replace('.', '');
 const fmtMonth = (month: string) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(`${month}-15T12:00:00Z`));
 
 const icsStamp = (iso: string) => iso.replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -92,6 +93,7 @@ export default function BookingWidget({ slug, page: pageProp, preview = false, a
   const [result, setResult] = useState<Result | null>(null);
   const [narrow, setNarrow] = useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const stripRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => { if (pageProp) setPage(pageProp); }, [pageProp]);
 
@@ -179,6 +181,26 @@ export default function BookingWidget({ slug, page: pageProp, preview = false, a
     setSelectedDay(first ?? '');
   }, [slotsByDay, month, selectedDay, step]);
 
+  // Mobile : garde la pastille du jour choisi visible dans le bandeau horizontal.
+  useEffect(() => {
+    const strip = stripRef.current;
+    const chip = strip?.querySelector<HTMLElement>(`[data-day="${selectedDay}"]`);
+    if (!strip || !chip) return;
+    const left = chip.offsetLeft - 20;
+    const right = chip.offsetLeft + chip.offsetWidth + 20 - strip.clientWidth;
+    if (strip.scrollLeft > left) strip.scrollTo({ left, behavior: 'smooth' });
+    else if (strip.scrollLeft < right) strip.scrollTo({ left: right, behavior: 'smooth' });
+  }, [selectedDay, narrow, month]);
+
+  const goToForm = () => {
+    if (!selectedSlot) return;
+    setStep('form');
+    setError('');
+    // Sur mobile la liste des créneaux peut avoir fait défiler la page : on remonte au formulaire.
+    const top = containerRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const todayMonth = monthKey(dateKey(Date.now(), displayZone));
   const accent = page?.color || INK;
 
@@ -252,94 +274,181 @@ export default function BookingWidget({ slug, page: pageProp, preview = false, a
   const cells: (string | null)[] = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth(month) }, (_, index) => `${month}-${String(index + 1).padStart(2, '0')}`)];
   const daySlots = slotsByDay.get(selectedDay) ?? [];
 
-  const datePicker = (
-    <div style={{ padding: narrow ? 20 : 28, display: 'grid', gridTemplateColumns: narrow || !selectedDay ? '1fr' : 'minmax(0, 1fr) 180px', gap: 24 }}>
+  const monthDays = [...slotsByDay.keys()].filter(key => monthKey(key) === month).sort();
+  const pad = narrow ? 20 : 28;
+
+  const partySizeControl = page.partySize.enabled && (
+    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 14px', border: `1px solid ${BORDER}`, borderRadius: 12, marginBottom: 16, fontSize: 14, color: INK }}>
+      <span style={metaRow}><Users size={15} /> {page.partySize.label}</span>
+      <Select
+        value={String(partySize)}
+        onChange={value => { setPartySize(Number(value)); setSelectedSlot(null); }}
+        options={Array.from({ length: page.partySize.max - page.partySize.min + 1 }, (_, index) => String(page.partySize.min + index)).map(value => ({ value, label: value }))}
+        accent={accent}
+        style={{ ...inputBase, width: 'auto', minWidth: 76, padding: '6px 10px' }}
+      />
+    </label>
+  );
+
+  const monthNav = (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+      <span style={{ fontSize: 15, fontWeight: 700, color: INK, textTransform: 'capitalize' }}>{fmtMonth(month)}</span>
+      <div style={{ display: 'flex', gap: 6 }}>
+        <button type="button" aria-label="Mois précédent" disabled={month <= todayMonth} onClick={() => setMonth(shiftMonth(month, -1))} style={{ ...ghostBtn, width: 38, height: 38, opacity: month <= todayMonth ? 0.35 : 1, cursor: month <= todayMonth ? 'default' : 'pointer' }}><ChevronLeft size={17} /></button>
+        <button type="button" aria-label="Mois suivant" onClick={() => setMonth(shiftMonth(month, 1))} style={{ ...ghostBtn, width: 38, height: 38 }}><ChevronRight size={17} /></button>
+      </div>
+    </div>
+  );
+
+  // Grand écran : calendrier du mois.
+  const calendar = (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, textAlign: 'center' }}>
+      {WEEKDAYS.map((label, index) => <span key={index} style={{ fontSize: 11, fontWeight: 600, color: FAINT, padding: '4px 0' }}>{label}</span>)}
+      {cells.map((key, index) => {
+        if (!key) return <span key={`empty-${index}`} />;
+        const available = slotsByDay.has(key);
+        const selected = key === selectedDay;
+        return (
+          <button
+            key={key}
+            type="button"
+            disabled={!available}
+            aria-pressed={selected}
+            onClick={() => { setSelectedDay(key); setSelectedSlot(null); }}
+            style={{
+              aspectRatio: '1', maxHeight: 46, borderRadius: 999, border: 'none', fontSize: 14, cursor: available ? 'pointer' : 'default',
+              fontWeight: available ? 700 : 400,
+              background: selected ? accent : available ? `${accent}14` : 'transparent',
+              color: selected ? '#fff' : available ? accent : '#CBD5E1',
+            }}
+          >
+            {Number(key.slice(8))}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  // Mobile : bandeau horizontal des seuls jours disponibles, grandes cibles tactiles.
+  const dayStrip = monthDays.length > 0 && (
+    <div
+      ref={stripRef}
+      data-lenis-prevent
+      className="ozb-strip"
+      style={{ position: 'relative', display: 'flex', gap: 8, overflowX: 'auto', margin: `0 -${pad}px`, padding: `2px ${pad}px 8px`, scrollSnapType: 'x proximity', scrollPaddingInline: pad, WebkitOverflowScrolling: 'touch' }}
+    >
+      {monthDays.map(key => {
+        const selected = key === selectedDay;
+        const count = slotsByDay.get(key)?.length ?? 0;
+        return (
+          <button
+            key={key}
+            type="button"
+            data-day={key}
+            aria-pressed={selected}
+            aria-label={`${fmtDay(key)}, ${count} créneau${count > 1 ? 'x' : ''}`}
+            onClick={() => { setSelectedDay(key); setSelectedSlot(null); }}
+            style={{ flex: '0 0 auto', width: 70, padding: '10px 0 9px', borderRadius: 16, border: `1.5px solid ${selected ? accent : BORDER}`, background: selected ? accent : '#fff', color: selected ? '#fff' : INK, display: 'grid', justifyItems: 'center', gap: 1, cursor: 'pointer', scrollSnapAlign: 'start', boxShadow: selected ? `0 6px 16px ${accent}40` : 'none', transition: 'background .15s, border-color .15s' }}
+          >
+            <span style={{ fontSize: 11.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.04em', opacity: selected ? 0.85 : 0.55 }}>{fmtWeekdayShort(key)}</span>
+            <span style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.15 }}>{Number(key.slice(8))}</span>
+            <span style={{ fontSize: 10.5, fontWeight: 600, opacity: selected ? 0.85 : 0.5 }}>{count} dispo</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const availabilityNote = (
+    <>
+      {loadingSlots && <p style={{ fontSize: 12, color: FAINT, margin: '12px 0 0', display: 'flex', alignItems: 'center', gap: 6 }}><LoaderCircle size={13} className="ozb-spin" /> Chargement des disponibilités…</p>}
+      {!loadingSlots && monthDays.length === 0 && <p style={{ fontSize: 13, color: MUTED, margin: '14px 0 0' }}>Aucune disponibilité ce mois-ci — essayez le mois suivant.</p>}
+    </>
+  );
+
+  const zonePicker = !onsite && (
+    <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 18, fontSize: 13, color: MUTED }}>
+      <Globe size={14} />
+      <Select
+        value={displayZone}
+        onChange={setZone}
+        options={[...new Set([browserZone, displayZone, ...COMMON_TIMEZONES])].map(value => ({ value, label: value.replace(/_/g, ' ') }))}
+        accent={accent}
+        style={{ ...inputBase, width: 'auto', padding: '6px 8px', fontSize: 13, border: 'none', background: 'transparent', color: MUTED }}
+      />
+    </label>
+  );
+
+  const slotList = selectedDay && (
+    <div style={{ marginTop: narrow ? 18 : 0 }}>
+      <h3 style={{ fontSize: 14, fontWeight: 600, color: INK, margin: '0 0 12px', textTransform: 'capitalize' }}>{fmtDay(selectedDay)}</h3>
+      <div data-lenis-prevent style={{ display: 'grid', gridTemplateColumns: narrow ? 'repeat(auto-fill, minmax(86px, 1fr))' : '1fr', gap: 8, maxHeight: narrow ? 'none' : 360, overflowY: narrow ? 'visible' : 'auto', paddingRight: narrow ? 0 : 4 }}>
+        {daySlots.map(slot => {
+          const selected = selectedSlot?.start === slot.start;
+          return (
+            <button
+              key={slot.start}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => setSelectedSlot(slot)}
+              style={{ height: 46, flexShrink: 0, borderRadius: 12, fontSize: 15, fontWeight: 700, cursor: 'pointer', border: `1.5px solid ${selected ? accent : `${accent}55`}`, background: selected ? accent : '#fff', color: selected ? '#fff' : accent, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontVariantNumeric: 'tabular-nums', transition: 'background .15s, color .15s' }}
+            >
+              {selected && <Check size={15} strokeWidth={3} />}
+              {fmtTime(slot.start, displayZone)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const datePicker = narrow ? (
+    <div style={{ padding: pad }}>
+      <h3 style={{ fontSize: 16, fontWeight: 700, color: INK, margin: '0 0 14px' }}>Choisissez une date</h3>
+      {partySizeControl}
+      {monthNav}
+      {dayStrip}
+      {availabilityNote}
+      {slotList}
+      {zonePicker}
+    </div>
+  ) : (
+    <div style={{ padding: pad, display: 'grid', gridTemplateColumns: selectedDay ? 'minmax(0, 1fr) 200px' : '1fr', gap: 28 }}>
       <div>
         <h3 style={{ fontSize: 16, fontWeight: 700, color: INK, margin: '0 0 16px' }}>Choisissez une date</h3>
-        {page.partySize.enabled && (
-          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 14px', border: `1px solid ${BORDER}`, borderRadius: 12, marginBottom: 16, fontSize: 14, color: INK }}>
-            <span style={metaRow}><Users size={15} /> {page.partySize.label}</span>
-            <Select
-              value={String(partySize)}
-              onChange={value => { setPartySize(Number(value)); setSelectedSlot(null); }}
-              options={Array.from({ length: page.partySize.max - page.partySize.min + 1 }, (_, index) => String(page.partySize.min + index)).map(value => ({ value, label: value }))}
-              accent={accent}
-              style={{ ...inputBase, width: 'auto', minWidth: 76, padding: '6px 10px' }}
-            />
-          </label>
-        )}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-          <span style={{ fontSize: 14, fontWeight: 600, color: INK, textTransform: 'capitalize' }}>{fmtMonth(month)}</span>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <button type="button" aria-label="Mois précédent" disabled={month <= todayMonth} onClick={() => setMonth(shiftMonth(month, -1))} style={{ ...ghostBtn, opacity: month <= todayMonth ? 0.35 : 1 }}><ChevronLeft size={16} /></button>
-            <button type="button" aria-label="Mois suivant" onClick={() => setMonth(shiftMonth(month, 1))} style={ghostBtn}><ChevronRight size={16} /></button>
-          </div>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, textAlign: 'center' }}>
-          {WEEKDAYS.map((label, index) => <span key={index} style={{ fontSize: 11, fontWeight: 600, color: FAINT, padding: '4px 0' }}>{label}</span>)}
-          {cells.map((key, index) => {
-            if (!key) return <span key={`empty-${index}`} />;
-            const available = slotsByDay.has(key);
-            const selected = key === selectedDay;
-            return (
-              <button
-                key={key}
-                type="button"
-                disabled={!available}
-                onClick={() => { setSelectedDay(key); setSelectedSlot(null); }}
-                style={{
-                  aspectRatio: '1', maxHeight: 46, borderRadius: 999, border: 'none', fontSize: 14, cursor: available ? 'pointer' : 'default',
-                  fontWeight: available ? 700 : 400,
-                  background: selected ? accent : available ? `${accent}14` : 'transparent',
-                  color: selected ? '#fff' : available ? accent : '#CBD5E1',
-                }}
-              >
-                {Number(key.slice(8))}
-              </button>
-            );
-          })}
-        </div>
-        {loadingSlots && <p style={{ fontSize: 12, color: FAINT, margin: '12px 0 0', display: 'flex', alignItems: 'center', gap: 6 }}><LoaderCircle size={13} className="ozb-spin" /> Chargement des disponibilités…</p>}
-        {!loadingSlots && slotsByDay.size === 0 && <p style={{ fontSize: 13, color: MUTED, margin: '14px 0 0' }}>Aucune disponibilité ce mois-ci — essayez le mois suivant.</p>}
-        {!onsite && (
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 18, fontSize: 13, color: MUTED }}>
-            <Globe size={14} />
-            <Select
-              value={displayZone}
-              onChange={setZone}
-              options={[...new Set([browserZone, displayZone, ...COMMON_TIMEZONES])].map(value => ({ value, label: value.replace(/_/g, ' ') }))}
-              accent={accent}
-              style={{ ...inputBase, width: 'auto', padding: '6px 8px', fontSize: 13, border: 'none', background: 'transparent', color: MUTED }}
-            />
-          </label>
+        {partySizeControl}
+        {monthNav}
+        {calendar}
+        {availabilityNote}
+        {zonePicker}
+      </div>
+      {slotList}
+    </div>
+  );
+
+  // Barre d'action collée en bas : toujours visible, même après avoir fait défiler les créneaux.
+  const dateFooter = (
+    <div style={{ position: 'sticky', bottom: 0, zIndex: 2, display: 'flex', alignItems: 'center', gap: 12, padding: narrow ? `12px ${pad}px max(12px, env(safe-area-inset-bottom))` : `14px ${pad}px`, borderTop: `1px solid ${BORDER}`, background: 'rgba(255,255,255,0.94)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
+      <div aria-live="polite" style={{ flex: 1, minWidth: 0, display: 'grid', gap: 1 }}>
+        {selectedSlot ? (
+          <>
+            <span style={{ fontSize: 12, color: MUTED }}>Votre créneau</span>
+            <strong style={{ fontSize: 14, color: INK, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textTransform: 'capitalize' }}>
+              {fmt(selectedSlot.start, displayZone, { weekday: narrow ? 'short' : 'long', day: 'numeric', month: narrow ? 'short' : 'long' })} · {fmtTime(selectedSlot.start, displayZone)}
+            </strong>
+          </>
+        ) : (
+          <span style={{ fontSize: 13.5, color: MUTED }}>{selectedDay ? 'Choisissez une heure' : 'Choisissez une date'}</span>
         )}
       </div>
-      {selectedDay && (
-        <div>
-          <h3 style={{ fontSize: 14, fontWeight: 600, color: INK, margin: '0 0 14px', textTransform: 'capitalize' }}>{fmtDay(selectedDay)}</h3>
-          <div data-lenis-prevent style={{ display: 'grid', gridTemplateColumns: narrow ? 'repeat(auto-fill, minmax(92px, 1fr))' : '1fr', gap: 8, maxHeight: narrow ? 'none' : 380, overflowY: 'auto', paddingRight: 2 }}>
-            {daySlots.map(slot => {
-              const selected = selectedSlot?.start === slot.start;
-              return (
-                <div key={slot.start} style={{ display: 'flex', gap: 6 }}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSlot(slot)}
-                    style={{ flex: 1, padding: '11px 8px', borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: 'pointer', border: `1px solid ${selected ? INK : `${accent}66`}`, background: selected ? '#475569' : '#fff', color: selected ? '#fff' : accent }}
-                  >
-                    {fmtTime(slot.start, displayZone)}
-                  </button>
-                  {selected && (
-                    <button type="button" onClick={() => { setStep('form'); setError(''); }} style={{ flex: 1, padding: '11px 8px', borderRadius: 10, border: 'none', background: accent, color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-                      Suivant
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      <button
+        type="button"
+        disabled={!selectedSlot}
+        onClick={goToForm}
+        style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '13px 22px', borderRadius: 999, border: 'none', background: selectedSlot ? accent : '#E2E8F0', color: selectedSlot ? '#fff' : FAINT, fontSize: 15, fontWeight: 700, cursor: selectedSlot ? 'pointer' : 'not-allowed', boxShadow: selectedSlot ? `0 8px 20px ${accent}40` : 'none', transition: 'background .2s, box-shadow .2s' }}
+      >
+        Continuer <ArrowRight size={16} />
+      </button>
     </div>
   );
 
@@ -420,15 +529,16 @@ export default function BookingWidget({ slug, page: pageProp, preview = false, a
   })();
 
   return (
-    <div ref={containerRef} style={{ background: '#fff', color: INK, fontFamily: 'inherit', borderRadius: 18, border: `1px solid ${BORDER}`, boxShadow: '0 1px 3px rgba(15,23,42,0.06)', overflow: 'hidden', width: '100%' }}>
+    <div ref={containerRef} style={{ background: '#fff', color: INK, fontFamily: 'inherit', borderRadius: 18, border: `1px solid ${BORDER}`, boxShadow: '0 1px 3px rgba(15,23,42,0.06)', overflow: 'clip', width: '100%', scrollMarginTop: 80 }}>
       <style>{spinCss}</style>
       {preview && <div style={{ padding: '8px 16px', background: SURFACE, borderBottom: `1px solid ${BORDER}`, fontSize: 11, fontWeight: 700, color: MUTED, letterSpacing: '.06em', textTransform: 'uppercase' }}>Aperçu — les créneaux ignorent les réservations existantes</div>}
       {step === 'done' ? doneStep : (
-        <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(220px, 300px) minmax(0, 1fr)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0, 1fr)' : 'minmax(220px, 300px) minmax(0, 1fr)' }}>
           {info}
           <div style={{ position: 'relative' }}>
             {step === 'date' ? datePicker : formStep}
             {error && <p role="alert" style={{ margin: narrow ? '0 20px 20px' : '0 28px 24px', padding: '10px 14px', borderRadius: 10, background: '#FEF2F2', color: '#B91C1C', fontSize: 13 }}>{error}</p>}
+            {step === 'date' && dateFooter}
           </div>
         </div>
       )}
@@ -436,7 +546,7 @@ export default function BookingWidget({ slug, page: pageProp, preview = false, a
   );
 }
 
-const spinCss = '@keyframes ozb-spin{to{transform:rotate(360deg)}}.ozb-spin{animation:ozb-spin 0.9s linear infinite}';
+const spinCss = '@keyframes ozb-spin{to{transform:rotate(360deg)}}.ozb-spin{animation:ozb-spin 0.9s linear infinite}.ozb-strip{scrollbar-width:none}.ozb-strip::-webkit-scrollbar{display:none}';
 const metaRow: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 9 };
 const ghostBtn: React.CSSProperties = { width: 34, height: 34, borderRadius: 999, border: `1px solid ${BORDER}`, background: '#fff', color: INK, display: 'inline-grid', placeItems: 'center', cursor: 'pointer' };
 const inputBase: React.CSSProperties = { width: '100%', boxSizing: 'border-box', padding: '11px 13px', border: `1px solid ${BORDER}`, borderRadius: 10, fontSize: 14, color: INK, background: '#fff', outline: 'none' };
