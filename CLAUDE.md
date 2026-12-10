@@ -146,10 +146,10 @@ Liens à envoyer en réponse aux commentaires LinkedIn (quiz, calculateurs, guid
 autonome** dans `content/ressources/<slug>.html` : `plan-ia.html` → `ressources.ozirus.agency/plan-ia`. Un artifact Claude
 se **télécharge** (`read_file` du serveur claude-artifacts avec `paths`, puis copie du fichier sauvegardé), jamais recopié
 à la main, et le HTML n'est pas retouché : description, date, masquage et lien de l'artifact source vont dans la fiche
-`<slug>.json` (`artifact`, `title`, `description`, `date`, `hidden`), qui survit à un nouveau téléchargement. Mettre à jour
+`<slug>.json` (`artifact`, `title`, `description`, `tagline`, `cta`, `date`, `hidden`), qui survit à un nouveau téléchargement. Mettre à jour
 une ressource = re-télécharger l'artifact noté dans sa fiche. Aucun code à toucher. La route `app/ressources/[slug]/route.ts` sert le fichier en y injectant l'aperçu de lien
 (Open Graph, canonical, favicon) et la police « Clash Display » (`public/fonts/`) ; l'image d'aperçu est générée par
-`[slug]/og` (Clash Display en `.ttf` dans `lib/og-fonts/`). Tout est prérendu au build : nouvelle ressource = en ligne au
+`[slug]/og` (Clash Display en `.ttf` et logo violet dans `lib/og-assets/`, composition du haut de la home ; 2e ligne violette et bouton via `tagline` / `cta` de la fiche). Tout est prérendu au build : nouvelle ressource = en ligne au
 prochain déploiement. L'accueil (`app/ressources/page.tsx`) liste les ressources non masquées. Les ressources ne passent
 pas par le layout du site (ni bandeau cookies, ni mesure d'audience) : un traceur ajouté dans une ressource doit respecter
 `/cookies`. Sous-domaine déclaré avec `subpaths: true` dans `SUBDOMAIN_ROUTES` (réécrit aussi `/<slug>`).
