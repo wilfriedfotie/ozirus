@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   });
   if (!sent.ok) {
     console.error('[contact]', sent.error);
-    return NextResponse.json({ error: 'Envoi impossible pour le moment. Écrivez-nous à info.ozirus@gmail.com.' }, { status: sent.notConfigured ? 503 : 502 });
+    return NextResponse.json({ error: 'Envoi impossible pour le moment. Écrivez-nous à wilfried@ozirus.agency.' }, { status: sent.notConfigured ? 503 : 502 });
   }
 
   await sendMail({

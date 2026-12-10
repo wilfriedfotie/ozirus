@@ -153,7 +153,7 @@ export default function ContactModal({ isOpen, onClose, initialMessage }: Contac
 
                   {status === 'error' && (
                     <p style={{ color: '#EF4444', fontSize: 12, textAlign: 'center', marginTop: 8 }}>
-                      Une erreur est survenue. Veuillez réessayer ou nous contacter à info.ozirus@gmail.com
+                      Une erreur est survenue. Veuillez réessayer ou nous contacter à wilfried@ozirus.agency
                     </p>
                   )}
                 </form>

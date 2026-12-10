@@ -3,12 +3,12 @@
  * Mêmes variables que l'outil Partenaires (app/api/partners/send-email) :
  *  - Resend : RESEND_API_KEY + RESEND_FROM_EMAIL (ou PARTNERS_EMAIL_FROM)
  *  - sinon SMTP : SMTP_HOST, SMTP_USER, SMTP_PASS (+ SMTP_PORT, SMTP_SECURE, SMTP_FROM)
- * Boîte de réception d'Ozirus : CONTACT_EMAIL_TO, par défaut info.ozirus@gmail.com.
+ * Boîte de réception d'Ozirus : CONTACT_EMAIL_TO, par défaut wilfried@ozirus.agency.
  * Ne jamais importer côté client.
  */
 import nodemailer from 'nodemailer';
 
-export const OZIRUS_INBOX = process.env.CONTACT_EMAIL_TO?.trim() || 'info.ozirus@gmail.com';
+export const OZIRUS_INBOX = process.env.CONTACT_EMAIL_TO?.trim() || 'wilfried@ozirus.agency';
 
 export type Mail = { to: string; subject: string; text: string; replyTo?: string };
 export type MailResult = { ok: true; provider: 'resend' | 'smtp' } | { ok: false; error: string; notConfigured?: boolean };

@@ -91,7 +91,7 @@ export default function CookiesPage() {
           <p style={P}>
             Vous pouvez changer d’avis à tout moment avec le bouton « Gérer mes choix » ci-dessus ou le lien « Cookies » en
             bas de nos pages, et effacer ces données depuis les réglages de votre navigateur. Pour toute question :{' '}
-            <a href="mailto:info.ozirus@gmail.com" style={{ color: '#7967FF' }}>info.ozirus@gmail.com</a>. Voir aussi notre{' '}
+            <a href="mailto:wilfried@ozirus.agency" style={{ color: '#7967FF' }}>wilfried@ozirus.agency</a>. Voir aussi notre{' '}
             <Link href="/privacy" style={{ color: '#7967FF' }}>politique de confidentialité</Link>.
           </p>
         </section>

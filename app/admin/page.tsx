@@ -26,7 +26,7 @@ const COMPANY_INFO = {
   taxId: 'P030116814138J',
   registryId: 'RC/YAO/2021/B/145',
   address: 'Nkolbisson, Yaoundé, Cameroun',
-  email: 'info.ozirus@gmail.com',
+  email: 'wilfried@ozirus.agency',
   phone: '+237 694 08 65 71',
   website: 'ozirus.agency',
 };
@@ -135,7 +135,7 @@ function AdminContent() {
   const [personName, setPersonName] = useState('Wilfried Fotie');
   const [personRole, setPersonRole] = useState('CEO & Solutions Architect');
   const [personPhone, setPersonPhone] = useState('+237 694 08 65 71');
-  const [personEmail, setPersonEmail] = useState('info.ozirus@gmail.com');
+  const [personEmail, setPersonEmail] = useState('wilfried@ozirus.agency');
   const [personPhoto, setPersonPhoto] = useState('');
 
   // Social Media State

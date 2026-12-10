@@ -78,9 +78,11 @@ service cloud.firestore {
     match /cdc_studio_plans/{docId} { allow read, write: if true; }
 
     // Qualification Leads & Setters (partners.ozirus.agency → /partners).
-    match /partners_leads/{docId} { allow read, write: if true; }
-    match /partners_setters/{docId} { allow read, write: if true; }
-    match /partners_batches/{docId} { allow read, write: if true; }
-    match /partners_settings/{docId} { allow read, write: if true; }
+    // Espace Partenaires : prospects, setters (codes PIN), lots, réglages.
+    // Aucun accès depuis le navigateur : tout passe par /api/partners/data (firebase-admin, qui ignore ces règles).
+    match /partners_leads/{docId} { allow read, write: if false; }
+    match /partners_setters/{docId} { allow read, write: if false; }
+    match /partners_batches/{docId} { allow read, write: if false; }
+    match /partners_settings/{docId} { allow read, write: if false; }
   }
 }
