@@ -174,7 +174,9 @@ Qualification de prospects par des setters (e-mail puis appel). **Tout est véri
   (`lib/partners/service.ts` = proxy fetch, même interface), qui lit avec firebase-admin
   (`lib/partners/serverService.ts`, identifiants `FIREBASE_SERVICE_ACCOUNT`). Un setter ne voit que ses prospects,
   ne reçoit aucun PIN et ne peut ni réattribuer ni supprimer.
-- E-mails : `send-email` via Resend, expéditeur `PARTNERS_EMAIL_FROM` (wilfried@ozirus.agency).
+- E-mails : `send-email` via Resend. **Adresse** d'envoi = `PARTNERS_EMAIL_FROM` (wilfried@ozirus.agency), refusée si hors
+  `@ozirus.agency` ; seul le **nom affiché** suit le setter. Réponses : e-mail du setter, sinon `normalizeReplyTo` (wilfried@ozirus.agency,
+  l'ancienne `info.ozirus@gmail.com` des réglages enregistrés est remplacée à la lecture).
 
 
 

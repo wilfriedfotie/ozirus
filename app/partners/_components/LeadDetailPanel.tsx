@@ -34,7 +34,7 @@ import { ADMIN, inputStyle, labelStyle, primaryBtnStyle, sectionTitle } from '@/
 import { DISPLAY } from './theme';
 import { Select } from '@/components/forms/Select';
 import { buildDedupeKeys, computeScheduledCallDate, daysUntilCall, isReadyToCall } from '@/lib/partners/dedupe';
-import { renderLeadEmail } from '@/lib/partners/emailTemplate';
+import { normalizeReplyTo, renderLeadEmail } from '@/lib/partners/emailTemplate';
 import {
   CALL_STATUS_LABELS,
   EMAIL_REPLY_LABELS,
@@ -134,7 +134,7 @@ export function LeadDetailPanel({
           to: lead.email,
           subject,
           text: body,
-          replyTo: assignedSetter?.email || settings.defaultReplyTo,
+          replyTo: assignedSetter?.email || normalizeReplyTo(settings.defaultReplyTo),
           senderName: assignedSetter?.name || settings.defaultSenderName,
         }),
       });
@@ -801,7 +801,7 @@ export function LeadDetailPanel({
                             type="button"
                             onClick={() => {
                               const setterName = assignedSetter?.name || settings.defaultSenderName || 'Ozirus Agency';
-                              const replyTo = assignedSetter?.email || settings.defaultReplyTo || 'info.ozirus@gmail.com';
+                              const replyTo = assignedSetter?.email || normalizeReplyTo(settings.defaultReplyTo);
                               const source = lead.emailSource?.trim() || lead.website?.trim() || 'votre site internet public';
                               const rgpdFooter = `\n\nCordialement,\n${setterName} – Ozirus Agency – https://ozirus.agency – ${replyTo}\n\n—\nJe vous écris à titre professionnel, car votre adresse est publiée sur ${source}. Ozirus Agency est responsable de ce traitement. Pour ne plus recevoir de messages, répondez « STOP » : votre adresse sera supprimée. Vous disposez d'un droit d'accès, de rectification et d'opposition (${replyTo}).`;
                               setSubject(idea.subject);

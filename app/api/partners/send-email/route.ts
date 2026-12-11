@@ -93,6 +93,7 @@ interface SendEmailPayload {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SENDING_DOMAIN = 'ozirus.agency';
 
 export async function POST(req: Request) {
   try {
@@ -125,9 +126,17 @@ export async function POST(req: Request) {
       );
     }
 
-    const formattedFrom = status.from?.includes('<')
-      ? status.from
-      : `${senderName} <${status.from}>`;
+    // Adresse d'envoi = celle configurée (jamais fournie par le navigateur) ; seul le nom affiché
+    // suit le setter. Avec Resend, elle doit être sur le domaine vérifié ozirus.agency.
+    const fromAddress = (status.from?.match(/<([^>]+)>/)?.[1] || status.from || '').trim().toLowerCase();
+    if (status.provider === 'resend' && !fromAddress.endsWith(`@${SENDING_DOMAIN}`)) {
+      return NextResponse.json(
+        { error: `Adresse d'envoi refusée (${fromAddress || 'vide'}) : elle doit être en @${SENDING_DOMAIN}.`, code: 'EMAIL_BAD_FROM' },
+        { status: 503 }
+      );
+    }
+    const displayName = senderName.replace(/["<>\r\n]/g, '').trim() || 'Ozirus Agency';
+    const formattedFrom = `"${displayName}" <${fromAddress}>`;
     const html = textToSimpleHtml(text);
 
     if (status.provider === 'resend') {
