@@ -3,5 +3,6 @@
   "description": "10 questions sur ton activité. En retour : les 3 agents IA à lancer en premier, les heures et les euros récupérables chaque mois, et ton plan sur 90 jours. Sans inscription.",
   "date": "2026-12-10",
   "tagline": "Personnalisé pour ta PME.",
-  "cta": "Faire mon diagnostic"
+  "cta": "Faire mon diagnostic",
+  "cover": "/ressources/plan-ia-cover.jpg"
 }

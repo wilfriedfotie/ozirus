@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Metadata } from 'next';
 import { ArrowRight, Globe, Linkedin, Mail } from 'lucide-react';
-import { HUB_ORIGIN, listRessources } from '@/lib/ressources';
+import { HUB_ORIGIN, listRessources, ogVersion } from '@/lib/ressources';
 import CookieSettingsLink from '@/components/CookieSettingsLink';
 import HubLink from './HubLink';
 import ContactButton from './ContactButton';
@@ -69,12 +69,24 @@ export default function RessourcesHub() {
           <>
             <p className="ozh-choice-q">Par quoi commencer&nbsp;?</p>
             <ul className="ozr-grid">
-              {ressources.map((r, index) => (
+              {ressources.map((r) => (
                 <li key={r.slug}>
-                  <HubLink slug={r.slug} className={`ozh-choice-card${index === 0 ? ' ozh-choice-dark' : ''}`}>
-                    <span className="ozh-choice-t">{r.title}</span>
-                    {r.description && <span className="ozh-choice-s">{r.description}</span>}
-                    <ArrowRight size={18} className="ozh-choice-go" aria-hidden />
+                  <HubLink slug={r.slug} className="ozr-card">
+                    <span className="ozr-card-media">
+                      {/* Vignette : `cover` de la fiche (aperçu du résultat), sinon l'image d'aperçu LinkedIn. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={r.cover || `/ressources/${r.slug}/og/${ogVersion(r)}.png`} alt="" width={1200} height={630} loading="lazy" />
+                    </span>
+                    <span className="ozr-card-body">
+                      <span className="ozr-card-t">{r.title}</span>
+                      {r.description && <span className="ozr-card-s">{r.description}</span>}
+                      <span className="ozr-card-foot">
+                        <span className="ozr-card-btn">
+                          {r.cta}
+                          <ArrowRight size={16} aria-hidden />
+                        </span>
+                      </span>
+                    </span>
                   </HubLink>
                 </li>
               ))}
