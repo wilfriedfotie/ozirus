@@ -147,7 +147,11 @@ autonome** dans `content/ressources/<slug>.html` : `plan-ia.html` → `ressource
 se **télécharge** (`read_file` du serveur claude-artifacts avec `paths`, puis copie du fichier sauvegardé), jamais recopié
 à la main, et le HTML n'est pas retouché : description, date, masquage et lien de l'artifact source vont dans la fiche
 `<slug>.json` (`artifact`, `title`, `description`, `tagline`, `cta`, `cover`, `date`, `hidden`), qui survit à un nouveau téléchargement. Mettre à jour
-une ressource = re-télécharger l'artifact noté dans sa fiche. Aucun code à toucher. La route `app/ressources/[slug]/route.ts` sert le fichier en y injectant l'aperçu de lien
+une ressource = re-télécharger l'artifact noté dans sa fiche.
+**Un Claude Doc** (artifact « 📄 », pas de HTML à télécharger) : l'exporter en HTML (outil `export` du connecteur Claude Docs),
+récupérer le code JSX de chaque schéma (lecture du nœud du widget), puis `node scripts/ressource-from-doc.mjs <slug> <export.html>
+<id-widget>=<code.jsx>` : le texte du Doc est enveloppé tel quel dans la page Ozirus, schémas rendus en SVG. Champ `kit` de la fiche =
+fichier à télécharger dans `public/` (sans lui, bouton « Recevoir le kit par e-mail »). Aucun code à toucher. La route `app/ressources/[slug]/route.ts` sert le fichier en y injectant l'aperçu de lien
 (Open Graph, canonical, favicon) et la police « Clash Display » (`public/fonts/`) ; l'image d'aperçu est générée par
 `[slug]/og` (Clash Display en `.ttf` et logo violet dans `lib/og-assets/`, composition du haut de la home ; 2e ligne violette et bouton via `tagline` / `cta` de la fiche). Tout est prérendu au build : nouvelle ressource = en ligne au
 prochain déploiement. L'accueil (`app/ressources/page.tsx`) liste les ressources non masquées en cartes (vignette = `cover` de la fiche, image dans
