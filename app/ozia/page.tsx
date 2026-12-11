@@ -15,6 +15,8 @@ import CookieSettingsLink from '@/components/CookieSettingsLink';
 import { OPS_STORIES } from '@/lib/sectors/ozia';
 import { useMainSiteHref } from '@/lib/useMainSiteHref';
 import WaitlistForm from './WaitlistForm';
+import { track } from '@vercel/analytics';
+import { analyticsAllowed } from '@/lib/consent';
 import './ozia.css';
 
 const DEMOS = [
@@ -122,6 +124,12 @@ export default function OziaPage() {
     document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const mainSite = useMainSiteHref();
+  const requestDemo = () => {
+    if (analyticsAllowed()) track('ozia_demo_request', { from: 'page' });
+    window.dispatchEvent(new CustomEvent('ozirus:open-contact-modal', {
+      detail: { message: 'Bonjour, je souhaite une démonstration d’Ozia pour mon entreprise.\n\nMon activité : \nMes outils : ' },
+    }));
+  };
 
   return (
     <div className="ozi">
@@ -149,15 +157,18 @@ export default function OziaPage() {
         <section className="ozi-hero ozi-wrap">
           <div className="ozi-hero-text">
           <h1 className="ozi-h1">
-            Ozia travaille pour vous.
-            <span>Même quand personne ne lui écrit.</span>
+            Votre entreprise mérite aussi
+            <span>son intelligence artificielle.</span>
           </h1>
           <p className="ozi-lead">
-            L’IA qui connaît votre entreprise, se branche sur vos outils et fait le travail répétitif à heure fixe : relances, devis,
-            réponses, rapports. Elle prépare, vous validez.
+            Ozia connaît votre activité, utilise vos outils et travaille à vos côtés : elle prépare vos rendez-vous, suit vos
+            prospects, relance vos devis et vous attend chaque matin avec le point du jour. Elle prépare, vous validez.
           </p>
           <WaitlistForm variant="short" />
-          <p className="ozi-hero-note">Accès par petits groupes, dans l’ordre des inscriptions. Installation faite avec vous.</p>
+          <p className="ozi-hero-note">
+            Accès par petits groupes, dans l’ordre des inscriptions.{' '}
+            <button type="button" className="ozi-linkbtn" onClick={requestDemo}>Ou demandez une démonstration</button>
+          </p>
           </div>
           <div className="ozi-hero-demo">
             <ActivityFeed />
