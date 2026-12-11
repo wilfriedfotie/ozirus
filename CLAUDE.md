@@ -14,7 +14,7 @@ puis erreurs 500 `ENOENT _buildManifest.js.tmp`). Remède : arrêter les deux, `
 ## Landings sur sous-domaine
 
 `lib/subdomains.ts` (`SUBDOMAIN_ROUTES`) est la source unique : `mvp.ozirus.agency` → `/mvp`,
-`formation.ozirus.agency` → `/formation-ia`, `resto.ozirus.agency` → `/resto`, `cdc.ozirus.agency` → `/cdc`, `ressources.ozirus.agency` → `/ressources`. `next.config.ts` en génère les rewrites (seul `/`
+`formation.ozirus.agency` → `/formation-ia`, `resto.ozirus.agency` → `/resto`, `cdc.ozirus.agency` → `/cdc`, `ressources.ozirus.agency` → `/ressources`, `ozia.ozirus.agency` → `/ozia`. `next.config.ts` en génère les rewrites (seul `/`
 est réécrit, sauf entrée `subpaths: true`). Sur un sous-domaine, un lien relatif vers `/` resservirait la landing : les liens
 vers le site principal passent par `useMainSiteHref()` (`lib/useMainSiteHref.ts`). Chaque
 landing a son propre header autonome (ancres de la page + CTA, aucun lien vers le reste du site) :
@@ -159,6 +159,16 @@ prochain déploiement. L'accueil (`app/ressources/page.tsx`) liste les ressource
 `public/ressources/`, aperçu du **résultat** et non du titre ; à défaut, l'image d'aperçu) et finit par la signature de Wilfried. Les ressources ne passent
 pas par le layout du site (ni bandeau cookies, ni mesure d'audience) : un traceur ajouté dans une ressource doit respecter
 `/cookies`. Sous-domaine déclaré avec `subpaths: true` dans `SUBDOMAIN_ROUTES` (réécrit aussi `/<slug>`).
+
+## Landing Ozia (`ozia.ozirus.agency`, `app/ozia/`)
+
+Liste d'attente d'Ozia, l'IA d'Ozirus présentée comme une collègue qui travaille sans qu'on lui écrive (mémoire de
+l'entreprise + mémoire privée, routines à heure fixe / sur événement / sur demande, présente dans e-mail, Teams, Slack,
+site et logiciels, validation d'abord). Europe d'abord : ni WhatsApp, ni Mobile Money, ni FCFA. Démo = `OziaRecap` des pages
+secteur, par métier (`OPS_STORIES`). Formulaire `WaitlistForm` (court dans le hero, complet en bas) → `/api/ozia/waitlist` :
+fiche dans Firestore `ozia_waitlist` via firebase-admin (règles `if false`, id = hash de l'e-mail, une 2e inscription complète
+la fiche), e-mail à Ozirus + confirmation à l'inscrit. Événement de mesure `ozia_waitlist` (après accord cookies).
+Aucun chiffre ni témoignage inventé ; le prix n'est pas annoncé.
 
 ## Cookies (`lib/consent.ts`, `components/CookieConsent.tsx`, `/cookies`)
 
