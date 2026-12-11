@@ -242,15 +242,148 @@ function showRes(){
   <section class="cta">
    <h2>On le met en place ensemble ?</h2>
    <p>En 30 minutes, gratuitement et sans engagement, on vérifie ce plan sur tes vrais outils et tu repars avec un devis chiffré.</p>
-   <div class="acts"><a class="btn" href="https://ozirus.agency" target="_blank" rel="noopener">Réserver mon diagnostic gratuit</a><button class="btn line" id="copy">Copier mon plan</button><button class="btn line" id="redo">Refaire le test</button></div>
+   <div class="acts"><a class="btn" href="https://ozirus.agency" target="_blank" rel="noopener">Réserver mon diagnostic gratuit</a><button class="btn line" id="dl">Télécharger mon plan (PDF)</button><button class="btn line" id="redo">Refaire le test</button></div>
    <small>Ou écris directement à wilfried@ozirus.agency</small>
   </section>
   <p class="note">Estimations indicatives, calculées à partir de tes réponses et de temps moyens par tâche. Le diagnostic gratuit sert à les vérifier sur ta situation réelle.</p>`;
   $('redo').onclick=()=>{S={i:0,a:{}};save();R.style.display='none';$('quiz').style.display='block';draw();scrollTo(0,0)};
-  $('copy').onclick=async()=>{
-    const t=`Mon plan IA (diagnostic Ozirus)\n\nTop 3 :\n${top.map((g,i)=>`${i+1}. ${g.n} : ≈ ${fmtH(g.h)}/semaine`).join('\n')}\n\nTotal : ≈ ${fmtH(th)}/semaine, ≈ ${fmtE(em)}/mois\nPlan 90 jours : ${top.map(g=>g.n).join(' → ')}\n\nhttps://ozirus.agency`;
-    try{await navigator.clipboard.writeText(t);$('copy').textContent='Plan copié'}catch(e){$('copy').textContent='Copie impossible ici'}
+  $('dl').onclick=async()=>{
+    const b=$('dl'),label=b.textContent;b.disabled=true;b.textContent='Préparation du PDF…';
+    try{await downloadPlan({a,cost,L,top,max,th,all,em});b.textContent='Plan téléchargé'}
+    catch(e){console.error(e);b.textContent=e&&e.code==='declined'?'Téléchargement annulé':'Téléchargement impossible ici'}
+    finally{b.disabled=false;setTimeout(()=>{b.textContent=label},2600)}
   };
+}
+
+/* ─── Plan en PDF ───────────────────────────────────────────────────────────
+   La page est dessinée sur un canvas avec les polices déjà chargées (Clash Display, DM Sans),
+   puis enveloppée dans un PDF minimal écrit ici (une image JPEG + un lien cliquable vers le site) :
+   aucune bibliothèque externe, rien ne quitte le navigateur. */
+const LABELS={sec:{btp:'Bâtiment, artisanat',com:'Commerce, e-commerce',b2b:'Services B2B',sante:'Santé, bien-être',form:'Formation, enseignement',autre:'Autre secteur'},size:{1:'1 à 5 personnes',2:'6 à 20 personnes',3:'21 à 50 personnes',4:'51 à 250 personnes'}};
+const C={v:'#7967FF',vd:'#5242D9',ink:'#0A0A0A',mute:'#525252',faint:'#71717A',lav:'#F6F4FF',line:'#E7E4FF',white:'#FFFFFF'};
+const DISP='"Clash Display","Space Grotesk",sans-serif',SANS='"DM Sans",system-ui,sans-serif';
+
+function rr(x,ctx,X,Y,W,H,R){ctx.beginPath();ctx.moveTo(X+R,Y);ctx.arcTo(X+W,Y,X+W,Y+H,R);ctx.arcTo(X+W,Y+H,X,Y+H,R);ctx.arcTo(X,Y+H,X,Y,R);ctx.arcTo(X,Y,X+W,Y,R);ctx.closePath()}
+function lines(ctx,text,maxW){const out=[];let cur='';for(const w of String(text).split(' ')){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t}if(cur)out.push(cur);return out}
+function text(ctx,str,x,y,{font,color,maxW,lh=0,ls}={}){ctx.font=font;ctx.fillStyle=color;if('letterSpacing' in ctx)ctx.letterSpacing=ls||'0px';str=String(str).replace(/[\u202f\u00a0]/g,' ');const ls_=maxW?lines(ctx,str,maxW):[str];ls_.forEach((l,i)=>ctx.fillText(l,x,y+i*lh));return ls_.length*lh}
+
+async function tintedLogo(){
+  const img=document.querySelector('.brand img');if(!img)return null;
+  if(!img.complete)await new Promise(r=>{img.onload=r;img.onerror=r});
+  if(!img.naturalWidth)return null;
+  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const x=c.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle=C.v;x.fillRect(0,0,c.width,c.height);
+  return c;
+}
+
+function renderPlan(d,logo,measureOnly){
+  const W=1240,M=96,IW=W-2*M,canvas=document.createElement('canvas');canvas.width=W;canvas.height=measureOnly||3400;
+  const ctx=canvas.getContext('2d');ctx.textBaseline='alphabetic';
+  ctx.fillStyle=C.white;ctx.fillRect(0,0,W,canvas.height);
+  let y=80;
+  // En-tête : logo + date
+  if(logo){const h=46,w=logo.width*h/logo.height;ctx.drawImage(logo,M,y,w,h)}
+  const date=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
+  ctx.font=`500 20px ${SANS}`;ctx.fillStyle=C.faint;ctx.textAlign='right';ctx.fillText(`Diagnostic IA · ${date}`,W-M,y+31);ctx.textAlign='left';
+  y+=46+40;ctx.fillStyle=C.line;ctx.fillRect(M,y,IW,2);y+=78;
+  // Titre sur deux lignes : noir puis violet
+  y+=text(ctx,'Ton plan IA.',M,y,{font:`500 76px ${DISP}`,color:C.ink,lh:80,ls:'-1px'});
+  y+=text(ctx,'Personnalisé pour ta PME.',M,y,{font:`500 76px ${DISP}`,color:C.v,lh:80,ls:'-1px'});
+  y+=18;
+  const ctxLine=[LABELS.sec[d.a.sec],LABELS.size[d.a.size],`${d.cost} € de l’heure`].filter(Boolean).join('  ·  ');
+  y+=text(ctx,ctxLine,M,y,{font:`500 22px ${SANS}`,color:C.mute,lh:30});
+  y+=28;
+  y+=text(ctx,`Commence par ${d.top[0].n.toLowerCase()}, ${d.top[1].n.toLowerCase()} et ${d.top[2].n.toLowerCase()}.`,M,y,{font:`400 28px ${SANS}`,color:C.ink,maxW:IW,lh:40});
+  y+=40;
+  // Chiffres clés
+  const gap=20,cw=(IW-2*gap)/3,kp=[[`≈ ${fmtH(d.th)}`,'récupérées par semaine avec tes 3 premiers agents'],[`≈ ${fmtE(d.em)}`,`de temps libéré par mois, à ${d.cost} € de l’heure`],[`≈ ${fmtH(Math.round(d.all*2)/2)}`,'par semaine si tu déploies les 10 agents']];
+  const kh=196;
+  kp.forEach(([n,l],i)=>{const x=M+i*(cw+gap);ctx.fillStyle=C.lav;rr(0,ctx,x,y,cw,kh,26);ctx.fill();
+    text(ctx,n,x+28,y+78,{font:`500 54px ${DISP}`,color:C.v,ls:'-1px'});text(ctx,l,x+28,y+122,{font:`400 20px ${SANS}`,color:C.mute,maxW:cw-56,lh:28})});
+  y+=kh+64;
+  // Top 3
+  y+=text(ctx,'Tes 3 premiers agents',M,y,{font:`500 40px ${DISP}`,color:C.ink,ls:'-0.5px',lh:56});
+  y+=6;
+  const th3=300;
+  d.top.forEach((g,i)=>{const x=M+i*(cw+gap),first=i===0;
+    ctx.fillStyle=first?C.v:C.white;rr(0,ctx,x,y,cw,th3,26);ctx.fill();if(!first){ctx.strokeStyle=C.line;ctx.lineWidth=2;ctx.stroke()}
+    ctx.fillStyle=first?'rgba(255,255,255,.2)':C.lav;ctx.beginPath();ctx.arc(x+46,y+50,20,0,Math.PI*2);ctx.fill();
+    ctx.textAlign='center';text(ctx,String(i+1),x+46,y+57,{font:`600 20px ${DISP}`,color:first?C.white:C.v});ctx.textAlign='left';
+    let yy=y+112;yy+=text(ctx,g.n,x+28,yy,{font:`500 28px ${DISP}`,color:first?C.white:C.ink,maxW:cw-56,lh:34,ls:'-0.3px'});
+    text(ctx,g.d,x+28,yy+6,{font:`400 18px ${SANS}`,color:first?'rgba(255,255,255,.85)':C.mute,maxW:cw-56,lh:25});
+    text(ctx,`≈ ${fmtH(g.h)} / semaine`,x+28,y+th3-30,{font:`700 20px ${SANS}`,color:first?C.white:C.v})});
+  y+=th3+72;
+  // Les 10 agents
+  y+=text(ctx,'Les 10 agents, classés pour ta PME',M,y,{font:`500 40px ${DISP}`,color:C.ink,ls:'-0.5px',lh:56});
+  y+=10;const labW=390,hW=170,barX=M+labW,barW=IW-labW-hW-20;
+  d.L.forEach((g,i)=>{const on=i<3;
+    text(ctx,`${i+1}. ${g.n}`,M,y+20,{font:`${on?700:400} 22px ${SANS}`,color:C.ink});
+    ctx.fillStyle=C.lav;rr(0,ctx,barX,y+6,barW,16,8);ctx.fill();
+    const bw=Math.max(g.h?10:0,barW*g.h/d.max);if(bw){ctx.fillStyle=on?C.v:'#C4BCFF';rr(0,ctx,barX,y+6,bw,16,8);ctx.fill()}
+    ctx.textAlign='right';text(ctx,g.h?fmtH(g.h)+' / sem.':'non prioritaire',W-M,y+20,{font:`500 20px ${SANS}`,color:C.mute});ctx.textAlign='left';
+    y+=46});
+  y+=54;
+  // Plan 90 jours
+  y+=text(ctx,'Ton plan sur 90 jours',M,y,{font:`500 40px ${DISP}`,color:C.ink,ls:'-0.5px',lh:56});
+  y+=6;const ph=[['Jours 1 à 30','On le branche sur tes outils, avec une validation humaine au début.'],['Jours 31 à 60','Le premier agent tourne seul. On ajoute le deuxième.'],['Jours 61 à 90','Trois agents en production. Bilan chiffré, puis la suite.']];
+  const phh=230;
+  ph.forEach(([k,t],i)=>{const x=M+i*(cw+gap);ctx.fillStyle=C.lav;rr(0,ctx,x,y,cw,phh,26);ctx.fill();
+    text(ctx,k,x+28,y+52,{font:`600 20px ${DISP}`,color:C.v});
+    const hh=text(ctx,d.top[i].n,x+28,y+96,{font:`500 26px ${DISP}`,color:C.ink,maxW:cw-56,lh:32,ls:'-0.3px'});
+    text(ctx,t,x+28,y+96+hh+4,{font:`400 18px ${SANS}`,color:C.mute,maxW:cw-56,lh:25})});
+  y+=phh+64;
+  // Appel à l'action (zone cliquable dans le PDF)
+  const ch=250,link={x:M,y,w:IW,h:ch};
+  ctx.fillStyle=C.v;rr(0,ctx,M,y,IW,ch,32);ctx.fill();
+  text(ctx,'On le met en place ensemble ?',M+48,y+84,{font:`500 46px ${DISP}`,color:C.white,ls:'-0.5px'});
+  text(ctx,'30 minutes, gratuit et sans engagement : on vérifie ce plan sur tes vrais outils et tu repars avec un devis chiffré.',M+48,y+128,{font:`400 21px ${SANS}`,color:'rgba(255,255,255,.88)',maxW:IW-96,lh:30});
+  ctx.font=`600 21px ${DISP}`;const bl='Réserver mon diagnostic gratuit  →',bw2=ctx.measureText(bl).width+56;
+  ctx.fillStyle=C.white;rr(0,ctx,M+48,y+170,bw2,56,28);ctx.fill();text(ctx,bl,M+76,y+206,{font:`600 21px ${DISP}`,color:C.ink});
+  ctx.textAlign='right';text(ctx,'ozirus.agency  ·  wilfried@ozirus.agency',W-M-48,y+206,{font:`500 19px ${SANS}`,color:'rgba(255,255,255,.85)'});ctx.textAlign='left';
+  y+=ch+44;
+  y+=text(ctx,'Estimations indicatives, calculées à partir de tes réponses et de temps moyens par tâche. Le diagnostic gratuit sert à les vérifier sur ta situation réelle.',M,y,{font:`400 17px ${SANS}`,color:C.faint,maxW:IW,lh:24});
+  y+=60;
+  return {canvas,height:Math.ceil(y),link};
+}
+
+function pdfFromJpeg(jpeg,wPx,hPx,link,url){
+  const W=595.28,H=+(W*hPx/wPx).toFixed(2),k=W/wPx,enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(n,body)=>{offs[n]=len;push(`${n} 0 obj\n`);body.forEach(push);push('\nendobj\n')};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'.replace(/[\u0080-ÿ]/g,'')+'%Ozirus\n');
+  const content=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  const r=[link.x*k,H-(link.y+link.h)*k,(link.x+link.w)*k,H-link.y*k].map(v=>v.toFixed(2)).join(' ');
+  obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);
+  obj(2,['<< /Type /Pages /Kids [3 0 R] /Count 1 >>']);
+  obj(3,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R /Annots [6 0 R] >>`]);
+  obj(4,[`<< /Length ${content.length} >>\nstream\n${content}\nendstream`]);
+  obj(5,[`<< /Type /XObject /Subtype /Image /Width ${wPx} /Height ${hPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`,jpeg,'\nendstream']);
+  obj(6,[`<< /Type /Annot /Subtype /Link /Rect [${r}] /Border [0 0 0] /A << /S /URI /URI (${url}) >> >>`]);
+  obj(7,['<< /Title (Ton plan IA - Ozirus) /Author (Ozirus Agency) /Creator (ozirus.agency) >>']);
+  const xref=len;let x='xref\n0 8\n0000000000 65535 f \n';for(let n=1;n<=7;n++)x+=String(offs[n]).padStart(10,'0')+' 00000 n \n';
+  push(x+`trailer\n<< /Size 8 /Root 1 0 R /Info 7 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+async function downloadPlan(d){
+  await Promise.all([`500 40px ${DISP}`,`600 20px ${DISP}`,`400 20px ${SANS}`,`500 20px ${SANS}`,`700 20px ${SANS}`].map(f=>document.fonts.load(f).catch(()=>{})));
+  const logo=await tintedLogo();
+  const {height}=renderPlan(d,logo);                    // 1er passage : hauteur réelle du contenu
+  const {canvas,link}=renderPlan(d,logo,height);        // 2e passage : canvas à la bonne hauteur
+  const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',0.92));
+  const jpeg=new Uint8Array(await blob.arrayBuffer());
+  const pdf=pdfFromJpeg(jpeg,canvas.width,canvas.height,link,'https://ozirus.agency');
+  const filename='plan-ia-ozirus.pdf';
+  // Dans la visionneuse claude.ai, un fichier ne sort que par la capacité `downloads` ;
+  // partout ailleurs (ressources.ozirus.agency), un lien de téléchargement classique.
+  if(window.claude&&typeof window.claude.use==='function'){
+    const dl=await window.claude.use('downloads');
+    if(!dl)throw new Error('downloads indisponible');
+    await dl.save({filename,data:pdf});
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(pdf);a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 draw();
 }
