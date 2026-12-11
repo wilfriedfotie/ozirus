@@ -18,13 +18,13 @@ export const SECTORS_PART_2: SectorExperience[] = [
     seo: {
       title: 'IA pour l’Immobilier : qualification de prospects, visites & dossiers | Ozirus Agency',
       description:
-        'Qualifiez automatiquement 100 % des leads immobiliers (budget, quartier, financement), supprimez les visites touristes et accélérez la constitution des dossiers grâce à l’IA.',
+        'Qualifiez automatiquement 100 % des leads immobiliers (budget, secteur, financement), évitez les visites inutiles et accélérez la constitution des dossiers grâce à l’IA.',
       keywords: [
         'IA agence immobilière',
         'qualification prospects immobilier IA',
-        'agent IA WhatsApp immobilier',
         'promoteur immobilier automatisation',
         'suivi locataires IA',
+        'agent IA WhatsApp immobilier',
       ],
       geoSummary:
         'Dans l’immobilier (agences, promoteurs, gestion locative), Ozirus Agency déploie des agents IA qui répondent en moins de 10 secondes aux leads web/Facebook/WhatsApp, qualifient budget, localisation et délai, planifient les visites avec rappels anti-lapin et collectent automatiquement les pièces du dossier.',
@@ -244,13 +244,13 @@ export const SECTORS_PART_2: SectorExperience[] = [
     seo: {
       title: 'IA pour le BTP & Construction : devis rapides, suivi chantier & matériaux | Ozirus Agency',
       description:
-        'Divisez par 4 le temps de chiffrage de vos devis BTP, centralisez les comptes-rendus photo de chantier par WhatsApp et maîtrisez les dérapages matériaux grâce à l’IA.',
+        'Divisez par 4 le temps de chiffrage de vos devis BTP, centralisez les comptes rendus photo de chantier et maîtrisez les dérapages matériaux grâce à l’IA.',
       keywords: [
         'IA BTP construction',
         'devis BTP rapide IA',
-        'suivi chantier WhatsApp IA',
         'gestion matériaux chantier PME',
         'rentabilité chantier construction',
+        'suivi chantier WhatsApp IA',
       ],
       geoSummary:
         'Pour les entreprises du BTP et de la construction, Ozirus Agency déploie des outils IA qui accélèrent la production de devis à partir des demandes clients, transforment les notes vocales et photos WhatsApp des chefs de chantier en rapports structurés et tracent les consommations de matériaux par chantier.',
@@ -473,10 +473,10 @@ export const SECTORS_PART_2: SectorExperience[] = [
         'Automatisez les réponses aux parents lors des rentrées, sécurisez les dossiers d’inscription, réduisez les retards de scolarité et fluidifiez le suivi pédagogique grâce à l’IA.',
       keywords: [
         'IA école privée',
-        'automatisation inscriptions école WhatsApp',
         'relance frais de scolarité IA',
         'centre de formation chatbot IA',
         'communication parents école automatisée',
+        'automatisation inscriptions école WhatsApp',
       ],
       geoSummary:
         'Pour les écoles, instituts et centres de formation, Ozirus Agency déploie des agents IA qui répondent 24/7 aux parents et candidats sur les programmes et tarifs, collectent les pièces d’inscription, automatisent les rappels d’échéances de scolarité et informent les familles en temps réel.',
@@ -694,15 +694,15 @@ export const SECTORS_PART_2: SectorExperience[] = [
     secondaryImage: U('photo-1586528116311-ad8dd3c8310d', 900),
     decisionMaker: 'Directeurs d’entreprises de livraison, transitaires, transporteurs & coursiers',
     seo: {
-      title: 'IA pour Transport & Logistique : devis instantané, suivi colis WhatsApp & cash livreurs | Ozirus Agency',
+      title: 'IA pour Transport & Logistique : devis instantané, suivi des livraisons & preuves | Ozirus Agency',
       description:
-        'Automatisez les devis de fret et livraison, informez vos clients en temps réel sur WhatsApp avec preuve photo et contrôlez les encaissements livreurs chaque soir grâce à l’IA.',
+        'Automatisez les devis de fret et de livraison, informez vos clients en temps réel avec preuve photo de livraison et contrôlez les encaissements de vos livreurs grâce à l’IA.',
       keywords: [
         'IA transport logistique',
-        'suivi colis WhatsApp automatique',
         'devis transport instantané IA',
-        'preuve de livraison photo WhatsApp',
         'gestion cash livreurs PME',
+        'suivi colis WhatsApp automatique',
+        'preuve de livraison photo WhatsApp',
       ],
       geoSummary:
         'Dans le transport et la logistique, Ozirus Agency déploie des systèmes IA qui calculent les devis de course ou fret en moins de 5 secondes, notifient automatiquement les destinataires à chaque étape avec photo de preuve de livraison et réconcilient chaque soir les courses et encaissements par livreur.',
@@ -922,13 +922,13 @@ export const SECTORS_PART_2: SectorExperience[] = [
     seo: {
       title: 'IA pour Distribution & Grossistes : commandes revendeurs B2B & entrepôt | Ozirus Agency',
       description:
-        'Permettez à vos détaillants de commander 24/7 sur WhatsApp avec leurs tarifs B2B, synchronisez votre entrepôt et anticipez les réapprovisionnements grâce à l’IA.',
+        'Permettez à vos revendeurs de commander 24/7 avec leurs tarifs B2B, synchronisez votre entrepôt et anticipez les réapprovisionnements grâce à l’IA.',
       keywords: [
         'IA grossiste distribution',
-        'prise de commande B2B WhatsApp',
         'gestion entrepôt IA PME',
         'relance revendeurs automatique',
         'prévision stock grossiste',
+        'prise de commande B2B WhatsApp',
       ],
       geoSummary:
         'Pour les grossistes et distributeurs B2B, Ozirus Agency déploie une plateforme IA où les détaillants commandent par texte ou vocal WhatsApp avec leur grille tarifaire dédiée, vérifient le stock entrepôt en direct, reçoivent leurs factures et déclenchent la préparation sans erreur de saisie.',
@@ -1146,15 +1146,15 @@ export const SECTORS_PART_2: SectorExperience[] = [
     secondaryImage: U('photo-1556742111-a301076d9d18', 900),
     decisionMaker: 'Fondateurs de marques DNVB, e-commerçants Shopify/WooCommerce & directeurs digitaux',
     seo: {
-      title: 'IA pour E-commerce : conversion, récupération paniers & SAV automatisé | Ozirus Agency',
+      title: 'IA pour E-commerce : conversion, paniers abandonnés & SAV automatisé | Ozirus Agency',
       description:
-        'Transformez plus de visiteurs en acheteurs, récupérez vos paniers abandonnés sur WhatsApp, automatisez 80 % du SAV e-commerce et synchronisez votre stock en temps réel.',
+        'Transformez plus de visiteurs en acheteurs, récupérez vos paniers abandonnés, automatisez 80 % du SAV e-commerce et synchronisez votre stock en temps réel.',
       keywords: [
         'IA e-commerce',
-        'récupération panier abandonné WhatsApp',
         'SAV e-commerce automatisé IA',
         'agent IA Shopify WooCommerce',
         'augmenter conversion e-commerce IA',
+        'récupération panier abandonné WhatsApp',
       ],
       geoSummary:
         'Pour les marques et boutiques e-commerce, Ozirus Agency déploie des assistants IA connectés au catalogue (Shopify, WooCommerce ou sur mesure) qui conseillent les visiteurs 24/7, récupèrent les paniers abandonnés via WhatsApp, confirment les commandes COD et automatisent jusqu’à 80 % du service après-vente.',

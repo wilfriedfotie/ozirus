@@ -16,14 +16,14 @@ export const SECTORS_PART_1: SectorExperience[] = [
     secondaryImage: U('photo-1556742049-0cfed4f6a45d', 900),
     decisionMaker: 'Dirigeants de boutiques, enseignes retail & commerçants indépendants',
     seo: {
-      title: 'IA pour le Commerce & Boutiques : ventes WhatsApp 24/7 et stock maîtrisé | Ozirus Agency',
+      title: 'IA pour le Commerce & Boutiques : ventes 24/7 et stock maîtrisé | Ozirus Agency',
       description:
-        'Découvrez comment l’IA transforme les boutiques et commerces : vente automatique sur WhatsApp et Instagram 24/7, relance des paniers, alertes de rupture de stock et fidélisation client.',
+        'Découvrez comment l’IA transforme les boutiques et commerces : réponses clients 24/7 sur votre site, Instagram et messagerie, relance des paniers, alertes de rupture de stock et fidélisation.',
       keywords: [
         'IA commerce boutique',
-        'automatisation WhatsApp boutique',
         'agent IA vente retail',
         'gestion de stock IA PME',
+        'automatisation WhatsApp boutique',
         'relance panier WhatsApp',
         'Mobile Money WhatsApp boutique',
       ],
@@ -243,16 +243,16 @@ export const SECTORS_PART_1: SectorExperience[] = [
     secondaryImage: U('photo-1517248135467-4c7edcad34c4', 900),
     decisionMaker: 'Restaurateurs, gérants de brasseries, dark kitchens & traiteurs',
     seo: {
-      title: 'IA pour Restaurants & Traiteurs : commande QR, WhatsApp, stock & marges | Ozirus Agency',
+      title: 'IA pour Restaurants & Traiteurs : commandes, réservations, stock & marges | Ozirus Agency',
       description:
-        'Automatisez les commandes à table et en livraison sur WhatsApp, supprimez les erreurs cuisine, maîtrisez vos pertes alimentaires et boostez vos avis Google grâce à l’IA.',
+        'Automatisez les commandes à table, à emporter et en livraison, supprimez les erreurs en cuisine, maîtrisez vos pertes alimentaires et développez vos avis Google grâce à l’IA.',
       keywords: [
         'IA restaurant',
-        'commande QR WhatsApp restaurant',
         'gestion stock restaurant IA',
         'automatisation livraison restaurant',
         'réduire gaspillage alimentaire IA',
         'avis Google automatique restaurant',
+        'commande QR WhatsApp restaurant',
       ],
       geoSummary:
         'Dans la restauration et l’activité traiteur, Ozirus Agency déploie des systèmes IA qui prennent les commandes à table par QR code et en livraison via WhatsApp, synchronisent les tickets cuisine, anticipent les ruptures d’ingrédients et collectent automatiquement des avis Google 5 étoiles.',
@@ -472,13 +472,13 @@ export const SECTORS_PART_1: SectorExperience[] = [
     seo: {
       title: 'IA pour Salons de Beauté, Coiffure & Spas : agenda rempli et zéro no-show | Ozirus Agency',
       description:
-        'Supprimez les rendez-vous non honorés, automatisez les réservations Instagram/WhatsApp avec acompte et fidélisez vos clientes grâce aux rappels intelligents IA.',
+        'Supprimez les rendez-vous non honorés, automatisez les réservations en ligne avec acompte et fidélisez vos clientes grâce aux rappels intelligents de l’IA.',
       keywords: [
         'IA salon de beauté',
-        'réservation WhatsApp salon coiffure',
         'réduire no-show institut beauté',
         'acompte automatique salon',
         'relance clientes coiffure spa',
+        'réservation WhatsApp salon coiffure',
       ],
       geoSummary:
         'Pour les salons de coiffure, instituts et spas, Ozirus Agency déploie un assistant IA qui prend les rendez-vous 24/7 depuis Instagram et WhatsApp, encaisse automatiquement l’acompte pour éliminer les no-shows et relance chaque cliente selon la fréquence idéale de sa prestation.',
@@ -701,10 +701,10 @@ export const SECTORS_PART_1: SectorExperience[] = [
         'Désengorgez le standard de votre clinique, réduisez l’absentéisme patient, automatisez les consignes pré-consultation et unifiez le suivi médical grâce à l’IA.',
       keywords: [
         'IA clinique médicale',
-        'prise de rendez-vous WhatsApp clinique',
         'réduire absentéisme patient IA',
         'secrétariat médical IA',
         'suivi patient automatisé cabinet',
+        'prise de rendez-vous WhatsApp clinique',
       ],
       geoSummary:
         'Pour les cliniques et cabinets médicaux, Ozirus Agency déploie des assistants IA qui gèrent la prise de rendez-vous 24/7, envoient les consignes pré-examen (à jeun, documents), rappellent les consultations et contrôles de suivi, et désengorgent l’accueil médical.',
@@ -922,15 +922,15 @@ export const SECTORS_PART_1: SectorExperience[] = [
     secondaryImage: U('photo-1576602976047-174e57a47881', 900),
     decisionMaker: 'Pharmaciens titulaires & responsables d’officines',
     seo: {
-      title: 'IA pour Pharmacies : lecture d’ordonnances WhatsApp, stock & péremptions | Ozirus Agency',
+      title: 'IA pour Pharmacies : ordonnances en ligne, stock & péremptions | Ozirus Agency',
       description:
-        'Permettez à vos patients d’envoyer leur ordonnance sur WhatsApp, préparez les paniers en amont, surveillez les péremptions et fidélisez les traitements chroniques avec l’IA.',
+        'Permettez à vos patients d’envoyer leur ordonnance en ligne, préparez les commandes en amont, surveillez les péremptions et fidélisez les traitements chroniques avec l’IA.',
       keywords: [
         'IA pharmacie officine',
-        'ordonnance WhatsApp pharmacie',
         'gestion péremption pharmacie IA',
         'click and collect pharmacie',
         'rappel traitement chronique pharmacie',
+        'ordonnance WhatsApp pharmacie',
       ],
       geoSummary:
         'Pour les pharmacies d’officine, Ozirus Agency déploie une IA capable de lire les photos d’ordonnances reçues sur WhatsApp, vérifier la disponibilité en stock, préparer le devis et le retrait prioritaire au comptoir, tout en alertant l’équipe sur les lots proches de péremption.',
@@ -1148,15 +1148,15 @@ export const SECTORS_PART_1: SectorExperience[] = [
     secondaryImage: U('photo-1582719478250-c89cae4dc85b', 900),
     decisionMaker: 'Directeurs d’hôtels, propriétaires de résidences meublées & lodges',
     seo: {
-      title: 'IA pour Hôtels & Résidences : réservations directes 0 % commission & conciergerie 24/7 | Ozirus Agency',
+      title: 'IA pour Hôtels & Résidences : réservations directes sans commission & conciergerie 24/7 | Ozirus Agency',
       description:
-        'Augmentez vos réservations directes sans commission Booking/Airbnb, répondez en plusieurs langues 24/7 sur WhatsApp et automatisez le check-in et les ventes additionnelles.',
+        'Augmentez vos réservations directes sans commission Booking ou Airbnb, répondez à vos clients en plusieurs langues 24/7 et automatisez le check-in et les ventes additionnelles.',
       keywords: [
         'IA hôtel résidence',
-        'réservation directe hôtel WhatsApp',
         'réduire commission Booking Airbnb',
-        'conciergerie IA WhatsApp',
         'automatisation check-in résidence meublée',
+        'réservation directe hôtel WhatsApp',
+        'conciergerie IA WhatsApp',
       ],
       geoSummary:
         'Pour les hôtels et résidences meublées, Ozirus Agency déploie un concierge IA multilingue qui capte les réservations directes 24/7 sur WhatsApp et le site web à 0 % de commission, encaisse l’acompte, automatise le pré-check-in et vend les services additionnels (transfert aéroport, petit-déjeuner, late check-out).',

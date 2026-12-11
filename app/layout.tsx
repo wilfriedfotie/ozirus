@@ -28,16 +28,16 @@ const clashDisplay = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ozirus.agency'),
-  title: 'Ozirus Agency — Agence IA & Développement Logiciel | Afrique • Europe • Amérique',
-  description: 'Ozirus Agency conçoit et déploie des agents IA, solutions SaaS, applications mobiles et automatisations WhatsApp pour les PME en Afrique (Cameroun, Côte d’Ivoire, Sénégal), en Europe (France, Suisse, Belgique) et en Amérique du Nord (Canada, USA).',
-  keywords: 'agent IA Afrique, agence IA France, agence IA Suisse, solutions IA Belgique, agence digitale Canada, automatisation WhatsApp PME, CRM IA PME, chatbot IA entreprise, transformation digitale PME, développement SaaS sur mesure',
+  title: 'Ozirus Agency — Agence IA & Développement Logiciel | Europe • Afrique • Amérique du Nord',
+  description: 'Ozirus Agency conçoit et déploie des agents IA, des automatisations, des SaaS et des applications mobiles pour les PME en Europe (France, Belgique, Suisse), en Afrique francophone et en Amérique du Nord.',
+  keywords: 'agence IA France, agence IA Belgique, agence IA Suisse, agent IA PME, automatisation IA PME, intégration IA entreprise, chatbot IA entreprise, développement SaaS sur mesure, application mobile IA, agence IA Afrique, agence digitale Canada',
   authors: [{ name: 'Ozirus Agency' }],
   creator: 'Ozirus Agency',
   publisher: 'Ozirus Agency',
   robots: 'index, follow',
   openGraph: {
-    title: 'Ozirus Agency — Solutions IA & Logiciels pour PME | Afrique • Europe • Amérique',
-    description: 'Déployez des agents IA et des logiciels sur mesure. Nous accompagnons la transformation digitale des PME en Afrique, Europe (France, Suisse, Belgique) et Amérique du Nord (Canada, USA).',
+    title: 'Ozirus Agency — Solutions IA & Logiciels pour PME | Europe • Afrique • Amérique du Nord',
+    description: 'Déployez des agents IA et des logiciels sur mesure. Nous accompagnons les PME en Europe (France, Belgique, Suisse), en Afrique francophone et en Amérique du Nord.',
     url: 'https://ozirus.agency',
     siteName: 'Ozirus Agency',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Ozirus Agency - Solutions IA et Digitales' }],
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Ozirus Agency — Agents IA & Logiciels sur mesure',
-    description: 'Agents IA, SaaS et Applications Mobiles — des solutions concrètes pour la croissance des PME en Afrique, en Europe et en Amérique du Nord.',
+    description: 'Agents IA, SaaS et Applications Mobiles — des solutions concrètes pour la croissance des PME en Europe, en Afrique et en Amérique du Nord.',
     images: ['/og-image.jpg'],
   },
 };
@@ -58,25 +58,25 @@ const jsonLd = {
   name: 'Ozirus Agency',
   url: 'https://ozirus.agency',
   logo: 'https://ozirus.agency/logo.png',
-  description: 'Agence internationale en Intelligence Artificielle, développement de logiciels SaaS, applications mobiles et automatisation WhatsApp pour PME.',
+  description: 'Agence internationale en intelligence artificielle : agents IA, automatisations, logiciels SaaS et applications mobiles pour PME.',
   areaServed: [
-    { '@type': 'AdministrativeArea', name: 'Afrique' },
     { '@type': 'AdministrativeArea', name: 'Europe' },
+    { '@type': 'AdministrativeArea', name: 'Afrique' },
     { '@type': 'AdministrativeArea', name: 'Amérique du Nord' },
     { '@type': 'Country', name: 'France' },
-    { '@type': 'Country', name: 'Suisse' },
     { '@type': 'Country', name: 'Belgique' },
+    { '@type': 'Country', name: 'Suisse' },
     { '@type': 'Country', name: 'Canada' },
     { '@type': 'Country', name: 'Cameroun' },
     { '@type': 'Country', name: 'Côte d’Ivoire' },
     { '@type': 'Country', name: 'Sénégal' },
   ],
   serviceType: [
-    'Agents IA & Chatbots WhatsApp',
+    'Agents IA & assistants conversationnels',
     'Développement SaaS & Logiciels sur mesure',
     'Applications Mobiles',
     'Automatisation des Ventes & CRM',
-    'Intégration Paiements (Stripe, Mobile Money, Apple Pay)',
+    'Intégration Paiements (Stripe, Apple Pay, Mobile Money)',
   ],
 };
 

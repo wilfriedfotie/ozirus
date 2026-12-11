@@ -125,7 +125,8 @@ carte, WhatsApp → SMS / en ligne, lieux africains → européens). **Adapter, 
 finance = courtage et non microfinance) ; les règles génériques de `localize.ts` ne sont que le filet de sécurité. Une nouvelle
 donnée de secteur doit avoir sa version européenne et rester propre (aucune trace de WhatsApp, MoMo, FCFA, cash, diaspora,
 Douala… dans le rendu hors Afrique) ; `staleEuropeOverrides()` liste les chemins devenus invalides. Le hub passe par `localizeCard`. La page reste invisible le
-temps de la détection. Le `<title>` / les métadonnées SEO (serveur, statiques) restent ceux de la version africaine.
+temps de la détection. Le `<title>` / les métadonnées SEO (serveur, statiques, une seule version) sont **neutres, Europe en premier** : pas de WhatsApp,
+Mobile Money, FCFA ni microfinance en tête (mots-clés africains en fin de liste) ; idem pour le SEO global de `app/layout.tsx`.
 Un nouveau secteur doit avoir son entrée dans `WA_STORIES` **et** dans `OPS_STORIES`.
 **Lisibilité + GEO** (« peu de gens lisent ») : sommaire collant (`Toc`), freins en cartes (coût mis en avant), délai de
 mise en place en grand chiffre, frise de déploiement, résultat avant/après affiché en premier ; le détail passe dans des
