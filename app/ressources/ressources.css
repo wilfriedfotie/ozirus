@@ -25,6 +25,22 @@
 /* Une seule ressource : la carte reste à la largeur d'une carte de la home, centrée. */
 .ozr-grid li:only-child{grid-column:1/-1;justify-self:center;width:min(100%,354px)}
 
+/* Signature (bas de page façon e-mail) */
+.ozr-sign{padding-top:8px;padding-bottom:40px}
+.ozr-sign-card{display:flex;align-items:center;gap:24px;max-width:840px;margin:0 auto;padding:26px 28px;background:#fff;border:1px solid #E7E4FF;border-radius:24px;box-shadow:0 18px 40px -24px rgba(121,103,255,.35)}
+.ozr-sign-photo{flex:none;width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #F6F4FF;box-shadow:0 0 0 1px #E7E4FF}
+.ozr-sign-mono{display:grid;place-items:center;background:#7967FF;color:#fff;font-family:var(--font-display-loaded),"Clash Display",sans-serif;font-weight:600;font-size:30px;letter-spacing:-.5px}
+.ozr-sign-body{flex:1;min-width:0;text-align:left}
+.ozr-sign-name{margin:0;font-family:var(--font-display-loaded),"Clash Display",sans-serif;font-weight:500;font-size:22px;letter-spacing:-.3px;color:#0A0A0A}
+.ozr-sign-role{margin:2px 0 0;font-size:14px;color:#525252}
+.ozr-sign-role span{color:#7967FF;font-weight:600}
+.ozr-sign-note{margin:10px 0 0;font-size:14px;line-height:1.55;color:#525252;max-width:52ch}
+.ozr-sign-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;padding:0;list-style:none}
+.ozr-sign-links a{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:#5242D9;text-decoration:none}
+.ozr-sign-links a:hover{color:#0A0A0A}
+.ozr-sign-cta{flex:none;align-self:center;padding:11px 20px;border:0;border-radius:999px;background:#7967FF;color:#fff;font-family:var(--font-display-loaded),"Clash Display",sans-serif;font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 8px 20px -8px rgba(121,103,255,.7)}
+.ozr-sign-cta:hover{background:#5242D9}
+
 .ozr-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;padding-top:24px;padding-bottom:32px;border-top:1px solid #e5e5e5;color:#737373;font-size:13px}
 .ozr-foot a,.ozr-foot button{color:#737373;font:inherit;font-size:13px;background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
 .ozr-foot a:hover,.ozr-foot button:hover{color:#0a0a0a}
@@ -33,4 +49,8 @@
   .ozr-top-label{display:none}
   .ozr-grid{grid-template-columns:minmax(0,1fr)}
   .ozr-grid li:only-child{width:100%}
+  .ozr-sign-card{flex-direction:column;text-align:center;padding:24px 20px}
+  .ozr-sign-body{text-align:center}
+  .ozr-sign-note{margin-left:auto;margin-right:auto}
+  .ozr-sign-links{justify-content:center}
 }
