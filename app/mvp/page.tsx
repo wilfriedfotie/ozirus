@@ -189,7 +189,7 @@ const FAQS = [
     a: 'Oui. Le produit avance par cycles courts : tous les 2 jours, une nouvelle version est livrée. Vous testez, vous demandez les changements souhaités et nous priorisons ensemble ce qui apporte le plus de valeur dans le temps disponible.',
   },
   {
-    q: 'Qu\'est-ce qui change concrètement avec un CTO partenaire ?',
+    q: 'Qu\'est-ce qui change concrètement avec un CTO expérimenté ?',
     a: 'Vous n\'achetez pas des heures de développement, vous gagnez quelqu\'un qui s\'engage sur votre produit comme si c\'était le sien : il challenge vos idées, coupe le superflu, choisit une architecture qui tiendra la croissance et vous aide à présenter le produit à vos premiers clients ou investisseurs.',
   },
   {
@@ -238,6 +238,34 @@ const PAGE_CSS = `
   .mvp-navlink:hover { color: ${INK}; }
   .mvp-back { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 8px; margin-left: -8px; border-radius: 9px; color: ${MUTED}; font-size: 13px; font-weight: 500; text-decoration: none; transition: background .2s, color .2s; }
   .mvp-back:hover { background: rgba(16,16,20,0.05); color: ${INK}; }
+  /* fond peint au-delà de la colonne de 1760 px : la couleur va d'un bord à l'autre de l'écran */
+  .mvp-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100svh; padding: 120px 24px 72px; margin-bottom: 72px; text-align: center; color: #fff; background: ${ACCENT_INK}; box-shadow: 0 0 0 100vmax ${ACCENT_INK}; clip-path: inset(0 -100vmax); }
+  .mvp-hero h1 { margin: 0; font-weight: 600; font-size: clamp(2.7rem, 7.2vw, 7.4rem); line-height: 1; letter-spacing: -0.03em; word-spacing: .06em; color: #fff; text-wrap: balance; }
+  .mvp-hero h1 span { display: block; animation: mvp-rise .9s cubic-bezier(.22,1,.36,1) backwards; }
+  .mvp-hero h1 span + span, .mvp-hero p { animation-delay: .1s; }
+  .mvp-hero p { margin: 32px 0 44px; max-width: 35em; font-size: clamp(17px, 1.45vw, 21px); line-height: 1.55; color: rgba(255,255,255,.9); text-wrap: balance; animation: mvp-rise .9s cubic-bezier(.22,1,.36,1) .2s backwards; }
+  .mvp-hero p strong { font-weight: 700; color: #fff; } .mvp-hero p a { color: #fff; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } .mvp-hero p a:hover { text-decoration-thickness: 2px; } main .mvp-hero a:focus-visible { outline-color: #fff; }
+  .mvp-hero-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 30px; animation: mvp-rise .9s cubic-bezier(.22,1,.36,1) .3s backwards; }
+  .mvp-hero-price { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 8px; white-space: nowrap; padding: 0; border: 0; background: none; color: #fff; font-family: inherit; font-size: 17px; cursor: pointer; }
+  .mvp-hero-price b { font-weight: 700; } .mvp-hero-price s { font-size: 15px; color: rgba(255,255,255,.78); } .mvp-hero-price:hover b { text-decoration: underline; text-underline-offset: 5px; }
+  main .mvp-hero button:focus-visible { outline-color: #fff; }
+  .mvp-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 58px; padding: 0 8px 0 20px; border-radius: 18px; border: 1px solid ${LINE}; background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 8px 30px rgba(16,16,20,.08); transition: background .3s, border-color .3s, box-shadow .3s, padding .3s; }
+  .mvp-nav > :last-child { grid-column: 3; justify-self: end; }
+  .mvp-nav-sep { width: 1px; height: 20px; background: ${LINE}; }
+  .mvp-nav-logo { height: 26px; width: auto; max-width: none; filter: brightness(0); transition: filter .3s; }
+  .mvp-nav-cta { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border: 0; border-radius: 12px; background: ${INK}; color: #fff; font-family: inherit; font-size: 14.5px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .3s, color .3s; }
+  /* en haut de page : la barre est posée sur le violet du hero */
+  .mvp-nav[data-top] { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 clamp(8px, 2vw, 32px); }
+  .mvp-nav[data-top] .mvp-navlink, .mvp-nav[data-top] .mvp-back { color: #fff; }
+  .mvp-nav[data-top] .mvp-navlink:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .mvp-nav[data-top] .mvp-back:hover { background: rgba(255,255,255,.14); }
+  .mvp-nav[data-top] .mvp-nav-sep { background: rgba(255,255,255,.35); }
+  .mvp-nav[data-top] .mvp-nav-logo { filter: brightness(0) invert(1); }
+  .mvp-nav[data-top] .mvp-nav-cta { background: rgba(14,14,16,.24); }
+  .mvp-nav[data-top] .mvp-nav-cta:hover { background: rgba(14,14,16,.4); }
+  .mvp-nav[data-top] :focus-visible { outline-color: #fff !important; }
+  @media (max-width: 1000px) { .mvp-nav, .mvp-nav[data-top] { padding: 0 8px; } }
+  @media (max-width: 420px) { .mvp-nav-cta { padding: 0 14px; font-size: 14px; } .mvp-nav-cta svg, .mvp-nav-sep { display: none; } .mvp-nav-logo { height: 23px; } }
   .mvp-video-chip { bottom: 9%; }
   @media (max-width: 720px) {
     .mvp-video-chip { bottom: auto; top: 7%; }
@@ -256,17 +284,8 @@ const PAGE_CSS = `
      (en faible débit, le titre et les CTA ne restent plus invisibles pendant le chargement). */
   .mvp-rise { animation: mvp-rise .9s cubic-bezier(.22,1,.36,1) backwards; }
   @keyframes mvp-rise { from { opacity: 0; transform: translateY(24px); filter: blur(8px); } }
-  .mvp-word-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; word-spacing: .14em; }
-  .mvp-word { display: inline-block; animation: mvp-word .85s cubic-bezier(.22,1,.36,1) backwards; }
-  @keyframes mvp-word { from { opacity: 0; transform: translateY(110%); } }
-  .mvp-hero-price { display: inline-flex; align-items: baseline; gap: 8px; background: none; border: none; padding: 0; cursor: pointer; transition: opacity .2s; }
-  .mvp-hero-price:hover { opacity: .7; }
-  .mvp-hero-sep { width: 1px; height: 28px; background: ${LINE}; }
-  @media (max-width: 520px) { .mvp-hero-cta { flex-direction: column; } .mvp-hero-sep { display: none; } }
-  .mvp-pop { animation: mvp-pop .7s cubic-bezier(.22,1,.36,1) backwards; }
-  @keyframes mvp-pop { from { opacity: 0; transform: scale(.94); } }
   @media (prefers-reduced-motion: reduce) {
-    .mvp-pulse, .mvp-caret, .mvp-rise, .mvp-word, .mvp-pop { animation: none; }
+    .mvp-pulse, .mvp-caret, .mvp-rise, .mvp-hero h1 span, .mvp-hero p, .mvp-hero-cta { animation: none; }
   }
 `;
 
@@ -322,44 +341,6 @@ const pillStyle: React.CSSProperties = {
 };
 
 // Révélation mot par mot, chaque mot remonte derrière un masque.
-// Titre du hero : même rendu que <Words>, mais animé en CSS pour être visible sans JavaScript.
-function HeroTitle({ segments, delay = 0.1, stagger = 0.07 }: { segments: Segment[]; delay?: number; stagger?: number }) {
-  let i = 0;
-  const word = (text: string, color: string | undefined, trailingSpace: boolean) => {
-    const index = i++;
-    return (
-      <span key={index} className="mvp-word-mask">
-        <span className="mvp-word" style={{ color, animationDelay: `${delay + index * stagger}s` }}>{text}</span>
-        {trailingSpace && ' '}
-      </span>
-    );
-  };
-  return (
-    <>
-      {segments.map((seg, s) => {
-        const words = seg.text.split(' ').filter(Boolean);
-        if (seg.pill) {
-          const first = i;
-          return (
-            <React.Fragment key={s}>
-              <span className="mvp-pop" style={{ ...pillStyle, animationDelay: `${delay + first * stagger}s` }}>
-                {words.map((w, k) => word(w, undefined, k < words.length - 1))}
-              </span>
-              {seg.br ? <br /> : ' '}
-            </React.Fragment>
-          );
-        }
-        return (
-          <React.Fragment key={s}>
-            {words.map(w => word(w, seg.muted ? FAINT : undefined, true))}
-            {seg.br && <br />}
-          </React.Fragment>
-        );
-      })}
-    </>
-  );
-}
-
 function Words({ segments, delay = 0, play, stagger = 0.055 }: { segments: Segment[]; delay?: number; play?: boolean; stagger?: number }) {
   let i = 0;
   const trigger = play === undefined
@@ -433,7 +414,7 @@ function SpotCard({ children, style, delay = 0 }: { children: React.ReactNode; s
 }
 
 /* ─── boutons ───────────────────────────────────────── */
-function BookButton({ children, source, big = false, onClick }: { children: React.ReactNode; source: string; big?: boolean; onClick?: () => void }) {
+function BookButton({ children, source, big = false, light = false, onClick }: { children: React.ReactNode; source: string; big?: boolean; light?: boolean; onClick?: () => void }) {
   return (
     <motion.button
       type="button"
@@ -444,7 +425,7 @@ function BookButton({ children, source, big = false, onClick }: { children: Reac
       style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10,
         padding: big ? '17px 30px' : '14px 24px', borderRadius: 999, border: 'none', cursor: 'pointer',
-        background: INK, color: '#fff', fontSize: big ? 16 : 15, fontWeight: 600,
+        background: light ? '#fff' : INK, color: light ? INK : '#fff', fontSize: big ? 16 : 15, fontWeight: 600,
         boxShadow: '0 6px 18px rgba(16,16,20,0.18), inset 0 1px 0 rgba(255,255,255,0.12)',
       }}
     >
@@ -822,8 +803,7 @@ function VideoSection() {
               ? <img src={poster} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
               : <VideoPosterArt />}
 
-            {/* sur la miniature Ozirus, le bouton se pose sur les appareils (66 %), pas sur le titre */}
-            <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', left: poster ? 0 : '32%' }}>
+            <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <span style={{ position: 'relative', width: 'clamp(64px, 9vw, 96px)', aspectRatio: '1' }}>
                 {[0, 1.2].map(delay => (
                   <motion.span
@@ -1218,7 +1198,6 @@ const BOOKING_HASHES = ['calendrier', 'reserver'];
 export default function MvpOfferPage() {
   const ready = useLoaderGone();
   const lenisRef = useRef<Lenis | null>(null);
-  const heroRef = useRef<HTMLElement>(null);
   const mainHref = useMainSiteHref();
   // Prix en FCFA (grille Afrique) pour un visiteur d'un pays africain, en euros sinon.
   const cur = useDetectedCurrency();
@@ -1261,8 +1240,6 @@ export default function MvpOfferPage() {
     else if (t.up > 16) setNavHidden(false);
   });
 
-  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const heroFade = useTransform(heroProgress, [0, 0.5], [1, 0.35]);
 
   const ctaInView = useAnyInView(['hero', 'experience', 'offre', 'reserver']);
   // Son d'arrivée sur le CTA final, une fois par passage.
@@ -1333,7 +1310,18 @@ export default function MvpOfferPage() {
     const target = document.getElementById(id);
     if (!target) return;
     markAuto(1.6);
-    if (lenisRef.current) lenisRef.current.scrollTo(target, { offset: -20, duration: 1.6 });
+    // Les sections chargées à la demande changent de hauteur pendant le trajet : à l'arrivée, on
+    // recale sur la position réelle de la cible (deux fois au plus).
+    const go = (duration: number, retries: number) => lenisRef.current?.scrollTo(target, {
+      offset: -20,
+      duration,
+      onComplete: () => {
+        if (!retries || Math.abs(target.getBoundingClientRect().top - 20) < 8) return;
+        markAuto(0.6);
+        go(0.6, retries - 1);
+      },
+    });
+    if (lenisRef.current) go(1.6, 2);
     else target.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -1375,20 +1363,20 @@ export default function MvpOfferPage() {
             transition={{ duration: immersive || navHidden ? 0.35 : 0.5, ease: EASE }}
             aria-hidden={immersive || navHidden || undefined}
             inert={immersive || navHidden || undefined}
-            style={{ position: 'sticky', top: 14, zIndex: 50, padding: '14px 16px 0' }}
+            style={{ position: 'sticky', top: 0, zIndex: 50, padding: '24px 24px 0', height: 82 }}
           >
-            <div style={{ maxWidth: 820, margin: '0 auto', height: 58, padding: '0 8px 0 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, borderRadius: 16, transition: 'background .3s, border-color .3s, box-shadow .3s', background: scrolled ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0)', backdropFilter: scrolled ? 'blur(16px) saturate(160%)' : 'none', WebkitBackdropFilter: scrolled ? 'blur(16px) saturate(160%)' : 'none', border: `1px solid ${scrolled ? LINE : 'transparent'}`, boxShadow: scrolled ? '0 1px 2px rgba(16,16,20,0.04), 0 10px 30px rgba(16,16,20,0.06)' : 'none' }}>
+            <div className="mvp-nav" data-top={scrolled ? undefined : ''}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                 <a href={mainHref('/') || '/'} className="mvp-back" aria-label="Retour au site Ozirus">
                   <ArrowLeft size={15} />
                   <span className="mvp-hide-sm">Site Ozirus</span>
                 </a>
-                <span aria-hidden style={{ width: 1, height: 20, background: LINE }} />
+                <span aria-hidden className="mvp-nav-sep" />
                 <a href={mainHref('/') || '/'} aria-label="Ozirus Agency" style={{ display: 'flex' }}>
-                  <img src="/logo.png" alt="Ozirus" style={{ height: 24, filter: 'brightness(0)' }} />
+                  <img src="/logo.png" alt="Ozirus" className="mvp-nav-logo" />
                 </a>
               </div>
-              <nav aria-label="Sections de la page" className="mvp-hide-sm" style={{ display: 'flex', gap: 22 }}>
+              <nav aria-label="Sections de la page" className="mvp-hide-sm" style={{ display: 'flex', gap: 34 }}>
                 {[['methode', 'Méthode'], ['offre', 'Offre'], ['faq', 'FAQ']].map(([id, label]) => (
                   <button key={id} type="button" className="mvp-navlink" onClick={() => scrollTo(id)}>{label}</button>
                 ))}
@@ -1398,43 +1386,34 @@ export default function MvpOfferPage() {
                 onClick={() => openMvpBooking('header')}
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.97 }}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '10px 16px', borderRadius: 11, background: INK, color: '#fff', fontSize: 14, fontWeight: 600, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                className="mvp-nav-cta"
               >
                 <CalendarDays size={15} /> Réserver un appel
               </motion.button>
             </div>
           </motion.header>
 
-          {/* ── 02 HERO : proposition de valeur + vidéo ── */}
-          <section id="hero" ref={heroRef} style={{ position: 'relative', padding: '72px 24px 64px' }}>
-            <motion.div style={{ position: 'relative', maxWidth: 1040, margin: '0 auto', textAlign: 'center', opacity: heroFade }}>
-              <h1 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(2.6rem, 7.4vw, 6rem)', lineHeight: 1, letterSpacing: '-0.045em', color: INK, margin: '24px 0 28px' }}>
-                <HeroTitle
-                  segments={[
-                    { text: 'Votre produit IA-native', br: true },
-                    { text: 'en ligne en' },
-                    { text: '15 ou 30 jours.', pill: true },
-                  ]}
-                />
+          {/* ── 02 HERO : premier écran en violet bord à bord, volontairement simple, puis la vidéo ── */}
+          <section id="hero" style={{ position: 'relative', marginTop: -82, paddingBottom: 64 }}>
+            <div className="mvp-hero">
+              <h1 style={{ fontFamily: DISPLAY }}>
+                <span>Vous avez l’idée.</span> <span>On la lance en 30 jours.</span>
               </h1>
-
-              <p className="mvp-rise" style={{ animationDelay: '0.45s', fontSize: 'clamp(16px, 2vw, 19px)', lineHeight: 1.6, color: MUTED, maxWidth: 600, margin: '0 auto 40px' }}>
-                Un <strong style={{ color: INK, fontWeight: 600 }}>CTO partenaire</strong> construit votre SaaS ou votre app mobile avec ses agents IA, son serveur MCP et sa télémétrie dès la v1.
-                Délai fixe, prix clair, 0&nbsp;% de participation.
+              <p>
+                Je suis <a href="https://www.linkedin.com/in/wilfried-fotie/" target="_blank" rel="noopener noreferrer">Wilfried Fotie</a>, CTO. J’ai
+                livré <strong>plus de 15 applications web et mobiles</strong>. Pour la vôtre, je sais quoi construire d’abord, quoi
+                éviter et où l’IA est vraiment utile. Prix fixe, et le code est à vous.
               </p>
-
-              <div className="mvp-rise mvp-hero-cta" style={{ animationDelay: '0.6s', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '16px 24px' }}>
-                <BookButton big source="hero" onClick={() => trackMvp('hero_cta_clicked', { cta: 'booking' })}>
+              <div className="mvp-hero-cta">
+                <BookButton big light source="hero" onClick={() => trackMvp('hero_cta_clicked', { cta: 'booking' })}>
                   <CalendarDays size={17} /> Réserver un appel
                 </BookButton>
-                <span aria-hidden className="mvp-hero-sep" />
                 <button type="button" onClick={() => scrollTo('offre')} className="mvp-hero-price" aria-label="Voir l'offre et les deux formats">
-                  <span style={{ fontSize: 14, color: MUTED }}>À partir de</span>
-                  <span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', color: INK }}>{price(OFFERS[0])}&nbsp;HT</span>
-                  {PROMO.percent > 0 && <s style={{ fontSize: 14, color: FAINT }}>{price(OFFERS[0], false)}</s>}
+                  Version en {OFFERS[0].days} jours dès <b>{price(OFFERS[0])}&nbsp;HT</b>
+                  {PROMO.percent > 0 && <s>{price(OFFERS[0], false)}</s>}
                 </button>
               </div>
-            </motion.div>
+            </div>
 
             <VideoSection />
           </section>
@@ -1475,7 +1454,7 @@ export default function MvpOfferPage() {
             <motion.div {...upView()} style={{ maxWidth: 900, margin: '0 auto', borderRadius: 20, overflow: 'hidden', background: '#fff', border: `1px solid ${LINE}`, boxShadow: card.boxShadow }}>
               <div className="mvp-compare-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#FAFAFB' }}>
                 <p style={{ padding: '16px 20px', fontSize: 12, fontWeight: 700, color: FAINT, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Un prestataire classique</p>
-                <p style={{ padding: '16px 20px', fontSize: 12, fontWeight: 700, color: ACCENT_INK, textTransform: 'uppercase', letterSpacing: '0.06em', background: ACCENT_SOFT }}>Un CTO partenaire</p>
+                <p style={{ padding: '16px 20px', fontSize: 12, fontWeight: 700, color: ACCENT_INK, textTransform: 'uppercase', letterSpacing: '0.06em', background: ACCENT_SOFT }}>Un CTO expérimenté</p>
               </div>
               {COMPARISON.slice(0, 4).map((row, i) => (
                 <div key={row.cto} className="mvp-compare-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: `1px solid ${LINE}` }}>

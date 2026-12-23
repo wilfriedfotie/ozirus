@@ -26,10 +26,10 @@ const sfMono = localFont({
 export const metadata: Metadata = {
   title: 'Votre produit IA-native (SaaS ou app mobile) en 15 ou 30 jours — -30 % : à partir de 2 100 € HT | Ozirus',
   description:
-    'Votre SaaS ou app mobile IA-native avec un CTO partenaire : agents IA, serveur MCP, télémétrie dès la v1. -30 % en ce moment : 15 jours à partir de 2 100 € HT (au lieu de 3 000 €) ou 30 jours à 3 500 € HT (au lieu de 5 000 €). Une version testable tous les 2 jours, prix fixe, code à votre nom.',
+    'Votre SaaS ou app mobile IA-native avec un CTO expérimenté : agents IA, serveur MCP, télémétrie dès la v1. -30 % en ce moment : 15 jours à partir de 2 100 € HT (au lieu de 3 000 €) ou 30 jours à 3 500 € HT (au lieu de 5 000 €). Une version testable tous les 2 jours, prix fixe, code à votre nom.',
   alternates: { canonical: 'https://mvp.ozirus.agency' },
   openGraph: {
-    title: 'Votre produit IA-native en 15 ou 30 jours, avec un CTO partenaire',
+    title: 'Votre produit IA-native en 15 ou 30 jours, avec un CTO expérimenté',
     description:
       'Agents IA, serveur MCP et télémétrie dès la v1 : un produit cadré, construit et mis en ligne. Une version testable tous les 2 jours, ajustements inclus jusqu\'à la mise en ligne. -30 % : 15 jours à 2 100 € HT ou 30 jours à 3 500 € HT.',
     url: 'https://mvp.ozirus.agency',
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Votre produit IA-native en 15 ou 30 jours, avec un CTO partenaire',
+    title: 'Votre produit IA-native en 15 ou 30 jours, avec un CTO expérimenté',
     description: 'Agents IA, MCP, télémétrie. Deux formats, prix fixe, une version testable tous les 2 jours et code à votre nom.',
     images: ['/og-image.jpg'],
   },
