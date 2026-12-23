@@ -1,0 +1,28 @@
+.page { background: #fff; color: #0A0A0A; padding: clamp(56px, 9vw, 104px) 24px; }
+.article { max-width: 760px; margin: 0 auto; }
+.by { font-size: 15px; color: #71717A; }
+.article p { font-size: 17px; line-height: 1.65; color: #3F3F46; margin: 0 0 18px; }
+.article .by { font-size: 15px; color: #71717A; margin-bottom: 48px; }
+.article h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; margin: 56px 0 16px; scroll-margin-top: 88px; }
+.article h3 { font-family: var(--font-sans-loaded), sans-serif; font-size: 18px; font-weight: 600; letter-spacing: 0; margin: 28px 0 8px; }
+.article p a, .sources a { color: #5B4BE0; text-decoration: underline; text-underline-offset: 3px; }
+.article p strong { color: #0A0A0A; }
+.article .definition { font-size: clamp(19px, 2.4vw, 23px); line-height: 1.5; color: #0A0A0A; padding: 28px; border-radius: 24px; background: #F4F2FF; }
+.article p a.ref { font-size: 13px; text-decoration: none; }
+
+.scroll { overflow-x: auto; border-top: 1px solid #0A0A0A; border-bottom: 1px solid #E4E4E7; }
+.scroll table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.scroll th, .scroll td { text-align: left; vertical-align: top; padding: 14px 16px 14px 0; border-bottom: 1px solid #E4E4E7; color: #52525B; font-weight: 400; }
+.scroll tr:last-child > * { border-bottom: 0; }
+.scroll thead th { font-weight: 600; color: #0A0A0A; }
+.scroll tbody th { font-weight: 600; color: #5B4BE0; }
+
+.test, .sources { list-style: decimal; margin: 0; padding-left: 24px; }
+.test li { font-size: 17px; line-height: 1.5; padding: 10px 0 10px 6px; border-bottom: 1px solid #E4E4E7; }
+.test li::marker { color: #5B4BE0; font-weight: 600; }
+.sources li { font-size: 15px; line-height: 1.5; color: #52525B; margin-bottom: 10px; scroll-margin-top: 88px; }
+
+.cta { margin-top: 64px; padding: clamp(28px, 5vw, 44px); border-radius: 26px; background: #7967FF; }
+.article .cta h2 { margin: 0 0 10px; color: #fff; }
+.article .cta p { color: #fff; }
+.cta a { background: #fff; color: #0A0A0A; }

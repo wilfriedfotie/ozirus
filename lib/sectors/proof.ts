@@ -3,7 +3,7 @@
  * Projets livrés ou en cours par Ozirus, équipe, phrases d'unité / de rareté.
  * Aucun chiffre inventé : on décrit ce qui a été construit, pas un résultat non mesuré.
  * Ces textes ne passent PAS par localizeSector (ce sont des faits) : un projet africain centré
- * WhatsApp / Mobile Money est marqué `africaOnly` et n'est jamais montré hors Afrique.
+ * WhatsApp / Mobile Money est marqué `africaOnly` (jamais montré hors Afrique) ou a une version `eu`.
  */
 import type { Region } from '@/lib/currency';
 
@@ -14,7 +14,11 @@ export type Project = {
   field: string;
   text: string;
   status: string;
+  /** Site public du projet, sans `https://` (affiché tel quel). */
+  site?: string;
   africaOnly?: boolean;
+  /** Version hors Afrique (mêmes faits, sans WhatsApp, Mobile Money ni lieu africain). */
+  eu?: { field: string; text: string };
 };
 
 export const PROJECTS: Record<string, Project> = {
@@ -24,7 +28,11 @@ export const PROJECTS: Record<string, Project> = {
     field: 'Livraison de repas · Libreville',
     text: 'Commande de repas entièrement sur WhatsApp : catalogue photo, panier, paiement Mobile Money ou à la livraison, et un back-office pour chaque restaurant.',
     status: 'Pilote en cours',
-    africaOnly: true,
+    site: 'yaka.ga',
+    eu: {
+      field: 'Livraison de repas',
+      text: 'Commande de repas dans une simple conversation : catalogue photo, panier, paiement, et un back-office pour chaque restaurant.',
+    },
   },
   resto: {
     id: 'resto',
@@ -50,13 +58,6 @@ export const PROJECTS: Record<string, Project> = {
     status: 'Application mobile',
     africaOnly: true,
   },
-  ndougssa: {
-    id: 'ndougssa',
-    name: 'Ndougssa Palace',
-    field: 'Salle de réception · 400 places',
-    text: 'Le site de la salle : visite en vidéo, salles, formules et menus traiteur, avec un back-office pour tout mettre à jour sans développeur.',
-    status: 'En ligne',
-  },
   itrade: {
     id: 'itrade',
     name: 'iTrade Transit',
@@ -71,62 +72,59 @@ export const PROJECTS: Record<string, Project> = {
     text: 'Gestion de la ferme dans un seul outil : bâtiments, bandes, alimentation, santé du cheptel et production.',
     status: 'En développement',
   },
-  thamani: {
-    id: 'thamani',
-    name: 'Thamani',
-    field: 'Boutique en ligne',
-    text: 'Application e-commerce Android et iOS : catalogue, panier, commande et suivi de livraison.',
-    status: 'Application mobile',
-  },
-  coachaa: {
-    id: 'coachaa',
-    name: 'Coachaa',
-    field: 'IA commerciale',
-    text: 'Une IA qui analyse les appels commerciaux et génère des entraînements sur mesure pour chaque vendeur.',
-    status: 'Plateforme web',
-  },
-  workernav: {
-    id: 'workernav',
-    name: 'WorkerNav',
-    field: 'Recrutement de main-d’œuvre',
-    text: 'Mise en relation entre travailleurs et entreprises, avec des applications iOS, Android et web.',
-    status: 'Applications mobiles',
+  hazinance: {
+    id: 'hazinance',
+    name: 'Hazinance',
+    field: 'Patrimoine et finance',
+    text: 'Une application qui estime un patrimoine, même sans prix public : terrain, élevage, commerce. Chaque estimation donne une fourchette et explique son calcul.',
+    status: 'En développement',
   },
 };
 
 /** Projets par secteur, du plus pertinent au moins pertinent. Complété par DEFAULT_PROJECTS. */
 const SECTOR_PROJECTS: Record<string, string[]> = {
-  commerce: ['thamani', 'cdc', 'zedpay'],
-  restaurant: ['yaka', 'resto', 'ndougssa'],
-  beaute: ['cdc', 'ndougssa', 'coachaa'],
-  sante: ['coachaa', 'workernav', 'itrade'],
-  pharmacie: ['thamani', 'zedpay', 'itrade'],
-  hotellerie: ['ndougssa', 'yaka', 'workernav'],
-  immobilier: ['coachaa', 'ndougssa', 'thamani'],
-  btp: ['workernav', 'itrade', 'lafo'],
-  formation: ['coachaa', 'cdc', 'workernav'],
-  logistique: ['itrade', 'yaka', 'workernav'],
-  distribution: ['itrade', 'thamani', 'zedpay'],
-  ecommerce: ['thamani', 'yaka', 'cdc'],
-  agriculture: ['lafo', 'itrade', 'zedpay'],
-  garage: ['itrade', 'workernav', 'thamani'],
-  sport: ['cdc', 'coachaa', 'thamani'],
-  evenementiel: ['ndougssa', 'yaka', 'cdc'],
-  finance: ['zedpay', 'coachaa', 'itrade'],
+  commerce: ['yaka', 'hazinance', 'cdc'],
+  restaurant: ['yaka', 'resto', 'cdc'],
+  beaute: ['cdc', 'hazinance', 'yaka'],
+  sante: ['hazinance', 'yaka', 'itrade'],
+  pharmacie: ['yaka', 'zedpay', 'itrade'],
+  hotellerie: ['yaka', 'resto', 'hazinance'],
+  immobilier: ['hazinance', 'yaka', 'itrade'],
+  btp: ['hazinance', 'itrade', 'lafo'],
+  formation: ['hazinance', 'cdc', 'yaka'],
+  logistique: ['itrade', 'yaka', 'hazinance'],
+  distribution: ['itrade', 'yaka', 'zedpay'],
+  ecommerce: ['yaka', 'hazinance', 'cdc'],
+  agriculture: ['lafo', 'hazinance', 'itrade'],
+  garage: ['itrade', 'yaka', 'hazinance'],
+  sport: ['cdc', 'hazinance', 'yaka'],
+  evenementiel: ['yaka', 'cdc', 'hazinance'],
+  finance: ['hazinance', 'zedpay', 'itrade'],
 };
-const DEFAULT_PROJECTS = ['itrade', 'ndougssa', 'coachaa', 'thamani', 'lafo', 'workernav'];
+const DEFAULT_PROJECTS = ['hazinance', 'yaka', 'itrade', 'lafo'];
 
 export function projectsFor(slug: string, region: Region, count = 3): Project[] {
   const ids = [...(SECTOR_PROJECTS[slug] ?? []), ...DEFAULT_PROJECTS];
   const out: Project[] = [];
-  for (const id of ids) {
+  for (const id of new Set(ids)) {
     const p = PROJECTS[id];
-    if (!p || out.includes(p) || (p.africaOnly && region !== 'africa')) continue;
-    out.push(p);
+    if (!p || (p.africaOnly && region !== 'africa')) continue;
+    out.push(region === 'africa' ? p : { ...p, ...p.eu });
     if (out.length === count) break;
   }
   return out;
 }
+
+/**
+ * Situation IMAGINÉE pour montrer un avant / après (home seulement). Formulée au visiteur (« Si vous êtes… ») :
+ * ne jamais la présenter comme un client. Jamais dans PROJECTS, que les pages secteur présentent comme réels.
+ */
+export const EXAMPLE = {
+  name: 'Si vous êtes grossiste',
+  field: 'L’IA dans votre entreprise',
+  before: 'vos commandes recopiées à la main, stock vérifié par téléphone, factures faites le soir.',
+  after: 'l’IA lit chaque commande, vérifie le stock et prépare la facture. Le responsable valide.',
+};
 
 export type TeamMember = { name: string; role: string; proof: string };
 

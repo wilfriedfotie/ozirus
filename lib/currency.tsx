@@ -81,9 +81,16 @@ export function useDetectedRegion(): { region: Region; ready: boolean } {
   return { region: cur === 'XAF' ? 'africa' : 'world', ready };
 }
 
+const CurrencyReadyCtx = createContext(false);
+export const useCurrencyReady = () => useContext(CurrencyReadyCtx);
+
 export function CurrencyProvider({ children }: { children: React.ReactNode }) {
-  const cur = useDetectedCurrency();
-  return <CurrencyCtx.Provider value={cur}>{children}</CurrencyCtx.Provider>;
+  const { cur, ready } = useDetectedCurrencyState();
+  return (
+    <CurrencyCtx.Provider value={cur}>
+      <CurrencyReadyCtx.Provider value={ready}>{children}</CurrencyReadyCtx.Provider>
+    </CurrencyCtx.Provider>
+  );
 }
 
 export const useCurrency = () => useContext(CurrencyCtx);

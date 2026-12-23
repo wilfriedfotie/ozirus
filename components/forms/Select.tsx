@@ -13,6 +13,8 @@ export interface SelectOption {
   value: string;
   label: string;
   description?: string;
+  /** Point de couleur devant le libellé (ex. couleur d'un métier). */
+  dot?: string;
 }
 
 interface SelectProps {
@@ -26,6 +28,11 @@ interface SelectProps {
   /** Couleur d'accent (focus, option choisie). Violet du backoffice par défaut. */
   accent?: string;
   style?: React.CSSProperties;
+  /** Déclencheur stylé par la page (ex. pastille) : remplace tout le style `inputStyle`. */
+  className?: string;
+  /** Largeur minimale de la liste, quand le déclencheur est étroit. */
+  minListWidth?: number;
+  'aria-label'?: string;
   'aria-labelledby'?: string;
 }
 
@@ -35,7 +42,7 @@ const GAP = 6;
 // Comparaison insensible aux accents et à la casse (« sen » → « Sénégal »).
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-export function Select({ options, value, onChange, id, placeholder = 'Sélectionner…', invalid, disabled, accent = ADMIN.primary, style, ...aria }: SelectProps) {
+export function Select({ options, value, onChange, id, placeholder = 'Sélectionner…', invalid, disabled, accent = ADMIN.primary, style, className, minListWidth = MIN_LIST_WIDTH, ...aria }: SelectProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [focused, setFocused] = useState(false);
@@ -56,7 +63,7 @@ export function Select({ options, value, onChange, id, placeholder = 'Sélection
     // On ouvre vers le haut seulement s'il manque de place en bas et qu'il y en a plus en haut.
     const up = below < Math.min(MAX_LIST_HEIGHT, 160) && above > below;
     // Un déclencheur étroit (ex. nombre de personnes) garde une liste lisible, sans sortir de l'écran.
-    const width = Math.max(r.width, MIN_LIST_WIDTH);
+    const width = Math.max(r.width, minListWidth);
     const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
     setPos(up
       ? { left, width, bottom: window.innerHeight - r.top + GAP, maxHeight: Math.min(MAX_LIST_HEIGHT, above) }
@@ -171,13 +178,15 @@ export function Select({ options, value, onChange, id, placeholder = 'Sélection
         aria-controls={open ? listId : undefined}
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
         aria-invalid={invalid || undefined}
+        aria-label={aria['aria-label']}
+        className={className}
         aria-labelledby={aria['aria-labelledby']}
         disabled={disabled}
         onClick={() => (open ? close() : openList())}
         onKeyDown={onKeyDown}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        style={{
+        style={className ? style : {
           ...inputStyle,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
           textAlign: 'left', fontFamily: 'inherit', color: selected ? ADMIN.ink : ADMIN.faint,
@@ -190,7 +199,7 @@ export function Select({ options, value, onChange, id, placeholder = 'Sélection
         }}
       >
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selected ? selected.label : placeholder}</span>
-        <ChevronDown size={16} color={open ? accent : ADMIN.faint} style={{ flexShrink: 0, transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'none' }} />
+        <ChevronDown size={16} color={className ? 'currentColor' : open ? accent : ADMIN.faint} style={{ flexShrink: 0, transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'none' }} />
       </button>
 
       {open && pos && createPortal(
@@ -198,10 +207,12 @@ export function Select({ options, value, onChange, id, placeholder = 'Sélection
           ref={listRef}
           id={listId}
           role="listbox"
+          data-free-scroll
+          aria-label={aria['aria-label']}
           aria-labelledby={aria['aria-labelledby']}
           style={{
             position: 'fixed', zIndex: 1000, left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight,
-            overflowY: 'auto', scrollbarWidth: 'thin', scrollbarColor: `${ADMIN.border} transparent`,
+            overflowY: 'auto', overscrollBehavior: 'contain', scrollbarWidth: 'thin', scrollbarColor: `${ADMIN.border} transparent`,
             margin: 0, padding: 4, listStyle: 'none', background: '#FFF',
             border: `1px solid ${ADMIN.border}`, borderRadius: 12, boxShadow: '0 16px 40px -12px rgba(15,23,42,0.22)',
             fontFamily: 'var(--font-sans-loaded), DM Sans, sans-serif',
@@ -226,7 +237,8 @@ export function Select({ options, value, onChange, id, placeholder = 'Sélection
                   background: isActive ? ADMIN.surface : 'transparent',
                 }}
               >
-                <span style={{ minWidth: 0 }}>
+                {o.dot && <span aria-hidden style={{ width: 8, height: 8, borderRadius: 99, background: o.dot, flexShrink: 0 }} />}
+                <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
                   <span style={{ display: 'block', fontSize: optionSize, fontWeight: isSelected ? 700 : 500, color: isSelected ? accent : ADMIN.ink }}>{o.label}</span>
                   {o.description && <span style={{ display: 'block', fontSize: optionSize - 1.5, color: ADMIN.faint, marginTop: 1 }}>{o.description}</span>}
                 </span>

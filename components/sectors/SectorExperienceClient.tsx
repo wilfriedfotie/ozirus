@@ -344,7 +344,7 @@ export default function SectorExperienceClient({
                 <span className={s.caseTime}>{p.field}</span>
                 <h3 className={s.caseTitle}>{p.name}</h3>
                 <p className={s.caseHow}>{p.text}</p>
-                <div className={s.caseTools}>{p.status}</div>
+                <div className={s.caseTools}>{p.status}{p.site && <>{' · '}<a href={`https://${p.site}`} target="_blank" rel="noopener noreferrer" aria-label={`Voir le site de ${p.name} (${p.site})`}>{p.site}</a></>}</div>
               </motion.div>
             ))}
           </div>

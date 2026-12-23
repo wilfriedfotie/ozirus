@@ -161,6 +161,7 @@ export function usePagedScroll({ navOffset = NAV }: { navOffset?: number } = {})
     };
 
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return; // déjà traité (ex. flèches dans une liste déroulante)
       const el = e.target;
       if (el instanceof Element && el.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="region"]')) return;
       const down = ['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey);
@@ -188,7 +189,12 @@ export function usePagedScroll({ navOffset = NAV }: { navOffset?: number } = {})
     if (lenisRef.current) {
       jumping.current = true;
       setActive(page);
-      lenisRef.current.scrollTo(y, { duration: 1.1, easing: (t: number) => 1 - Math.pow(1 - t, 4), lock: true, force: true, onComplete: () => { jumping.current = false; } });
+      lenisRef.current.scrollTo(y, { duration: 1.1, easing: (t: number) => 1 - Math.pow(1 - t, 4), lock: true, force: true, onComplete: () => {
+        // les pages traversées ont pu changer de taille (content-visibility) : on se recale pile sur la cible
+        const end = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navOffset);
+        if (Math.abs(end - window.scrollY) > 4) lenisRef.current?.scrollTo(end, { immediate: true, force: true });
+        jumping.current = false;
+      } });
     } else {
       window.scrollTo({ top: y, behavior: 'smooth' });
     }

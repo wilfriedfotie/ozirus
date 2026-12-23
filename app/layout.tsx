@@ -28,16 +28,16 @@ const clashDisplay = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ozirus.agency'),
-  title: 'Ozirus Agency — Agence IA & Développement Logiciel | Europe • Afrique • Amérique du Nord',
-  description: 'Ozirus Agency conçoit et déploie des agents IA, des automatisations, des SaaS et des applications mobiles pour les PME en Europe (France, Belgique, Suisse), en Afrique francophone et en Amérique du Nord.',
+  title: 'Ozirus Agency — Agence IA & Développement Logiciel | Europe • Afrique',
+  description: 'Ozirus Agency conçoit et déploie des agents IA, des automatisations, des logiciels en ligne et des applications mobiles pour les PME en Europe (France, Belgique, Suisse) et en Afrique francophone.',
   keywords: 'agence IA France, agence IA Belgique, agence IA Suisse, agent IA PME, automatisation IA PME, intégration IA entreprise, chatbot IA entreprise, développement SaaS sur mesure, application mobile IA, agence IA Afrique, agence digitale Canada',
   authors: [{ name: 'Ozirus Agency' }],
   creator: 'Ozirus Agency',
   publisher: 'Ozirus Agency',
   robots: 'index, follow',
   openGraph: {
-    title: 'Ozirus Agency — Solutions IA & Logiciels pour PME | Europe • Afrique • Amérique du Nord',
-    description: 'Déployez des agents IA et des logiciels sur mesure. Nous accompagnons les PME en Europe (France, Belgique, Suisse), en Afrique francophone et en Amérique du Nord.',
+    title: 'Ozirus Agency — Solutions IA & Logiciels pour PME | Europe • Afrique',
+    description: 'Déployez des agents IA et des logiciels sur mesure. Nous accompagnons les PME en Europe (France, Belgique, Suisse) et en Afrique francophone.',
     url: 'https://ozirus.agency',
     siteName: 'Ozirus Agency',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Ozirus Agency - Solutions IA et Digitales' }],
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Ozirus Agency — Agents IA & Logiciels sur mesure',
-    description: 'Agents IA, SaaS et Applications Mobiles — des solutions concrètes pour la croissance des PME en Europe, en Afrique et en Amérique du Nord.',
+    description: 'Agents IA, logiciels en ligne et Applications Mobiles — des solutions concrètes pour la croissance des PME en Europe et en Afrique.',
     images: ['/og-image.jpg'],
   },
 };
@@ -55,10 +55,21 @@ export const metadata: Metadata = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
+  '@id': 'https://ozirus.agency/#organization',
+  email: 'wilfried@ozirus.agency',
+  slogan: 'Louez le modèle. Gardez le cerveau.',
+  founder: {
+    '@type': 'Person',
+    '@id': 'https://ozirus.agency/#wilfried-fotie',
+    name: 'Wilfried Fotie',
+    jobTitle: 'Fondateur et CTO',
+    sameAs: ['https://www.linkedin.com/in/wilfried-fotie/'],
+  },
+  knowsAbout: ['Architecture cognitive', 'Agents IA', 'Souveraineté de l’IA en entreprise', 'Automatisation des PME', 'Développement d’applications'],
   name: 'Ozirus Agency',
   url: 'https://ozirus.agency',
   logo: 'https://ozirus.agency/logo.png',
-  description: 'Agence internationale en intelligence artificielle : agents IA, automatisations, logiciels SaaS et applications mobiles pour PME.',
+  description: 'Agence internationale en intelligence artificielle : agents IA, automatisations, logiciels SaaS et applications mobiles pour PME. La mémoire, les règles et le code restent la propriété du client.',
   areaServed: [
     { '@type': 'AdministrativeArea', name: 'Europe' },
     { '@type': 'AdministrativeArea', name: 'Afrique' },

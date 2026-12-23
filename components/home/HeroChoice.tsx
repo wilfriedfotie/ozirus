@@ -13,8 +13,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Building2, Rocket } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import { useRegion } from '@/lib/currency';
-import { CAROUSEL, carouselStory } from './sectorStory';
-import { storyFor } from './europe';
+import { CAROUSEL, carouselStory, kickerFor } from './sectorStory';
 
 export const PROFILE_KEY = 'ozirus_home_profile';
 
@@ -38,12 +37,12 @@ export function sectorMessage(label: string | null) {
 /** Libellé du métier dans la région du visiteur (ex. finance : « Courtage » en Europe). */
 export function useSectorLabel() {
   const region = useRegion();
-  return (id: string) => storyFor(id, carouselStory(id), region).kicker;
+  return (id: string) => kickerFor(id, region);
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const swap = {
-  initial: { opacity: 0, y: 14 },
+  initial: false as const,
   animate: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
   exit: { opacity: 0, y: -10, transition: { duration: 0.2 } },
 };
@@ -54,12 +53,15 @@ export default function HeroChoice({
   onClear,
   onContact,
   onExplore,
+  onGains,
 }: {
   profile: string | null;
   onPick: (id: string) => void;
   onClear: () => void;
   onContact: (label: string) => void;
   onExplore: () => void;
+  /** Afrique : mène à la page « Vos gains » (le marché découvre l'IA, on commence par l'argent). */
+  onGains?: () => void;
 }) {
   const [step, setStep] = useState<'ask' | 'sector'>('ask');
   const label = useSectorLabel();
@@ -99,11 +101,11 @@ export default function HeroChoice({
               <Link href="/mvp" className="ozh-choice-card" onClick={() => track('home_path', { path: 'product' })}>
                 <Rocket size={20} aria-hidden />
                 <span className="ozh-choice-t">Faire développer mon application</span>
-                <span className="ozh-choice-s">Mobile, web ou outil sur mesure : en ligne en 15 ou 30 jours, avec un CTO partenaire</span>
+                <span className="ozh-choice-s">Mobile, web ou outil sur mesure : en ligne en 15 ou 30 jours, avec un expert technique à vos côtés</span>
                 <ArrowRight size={18} className="ozh-choice-go" aria-hidden />
               </Link>
             </div>
-            <button type="button" className="ozh-choice-skip" onClick={onExplore}>Je préfère découvrir d’abord</button>
+            <button type="button" className="ozh-choice-skip" onClick={onGains ?? onExplore}>{onGains ? 'Combien l’IA peut me faire gagner ?' : 'Je préfère découvrir d’abord'}</button>
           </motion.div>
         ) : (
           <motion.div key="sector" {...swap}>
@@ -117,7 +119,7 @@ export default function HeroChoice({
                   key={c.id}
                   type="button"
                   role="listitem"
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0, transition: { delay: i * 0.02, duration: 0.3, ease: EASE } }}
                   onClick={() => { onPick(c.id); setStep('ask'); }}
                 >

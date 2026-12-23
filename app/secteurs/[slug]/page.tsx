@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ALL_SECTORS, getRelatedSectors, getSectorBySlug } from '@/lib/sectors';
+import { localizeSector } from '@/lib/sectors/localize';
 import SectorExperienceClient from '@/components/sectors/SectorExperienceClient';
 
 const SITE_URL = 'https://ozirus.agency';
@@ -67,6 +68,8 @@ export default async function SectorDetailPage({
   const canonical = `${SITE_URL}/secteurs/${sector.slug}`;
 
   // JSON-LD multi-entités pour SEO & GEO (Service + FAQPage + BreadcrumbList + HowTo)
+  // Même version que le HTML servi (hors Afrique) : les données structurées doivent correspondre au texte affiché.
+  const eu = localizeSector(sector);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -75,13 +78,13 @@ export default async function SectorDetailPage({
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Accueil', item: SITE_URL },
           { '@type': 'ListItem', position: 2, name: 'Secteurs', item: `${SITE_URL}/secteurs` },
-          { '@type': 'ListItem', position: 3, name: sector.name, item: canonical },
+          { '@type': 'ListItem', position: 3, name: eu.name, item: canonical },
         ],
       },
       {
         '@type': 'Service',
-        name: `Solutions IA pour ${sector.name}`,
-        serviceType: `Intégration IA et automatisation — ${sector.name}`,
+        name: `Solutions IA pour ${eu.name}`,
+        serviceType: `Intégration IA et automatisation — ${eu.name}`,
         description: sector.seo.geoSummary,
         url: canonical,
         provider: {
@@ -91,15 +94,15 @@ export default async function SectorDetailPage({
         },
         audience: {
           '@type': 'Audience',
-          audienceType: sector.decisionMaker,
+          audienceType: eu.decisionMaker,
         },
         areaServed: ['Afrique', 'Europe', 'Amérique du Nord', 'France', 'Suisse', 'Belgique', 'Canada', 'Cameroun', 'Côte d’Ivoire', 'Sénégal'],
       },
       {
         '@type': 'HowTo',
-        name: `Déployer l’IA dans le secteur ${sector.name}`,
+        name: `Déployer l’IA dans le secteur ${eu.name}`,
         description: sector.seo.description,
-        step: sector.roadmap.map((r, i) => ({
+        step: eu.roadmap.map((r, i) => ({
           '@type': 'HowToStep',
           position: i + 1,
           name: r.title,
@@ -108,7 +111,7 @@ export default async function SectorDetailPage({
       },
       {
         '@type': 'FAQPage',
-        mainEntity: sector.faqs.map(f => ({
+        mainEntity: eu.faqs.map(f => ({
           '@type': 'Question',
           name: f.q,
           acceptedAnswer: {
