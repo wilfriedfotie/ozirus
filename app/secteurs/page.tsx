@@ -8,7 +8,7 @@ const SITE_URL = 'https://ozirus.agency';
 export const metadata: Metadata = {
   title: 'IA par Secteur d’Activité (17 Métiers) : Avant/Après & Cas d’Usage | Ozirus Agency',
   description:
-    'Explorez concrètement ce que l’intelligence artificielle transforme dans 17 secteurs d’activité : commerce, restauration, beauté, santé, pharmacie, hôtellerie, immobilier, BTP, écoles, logistique, distribution, e-commerce, agriculture, garages, sport, événementiel et microfinance.',
+    'Explorez concrètement ce que l’intelligence artificielle transforme dans 17 secteurs d’activité : commerce, restauration, beauté, santé, pharmacie, hôtellerie, immobilier, BTP, écoles, logistique, distribution, e-commerce, agriculture, garages, sport, événementiel et services financiers.',
   alternates: {
     canonical: `${SITE_URL}/secteurs`,
   },

@@ -18,7 +18,7 @@ type IdleWindow = Window & {
 };
 
 /** Télécharge des modules pendant un temps mort du navigateur (pas en économie de données / 3G). */
-export function useIdlePrefetch(loaders: (() => Promise<unknown>)[]) {
+export function useIdlePrefetch(loaders: (() => Promise<unknown>)[], key = '') {
   useEffect(() => {
     if (isSlowNetwork()) return;
     const run = () => loaders.forEach(load => load().catch(() => {}));
@@ -29,9 +29,9 @@ export function useIdlePrefetch(loaders: (() => Promise<unknown>)[]) {
     }
     const t = window.setTimeout(run, 2500);
     return () => window.clearTimeout(t);
-    // les loaders sont des constantes du module appelant
+    // les loaders sont des constantes du module appelant ; `key` change quand leur liste change
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [key]);
 }
 
 /** Monte `children` quand la zone arrive à moins d'un écran et demi ; avant, affiche `fallback`. */
@@ -57,10 +57,11 @@ export function NearView({ children, fallback, margin = '150% 0px' }: { children
   return <div ref={ref}>{near ? children : fallback}</div>;
 }
 
-/** Place du carrousel Secteurs : une carte qui « respire », à la taille du vrai carrousel. */
+/** Réserve les deux colonnes de la section métiers. */
 export function CarouselSkeleton() {
   return (
     <div className="ozh-skel-car" aria-hidden>
+      <div className="ozh-skel ozh-skel-card" />
       <div className="ozh-skel ozh-skel-card" />
     </div>
   );

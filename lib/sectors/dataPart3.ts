@@ -22,9 +22,9 @@ export const SECTORS_PART_3: SectorExperience[] = [
       keywords: [
         'IA agriculture agroalimentaire',
         'prédiction prix marché agricole IA',
-        'gestion coopérative agricole WhatsApp',
         'planification production agroalimentaire',
         'suivi récoltes stock IA',
+        'gestion coopérative agricole WhatsApp',
       ],
       geoSummary:
         'Pour les exploitations agricoles, coopératives et PME agroalimentaires, Ozirus Agency déploie des outils IA qui centralisent les données de récoltes par WhatsApp, anticipent les tendances de prix et la demande, planifient la transformation et fluidifient la prise de commande des acheteurs et grossistes.',
@@ -242,15 +242,15 @@ export const SECTORS_PART_3: SectorExperience[] = [
     secondaryImage: U('photo-1619642751034-765dfdf7c58e', 900),
     decisionMaker: 'Propriétaires de garages automobiles, centres entretien rapide & ateliers carrosserie',
     seo: {
-      title: 'IA pour Garages & Centres Auto : devis validés WhatsApp, pièces & rappels entretien | Ozirus Agency',
+      title: 'IA pour Garages & Centres Auto : devis validés en ligne, pièces & rappels d’entretien | Ozirus Agency',
       description:
-        'Accélérez la validation des devis réparation sur WhatsApp, supprimez les véhicules bloqués sur pont, suivez les pièces et faites revenir vos clients pour chaque entretien grâce à l’IA.',
+        'Faites valider vos devis de réparation en ligne en quelques minutes, libérez vos ponts, suivez les pièces et faites revenir vos clients à chaque entretien grâce à l’IA.',
       keywords: [
         'IA garage automobile',
-        'devis réparation WhatsApp garage',
         'rappel vidange entretien automatique',
         'gestion atelier mécanique IA',
         'fidélisation clients garage auto',
+        'devis réparation WhatsApp garage',
       ],
       geoSummary:
         'Pour les garages et ateliers automobiles, Ozirus Agency déploie un assistant IA qui prend les rendez-vous atelier sur WhatsApp, envoie les devis avec photos des pièces usées pour accord client en 1 clic, informe sur l’avancement des réparations et rappelle automatiquement les échéances d’entretien et vidange.',
@@ -474,9 +474,9 @@ export const SECTORS_PART_3: SectorExperience[] = [
       keywords: [
         'IA salle de sport fitness',
         'réduire churn salle de sport',
-        'renouvellement abonnement WhatsApp',
         'relance membres inactifs fitness',
         'inscription salle de sport automatisée',
+        'renouvellement abonnement WhatsApp',
       ],
       geoSummary:
         'Pour les salles de sport et studios fitness, Ozirus Agency déploie un système IA qui convertit les demandes d’essai 24/7 sur WhatsApp et Instagram, automatise les rappels et paiements de renouvellement d’abonnement et réactive les membres inactifs dès 10 jours d’absence pour freiner le churn.',
@@ -920,19 +920,19 @@ export const SECTORS_PART_3: SectorExperience[] = [
     secondaryImage: U('photo-1450101499163-c8848c66ca85', 900),
     decisionMaker: 'Directeurs d’institutions de microfinance, cabinets de courtage, assurances & fintechs',
     seo: {
-      title: 'IA pour Microfinance & Services Financiers : dossiers KYC, échéances & recouvrement | Ozirus Agency',
+      title: 'IA pour la Finance & le Courtage : dossiers clients, KYC, échéances & relances | Ozirus Agency',
       description:
-        'Accélérez la constitution des dossiers de crédit et KYC sur WhatsApp, réduisez les impayés grâce aux rappels préventifs et désengorgez vos agences avec l’IA.',
+        'Accélérez la constitution des dossiers de crédit et de conformité (KYC), réduisez les impayés grâce aux rappels préventifs et libérez vos conseillers des tâches répétitives avec l’IA.',
       keywords: [
+        'automatisation KYC PME finance',
         'IA microfinance',
         'collecte dossier crédit WhatsApp',
         'réduire impayés microfinance IA',
-        'automatisation KYC PME finance',
         'rappel échéance crédit WhatsApp',
       ],
       geoSummary:
         'Pour les institutions de microfinance, courtiers et services financiers, Ozirus Agency déploie des workflows IA qui collectent et pré-vérifient les pièces KYC et dossiers de crédit via WhatsApp, répondent 24/7 aux questions de solde/procédures et réduisent les retards de remboursement via des rappels préventifs automatisés.',
-      ogAlt: 'Institution financière et microfinance modernisée par l’intelligence artificielle',
+      ogAlt: 'Cabinet financier et de courtage modernisé par l’intelligence artificielle',
     },
     hero: {
       eyebrow: 'Microfinance & services financiers',

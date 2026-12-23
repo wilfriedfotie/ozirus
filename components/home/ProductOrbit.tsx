@@ -17,7 +17,7 @@ type CardDef = { visual: ShowcaseProduct | 'automation'; step: number; title: st
 const CARDS: CardDef[] = [
   // Onboarding complet (splash + 3 pages) : ~2 s par page, un peu plus vif que la démo /mvp.
   { visual: 'mobile', step: 0, title: 'Application mobile iOS et Android', tab: 'App mobile', hold: 7800 },
-  { visual: 'web', step: 0, title: 'SaaS : une IA entraînée sur vos données', tab: 'SaaS' },
+  { visual: 'web', step: 0, title: 'Application web avec une IA entraînée sur vos données', tab: 'Web' },
   { visual: 'automation', step: 0, title: 'Automatisation : une commande traitée de bout en bout', tab: 'Automatisation' },
   { visual: 'desktop', step: 2, title: 'Application desktop, même hors ligne', tab: 'App desktop' },
 ];

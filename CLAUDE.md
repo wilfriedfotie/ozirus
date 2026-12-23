@@ -14,7 +14,7 @@ puis erreurs 500 `ENOENT _buildManifest.js.tmp`). Remède : arrêter les deux, `
 ## Landings sur sous-domaine
 
 `lib/subdomains.ts` (`SUBDOMAIN_ROUTES`) est la source unique : `mvp.ozirus.agency` → `/mvp`,
-`formation.ozirus.agency` → `/formation-ia`, `resto.ozirus.agency` → `/resto`, `cdc.ozirus.agency` → `/cdc`, `ressources.ozirus.agency` → `/ressources`. `next.config.ts` en génère les rewrites (seul `/`
+`formation.ozirus.agency` → `/formation-ia`, `resto.ozirus.agency` → `/resto`, `cdc.ozirus.agency` → `/cdc`, `ressources.ozirus.agency` → `/ressources`, `ozia.ozirus.agency` → `/ozia`. `next.config.ts` en génère les rewrites (seul `/`
 est réécrit, sauf entrée `subpaths: true`). Sur un sous-domaine, un lien relatif vers `/` resservirait la landing : les liens
 vers le site principal passent par `useMainSiteHref()` (`lib/useMainSiteHref.ts`). Chaque
 landing a son propre header autonome (ancres de la page + CTA, aucun lien vers le reste du site) :
@@ -125,7 +125,8 @@ carte, WhatsApp → SMS / en ligne, lieux africains → européens). **Adapter, 
 finance = courtage et non microfinance) ; les règles génériques de `localize.ts` ne sont que le filet de sécurité. Une nouvelle
 donnée de secteur doit avoir sa version européenne et rester propre (aucune trace de WhatsApp, MoMo, FCFA, cash, diaspora,
 Douala… dans le rendu hors Afrique) ; `staleEuropeOverrides()` liste les chemins devenus invalides. Le hub passe par `localizeCard`. La page reste invisible le
-temps de la détection. Le `<title>` / les métadonnées SEO (serveur, statiques) restent ceux de la version africaine.
+temps de la détection. Le `<title>` / les métadonnées SEO (serveur, statiques, une seule version) sont **neutres, Europe en premier** : pas de WhatsApp,
+Mobile Money, FCFA ni microfinance en tête (mots-clés africains en fin de liste) ; idem pour le SEO global de `app/layout.tsx`.
 Un nouveau secteur doit avoir son entrée dans `WA_STORIES` **et** dans `OPS_STORIES`.
 **Lisibilité + GEO** (« peu de gens lisent ») : sommaire collant (`Toc`), freins en cartes (coût mis en avant), délai de
 mise en place en grand chiffre, frise de déploiement, résultat avant/après affiché en premier ; le détail passe dans des
@@ -146,13 +147,28 @@ Liens à envoyer en réponse aux commentaires LinkedIn (quiz, calculateurs, guid
 autonome** dans `content/ressources/<slug>.html` : `plan-ia.html` → `ressources.ozirus.agency/plan-ia`. Un artifact Claude
 se **télécharge** (`read_file` du serveur claude-artifacts avec `paths`, puis copie du fichier sauvegardé), jamais recopié
 à la main, et le HTML n'est pas retouché : description, date, masquage et lien de l'artifact source vont dans la fiche
-`<slug>.json` (`artifact`, `title`, `description`, `tagline`, `cta`, `date`, `hidden`), qui survit à un nouveau téléchargement. Mettre à jour
-une ressource = re-télécharger l'artifact noté dans sa fiche. Aucun code à toucher. La route `app/ressources/[slug]/route.ts` sert le fichier en y injectant l'aperçu de lien
+`<slug>.json` (`artifact`, `title`, `description`, `tagline`, `cta`, `cover`, `date`, `hidden`), qui survit à un nouveau téléchargement. Mettre à jour
+une ressource = re-télécharger l'artifact noté dans sa fiche.
+**Un Claude Doc** (artifact « 📄 », pas de HTML à télécharger) : l'exporter en HTML (outil `export` du connecteur Claude Docs),
+récupérer le code JSX de chaque schéma (lecture du nœud du widget), puis `node scripts/ressource-from-doc.mjs <slug> <export.html>
+<id-widget>=<code.jsx>` : le texte du Doc est enveloppé tel quel dans la page Ozirus, schémas rendus en SVG. Champ `kit` de la fiche =
+fichier à télécharger dans `public/` (sans lui, bouton « Recevoir le kit par e-mail »). Aucun code à toucher. La route `app/ressources/[slug]/route.ts` sert le fichier en y injectant l'aperçu de lien
 (Open Graph, canonical, favicon) et la police « Clash Display » (`public/fonts/`) ; l'image d'aperçu est générée par
 `[slug]/og` (Clash Display en `.ttf` et logo violet dans `lib/og-assets/`, composition du haut de la home ; 2e ligne violette et bouton via `tagline` / `cta` de la fiche). Tout est prérendu au build : nouvelle ressource = en ligne au
-prochain déploiement. L'accueil (`app/ressources/page.tsx`) liste les ressources non masquées. Les ressources ne passent
+prochain déploiement. L'accueil (`app/ressources/page.tsx`) liste les ressources non masquées en cartes (vignette = `cover` de la fiche, image dans
+`public/ressources/`, aperçu du **résultat** et non du titre ; à défaut, l'image d'aperçu) et finit par la signature de Wilfried. Les ressources ne passent
 pas par le layout du site (ni bandeau cookies, ni mesure d'audience) : un traceur ajouté dans une ressource doit respecter
 `/cookies`. Sous-domaine déclaré avec `subpaths: true` dans `SUBDOMAIN_ROUTES` (réécrit aussi `/<slug>`).
+
+## Landing Ozia (`ozia.ozirus.agency`, `app/ozia/`)
+
+Liste d'attente d'Ozia, l'IA d'Ozirus présentée comme une collègue qui travaille sans qu'on lui écrive (mémoire de
+l'entreprise + mémoire privée, routines à heure fixe / sur événement / sur demande, présente dans e-mail, Teams, Slack,
+site et logiciels, validation d'abord). Europe d'abord : ni WhatsApp, ni Mobile Money, ni FCFA. Démo = `OziaRecap` des pages
+secteur, par métier (`OPS_STORIES`). Formulaire `WaitlistForm` (court dans le hero, complet en bas) → `/api/ozia/waitlist` :
+fiche dans Firestore `ozia_waitlist` via firebase-admin (règles `if false`, id = hash de l'e-mail, une 2e inscription complète
+la fiche), e-mail à Ozirus + confirmation à l'inscrit. Événement de mesure `ozia_waitlist` (après accord cookies).
+Aucun chiffre ni témoignage inventé ; le prix n'est pas annoncé.
 
 ## Cookies (`lib/consent.ts`, `components/CookieConsent.tsx`, `/cookies`)
 
@@ -174,7 +190,9 @@ Qualification de prospects par des setters (e-mail puis appel). **Tout est véri
   (`lib/partners/service.ts` = proxy fetch, même interface), qui lit avec firebase-admin
   (`lib/partners/serverService.ts`, identifiants `FIREBASE_SERVICE_ACCOUNT`). Un setter ne voit que ses prospects,
   ne reçoit aucun PIN et ne peut ni réattribuer ni supprimer.
-- E-mails : `send-email` via Resend, expéditeur `PARTNERS_EMAIL_FROM` (wilfried@ozirus.agency).
+- E-mails : `send-email` via Resend. **Adresse** d'envoi = `PARTNERS_EMAIL_FROM` (wilfried@ozirus.agency), refusée si hors
+  `@ozirus.agency` ; seul le **nom affiché** suit le setter. Réponses : e-mail du setter, sinon `normalizeReplyTo` (wilfried@ozirus.agency,
+  l'ancienne `info.ozirus@gmail.com` des réglages enregistrés est remplacée à la lecture).
 
 
 

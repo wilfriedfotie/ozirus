@@ -10,4 +10,5 @@ export const SUBDOMAIN_ROUTES: readonly { subdomain: string; route: string; subp
   { subdomain: 'cdc', route: '/cdc' },
   { subdomain: 'partners', route: '/partners' },
   { subdomain: 'ressources', route: '/ressources', subpaths: true },
+  { subdomain: 'ozia', route: '/ozia' },
 ];

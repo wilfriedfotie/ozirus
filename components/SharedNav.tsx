@@ -5,6 +5,7 @@ import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
 import { ArrowRight, ChevronDown, Search } from 'lucide-react';
 import { useMainSiteHref } from '@/lib/useMainSiteHref';
 import RegionSwitch from './RegionSwitch';
+import { useDetectedRegion } from '@/lib/currency';
 import { ALL_SECTORS } from '@/lib/sectors';
 
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -29,9 +30,10 @@ interface Props {
   onContactClick?: () => void;
 }
 
-const LANDING_ANCHORS: NavAnchor[] = [
+// Ozirus OS (#produits) n'existe sur la home que pour l'Afrique ; ailleurs, le lien mène au positionnement.
+const landingAnchors = (africa: boolean): NavAnchor[] => [
   { label: 'Services', href: '#services' },
-  { label: 'Produits', href: '#produits' },
+  africa ? { label: 'Produits', href: '#produits' } : { label: 'Votre IA', href: '#votre-ia' },
   { label: 'Résultats', href: '#realisations' },
 ];
 
@@ -48,6 +50,7 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
   const pathname = usePathname();
   const segment = useSelectedLayoutSegment();
   const siteHref = useMainSiteHref();
+  const africa = useDetectedRegion().region === 'africa';
   // Route réellement rendue (sur un sous-domaine, `pathname` vaut `/` quelle que soit la page).
   const route = segment ? `/${segment}` : pathname;
   const isLanding = route === '/';
@@ -95,11 +98,9 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
 
   // Sur la landing page : les 3 ancres de la page courante, puis le lien vers l'offre MVP
   const navLinks = isLanding
-    ? [...(propAnchors ?? LANDING_ANCHORS), { ...MVP_LINK, href: siteHref(MVP_LINK.href) }]
+    ? [...(propAnchors ?? landingAnchors(africa)), { ...MVP_LINK, href: siteHref(MVP_LINK.href) }]
     : [
-        { label: 'Services', href: siteHref('/#services') },
-        { label: 'Produits', href: siteHref('/#produits') },
-        { label: 'Résultats', href: siteHref('/#realisations') },
+        ...landingAnchors(africa).map(a => ({ ...a, href: siteHref(`/${a.href}`) })),
         { ...MVP_LINK, href: siteHref(MVP_LINK.href) },
       ];
 
@@ -155,7 +156,7 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
 
   // `segment` suit la route rendue (et non l'URL) : sur mvp.ozirus.agency, l'URL est `/`
   // mais la page rendue est `/mvp`. Les landings sur sous-domaine ont leur propre header.
-  if (pathname.startsWith('/admin') || segment === 'mvp' || segment === 'formation-ia' || segment === 'resto' || segment === 'cdc' || segment === 'book' || segment === 'partners' || segment === 'ressources') return null;
+  if (pathname.startsWith('/admin') || segment === 'mvp' || segment === 'formation-ia' || segment === 'resto' || segment === 'cdc' || segment === 'book' || segment === 'partners' || segment === 'ressources' || segment === 'ozia') return null;
 
   /* ── theme tokens ── */
   const textColor     = dark ? 'rgba(255,255,255,0.65)' : '#555';
@@ -398,7 +399,7 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
                       }}
                     >
                       <span style={{ fontSize: 12, color: dark ? '#A1A1AA' : '#71717A' }}>
-                        Avant / Après, schémas IA & ROI par métier
+                        Exemples et rentabilité par métier
                       </span>
                       <a
                         href={siteHref('/secteurs')}

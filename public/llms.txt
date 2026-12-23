@@ -1,12 +1,20 @@
 # Ozirus Agency
 
-> Agence internationale spécialisée en Intelligence Artificielle appliquée, agents IA WhatsApp/Web, automatisations métier et développement logiciel sur mesure pour PME et fondateurs en Afrique (Cameroun, Côte d’Ivoire, Sénégal), Europe (France, Suisse, Belgique) et Amérique du Nord (Canada, USA).
+> Agence internationale spécialisée en Intelligence Artificielle appliquée, agents IA connectés aux outils de l’entreprise (logiciel dédié, messageries, e-mail, site), automatisations métier et développement logiciel sur mesure pour PME et fondateurs en Afrique (Cameroun, Côte d’Ivoire, Sénégal), Europe (France, Suisse, Belgique) et Amérique du Nord (Canada, USA).
+
+## Positionnement
+
+« Louez le modèle. Gardez le cerveau. » Un fournisseur d’IA ne doit pas détenir l’architecture cognitive d’une entreprise : sa mémoire, ses règles, ses méthodes, ses accès, ses tests et son historique. Chez Ozirus, ces éléments, le code et les comptes restent la propriété du client. Le modèle (Claude, GPT, Gemini, Mistral ou modèle local) reste remplaçable.
+
+- Définition, tableau comparatif et test en 6 questions : https://ozirus.agency/architecture-cognitive
+- Fondateur et CTO : Wilfried Fotie, https://www.linkedin.com/in/wilfried-fotie/
 
 ## Site & Offres principales
 
 - Accueil : https://ozirus.agency
 - Hub des 17 secteurs IA : https://ozirus.agency/secteurs
-- Offre MVP & lancement de produit IA : https://ozirus.agency/mvp
+- Offre MVP & lancement de produit IA : https://ozirus.agency/mvp — prix fixe hors promotion : 3 000 € HT en 15 jours, 5 000 € HT en 30 jours (Afrique : 650 000 et 1 100 000 FCFA HT).
+- Ozirus OS (Afrique uniquement) : logiciel de gestion pour commerces et PME, ventes, stock, finance, clients, équipe et IA locale. Fonctionne sans internet, sur PC Windows et terminaux Android.
 - Formation IA entreprises : https://ozirus.agency/formation-ia
 
 ## Études sectorielles IA (Goulots d’étranglement, Avant/Après, Schémas & FAQ)

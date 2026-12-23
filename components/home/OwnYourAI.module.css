@@ -1,0 +1,50 @@
+/* Page « Votre IA » de la home (fond #0A0A0A). */
+.wrap > * { min-width: 0; }
+.lead { color: #A3A3A3; max-width: 460px; }
+.promises { list-style: none; margin: 0 0 28px; padding: 0; max-width: 460px; }
+.promises li { padding: 12px 0; border-top: 1px solid rgba(255,255,255,.12); }
+.promises strong { display: block; font-size: 15px; font-weight: 600; color: #fff; }
+.promises span { font-size: 14px; line-height: 1.5; color: #A3A3A3; }
+
+.demo { display: grid; gap: 16px; }
+.switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: #1C1C1F; }
+.switch button, .models button {
+  font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; border: 0; border-radius: 12px; cursor: pointer;
+  color: #D4D4D8; background: transparent; padding: 8px 12px; transition: background .2s, color .2s;
+}
+.switch button[aria-pressed='true'] { background: #fff; color: #0A0A0A; }
+.switch button:focus-visible, .models button:focus-visible { outline: 2px solid #A99DFF; outline-offset: 2px; }
+
+.brain { padding: 20px; border-radius: 24px; background: #1C1C1F; border: 1px solid #3F3F46; transition: background .35s, border-color .35s; }
+.brain[data-mine] { background: #7967FF; border-color: #7967FF; }
+.brain[data-lost] { background: transparent; border-style: dashed; border-color: #71717A; }
+.owner { margin: 0 0 14px; font-size: 17px; font-weight: 600; color: #fff; }
+.parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.parts li { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.08); transition: background .35s; }
+.brain[data-mine] .parts li { background: #fff; }
+.brain[data-lost] .parts li { background: transparent; box-shadow: inset 0 0 0 1px #3F3F46; }
+.parts strong { display: block; font-size: 15px; font-weight: 600; color: #fff; }
+.parts span { display: block; font-size: 13px; line-height: 1.4; color: #B4B4BB; }
+.brain[data-mine] .parts strong { color: #0A0A0A; }
+.brain[data-mine] .parts span { color: #52525B; }
+.brain[data-lost] .parts strong { color: #A1A1AA; text-decoration: line-through; }
+.brain[data-lost] .parts span { color: #FCA5A5; }
+
+.models p { margin: 0 0 8px; font-size: 14px; color: #A3A3A3; }
+.models div { display: flex; flex-wrap: wrap; gap: 8px; }
+.models button { box-shadow: inset 0 0 0 1px #3F3F46; padding: 8px 16px; }
+.models button:hover { color: #fff; box-shadow: inset 0 0 0 1px #A99DFF; }
+.models button[aria-pressed='true'] { background: #fff; color: #0A0A0A; box-shadow: none; }
+
+.verdict { margin: 0; min-height: 48px; font-size: 15px; line-height: 1.55; color: #D4D4D8; }
+.verdict strong { color: #fff; }
+.verdict[data-lost] strong { color: #FCA5A5; }
+
+@media (max-width: 760px) {
+  .brain { padding: 16px; }
+  .parts li { padding: 10px 12px; }
+}
+
+.lead a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.actions > a { font-size: 14px; font-weight: 600; color: #D4D4D8; text-decoration: underline; text-underline-offset: 3px; }

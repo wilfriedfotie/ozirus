@@ -5,16 +5,6 @@
  * fiche client → fidélisation, pilotée par l'IA. Seul le vocabulaire et les contenus
  * changent. Les montants sont en euros ; la démo les convertit en FCFA à la volée.
  */
-import {
-  ShoppingBag,
-  UtensilsCrossed,
-  Scissors,
-  Stethoscope,
-  Building2,
-  GraduationCap,
-  type LucideIcon,
-} from 'lucide-react';
-
 export type ChannelId = 'whatsapp' | 'instagram' | 'facebook' | 'tiktok' | 'web';
 
 export const CHANNELS: { id: ChannelId; label: string; color: string; soft: string }[] = [
@@ -43,7 +33,6 @@ export type Msg = { from: 'client' | 'ai'; text: string };
 export type Sector = {
   id: string;
   label: string;
-  icon: LucideIcon;
   business: string;
   people: string; // « clients », « patients »…
   deal: string; // « commande », « réservation »…
@@ -53,14 +42,12 @@ export type Sector = {
   loyalty: { program: string; segments: { label: string; count: number; action: string }[] };
   posts: { day: number; channel: ChannelId; title: string }[];
   events: { channel: ChannelId; text: string; amount?: number }[];
-  scenario: string[];
 };
 
 export const SECTORS: Sector[] = [
   {
     id: 'commerce',
     label: 'Commerce',
-    icon: ShoppingBag,
     business: 'Boutique Nala',
     people: 'clients',
     deal: 'commande',
@@ -105,12 +92,10 @@ export const SECTORS: Sector[] = [
       { channel: 'web', text: 'Commande en ligne · 2 articles', amount: 72 },
       { channel: 'facebook', text: 'Panier relancé et récupéré', amount: 38 },
     ],
-    scenario: ['Message WhatsApp', 'Produit trouvé par l’IA', 'Paiement en lien', 'Fiche cliente enrichie', 'Points fidélité crédités'],
   },
   {
     id: 'restaurant',
     label: 'Restaurant',
-    icon: UtensilsCrossed,
     business: 'Chez Mama Lou',
     people: 'clients',
     deal: 'commande',
@@ -155,12 +140,10 @@ export const SECTORS: Sector[] = [
       { channel: 'facebook', text: 'Avis 5 ★ publié' },
       { channel: 'tiktok', text: 'Nouveau contact depuis une vidéo' },
     ],
-    scenario: ['Demande de table', 'Créneau proposé par l’IA', 'Précommande payée', 'Historique client mis à jour', '10ᵉ repas suivi'],
   },
   {
     id: 'beaute',
     label: 'Beauté & salon',
-    icon: Scissors,
     business: 'Studio Kelia',
     people: 'clientes',
     deal: 'rendez-vous',
@@ -205,12 +188,10 @@ export const SECTORS: Sector[] = [
       { channel: 'web', text: 'Carte cadeau achetée', amount: 50 },
       { channel: 'facebook', text: 'Parrainage validé' },
     ],
-    scenario: ['DM Instagram', 'Créneau proposé par l’IA', 'Acompte encaissé', 'Rappel automatique', 'Retouche relancée'],
   },
   {
     id: 'sante',
     label: 'Santé & clinique',
-    icon: Stethoscope,
     business: 'Clinique Horizon',
     people: 'patients',
     deal: 'consultation',
@@ -254,12 +235,10 @@ export const SECTORS: Sector[] = [
       { channel: 'whatsapp', text: 'Rappel de vaccin confirmé' },
       { channel: 'instagram', text: 'Question horaires → réponse IA' },
     ],
-    scenario: ['Demande de rendez-vous', 'Agenda médecin consulté', 'Consultation confirmée', 'Dossier patient à jour', 'Rappel de contrôle'],
   },
   {
     id: 'immobilier',
     label: 'Immobilier',
-    icon: Building2,
     business: 'Kribi Habitat',
     people: 'prospects',
     deal: 'visite',
@@ -303,12 +282,10 @@ export const SECTORS: Sector[] = [
       { channel: 'tiktok', text: 'Nouveau prospect depuis une vidéo' },
       { channel: 'instagram', text: 'Frais d’agence encaissés', amount: 450 },
     ],
-    scenario: ['Formulaire du site', 'Qualification par l’IA', 'Visite réservée', 'Pipeline mis à jour', 'Alertes de biens'],
   },
   {
     id: 'formation',
     label: 'École & formation',
-    icon: GraduationCap,
     business: 'Académie Lumen',
     people: 'élèves',
     deal: 'inscription',
@@ -352,7 +329,6 @@ export const SECTORS: Sector[] = [
       { channel: 'facebook', text: 'Inscription aux portes ouvertes' },
       { channel: 'instagram', text: 'Question programme → réponse IA' },
     ],
-    scenario: ['Question sur TikTok', 'Réponse et essai par l’IA', 'Inscription payée', 'Dossier élève créé', 'Rappels d’échéance'],
   },
 ];
 
@@ -371,11 +347,4 @@ export function formatMoney(eur: number, currency: 'EUR' | 'XAF') {
     return `${new Intl.NumberFormat('fr-FR').format(v)} FCFA`;
   }
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(eur);
-}
-
-/** Format court pour les tuiles KPI (« 3,9 M FCFA », « 6,1 k € »). */
-export function formatMoneyCompact(eur: number, currency: 'EUR' | 'XAF') {
-  const v = currency === 'XAF' ? eur * EUR_TO_XAF : eur;
-  const n = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 }).format(v);
-  return currency === 'XAF' ? `${n} FCFA` : `${n} €`;
 }

@@ -104,7 +104,7 @@ export default function AutomationFlow({ progress }: { progress: MotionValue<num
       <div style={{ height: 52, display: 'flex', alignItems: 'center', gap: 9, padding: '0 20px', background: '#F8FAFC', borderBottom: `1px solid ${LINE}` }}>
         {['#FF5F57', '#FEBC2E', '#28C840'].map(c => <span key={c} style={{ width: 13, height: 13, borderRadius: '50%', background: c }} />)}
         <span style={{ marginLeft: 16, display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600 }}>
-          <Zap size={16} color={ACCENT} /> {RUNS === RUNS_AF ? 'Commandes WhatsApp' : 'Commandes en ligne'} → facture
+          <Zap size={16} color={ACCENT} /> {RUNS === RUNS_AF ? 'Commandes clients' : 'Commandes en ligne'} → facture
         </span>
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, fontWeight: 600, color: '#16A34A', background: '#DCFCE7', padding: '6px 12px', borderRadius: 99 }}>
           <span style={{ width: 7, height: 7, borderRadius: 99, background: '#16A34A' }} /> Actif

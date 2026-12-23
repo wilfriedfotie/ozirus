@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, CheckCircle2, Copy, Mail, Save, Settings, Terminal, Webhook, XCircle } from 'lucide-react';
 import { ADMIN, inputStyle, labelStyle, primaryBtnStyle, sectionTitle } from '@/lib/adminUi';
 import type { LocalCliHarness, PartnerSettings } from '@/lib/partners/types';
+import { normalizeReplyTo } from '@/lib/partners/emailTemplate';
 
 interface Props {
   settings: PartnerSettings;
@@ -88,7 +89,7 @@ export function SettingsPanel({ settings, isLocalhost = false, emailStatus, onSa
       await onSaveSettings({
         callDelayDays: Math.max(0, Math.min(30, Number(delay) || 3)),
         defaultSenderName: senderName.trim() || 'Ozirus Agency',
-        defaultReplyTo: replyTo.trim() || 'info.ozirus@gmail.com',
+        defaultReplyTo: normalizeReplyTo(replyTo),
         emailTemplate: template,
         localCliHarness: harness,
       });
@@ -239,7 +240,7 @@ RESEND_WEBHOOK_SECRET=whsec_xxxxxxxxxxxxx`}</pre>
                       ...settings,
                       callDelayDays: Math.max(0, Math.min(30, Number(delay) || 3)),
                       defaultSenderName: senderName.trim() || 'Ozirus Agency',
-                      defaultReplyTo: replyTo.trim() || 'info.ozirus@gmail.com',
+                      defaultReplyTo: normalizeReplyTo(replyTo),
                       emailTemplate: template,
                       localCliHarness: opt.id,
                     });

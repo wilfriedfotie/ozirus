@@ -28,7 +28,7 @@ import { inputStyle, labelStyle, primaryBtnStyle, segmented, tabBtn } from '@/li
 import { C, DISPLAY, SANS, card, chip, ghostBtn } from './_components/theme';
 import { Select } from '@/components/forms/Select';
 import { computeScheduledCallDate, daysUntilCall, isReadyToCall } from '@/lib/partners/dedupe';
-import { DEFAULT_PARTNER_SETTINGS, renderLeadEmail } from '@/lib/partners/emailTemplate';
+import { DEFAULT_PARTNER_SETTINGS, normalizeReplyTo, renderLeadEmail } from '@/lib/partners/emailTemplate';
 import { exportLeadsToXlsx } from '@/lib/partners/excel';
 import { partnersService } from '@/lib/partners/service';
 import {
@@ -500,7 +500,7 @@ function PartnersWorkspace() {
             to: lead.email,
             subject,
             text: body,
-            replyTo: setter?.email || settings.defaultReplyTo,
+            replyTo: setter?.email || normalizeReplyTo(settings.defaultReplyTo),
             senderName: setter?.name || settings.defaultSenderName,
           }),
         });

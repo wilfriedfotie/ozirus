@@ -4,7 +4,7 @@
  */
 import 'server-only';
 import { adminDb } from './adminDb';
-import { DEFAULT_PARTNER_SETTINGS } from './emailTemplate';
+import { DEFAULT_PARTNER_SETTINGS, normalizeReplyTo } from './emailTemplate';
 import type { NewPartnerLeadInput, PartnerBatch, PartnerLead, PartnerSetter, PartnerSettings } from './types';
 
 export const LEADS_COL = 'partners_leads';
@@ -142,7 +142,8 @@ export const serverPartners = {
   async getSettings(): Promise<PartnerSettings> {
     const snap = await col(SETTINGS_COL).doc(SETTINGS_DOC).get();
     if (!snap.exists) return DEFAULT_PARTNER_SETTINGS;
-    return { ...DEFAULT_PARTNER_SETTINGS, ...(snap.data() as Partial<PartnerSettings>) };
+    const merged = { ...DEFAULT_PARTNER_SETTINGS, ...(snap.data() as Partial<PartnerSettings>) };
+    return { ...merged, defaultReplyTo: normalizeReplyTo(merged.defaultReplyTo) };
   },
 
   async saveSettings(settings: PartnerSettings): Promise<void> {

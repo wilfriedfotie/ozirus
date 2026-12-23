@@ -84,5 +84,7 @@ service cloud.firestore {
     match /partners_setters/{docId} { allow read, write: if false; }
     match /partners_batches/{docId} { allow read, write: if false; }
     match /partners_settings/{docId} { allow read, write: if false; }
+    // Liste d'attente d'Ozia (ozia.ozirus.agency) : écrite par le serveur seulement (app/api/ozia/waitlist).
+    match /ozia_waitlist/{docId} { allow read, write: if false; }
   }
 }
