@@ -14,7 +14,7 @@
 - Accueil : https://ozirus.agency
 - Hub des 17 secteurs IA : https://ozirus.agency/secteurs
 - Offre MVP & lancement de produit IA : https://ozirus.agency/mvp — prix fixe hors promotion : 3 000 € HT en 15 jours, 5 000 € HT en 30 jours (Afrique : 650 000 et 1 100 000 FCFA HT).
-- Ozirus OS (Afrique uniquement) : logiciel de gestion pour commerces et PME, ventes, stock, finance, clients, équipe et IA locale. Fonctionne sans internet, sur PC Windows et terminaux Android.
+- Ozirus OS : logiciel de gestion pour commerces et PME, ventes, stock, finance, clients, équipe et IA locale. Fonctionne sans internet, sur PC Windows et terminaux Android.
 - Formation IA entreprises : https://ozirus.agency/formation-ia
 
 ## Études sectorielles IA (Goulots d’étranglement, Avant/Après, Schémas & FAQ)

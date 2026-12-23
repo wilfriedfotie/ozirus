@@ -5,7 +5,6 @@ import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
 import { ArrowRight, ChevronDown, Search } from 'lucide-react';
 import { useMainSiteHref } from '@/lib/useMainSiteHref';
 import RegionSwitch from './RegionSwitch';
-import { useDetectedRegion } from '@/lib/currency';
 import { ALL_SECTORS } from '@/lib/sectors';
 
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -30,10 +29,9 @@ interface Props {
   onContactClick?: () => void;
 }
 
-// Ozirus OS (#produits) n'existe sur la home que pour l'Afrique ; ailleurs, le lien mène au positionnement.
-const landingAnchors = (africa: boolean): NavAnchor[] => [
+const LANDING_ANCHORS: NavAnchor[] = [
   { label: 'Services', href: '#services' },
-  africa ? { label: 'Produits', href: '#produits' } : { label: 'Votre IA', href: '#votre-ia' },
+  { label: 'Produits', href: '#produits' },
   { label: 'Résultats', href: '#realisations' },
 ];
 
@@ -50,7 +48,6 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
   const pathname = usePathname();
   const segment = useSelectedLayoutSegment();
   const siteHref = useMainSiteHref();
-  const africa = useDetectedRegion().region === 'africa';
   // Route réellement rendue (sur un sous-domaine, `pathname` vaut `/` quelle que soit la page).
   const route = segment ? `/${segment}` : pathname;
   const isLanding = route === '/';
@@ -98,9 +95,9 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
 
   // Sur la landing page : les 3 ancres de la page courante, puis le lien vers l'offre MVP
   const navLinks = isLanding
-    ? [...(propAnchors ?? landingAnchors(africa)), { ...MVP_LINK, href: siteHref(MVP_LINK.href) }]
+    ? [...(propAnchors ?? LANDING_ANCHORS), { ...MVP_LINK, href: siteHref(MVP_LINK.href) }]
     : [
-        ...landingAnchors(africa).map(a => ({ ...a, href: siteHref(`/${a.href}`) })),
+        ...LANDING_ANCHORS.map(a => ({ ...a, href: siteHref(`/${a.href}`) })),
         { ...MVP_LINK, href: siteHref(MVP_LINK.href) },
       ];
 

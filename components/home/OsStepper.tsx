@@ -26,9 +26,9 @@ import {
 } from 'lucide-react';
 import { IPhone, PHONE_W, PHONE_H } from '@/app/mvp/devices';
 import { SECTORS, channelById, type ChannelId, type Sector } from './osData';
-import { STORY } from './sectorStory';
 import ChannelPhone from './ChannelPhone';
-import { useMoney } from '@/lib/currency';
+import { useMoney, useRegion, type Region } from '@/lib/currency';
+import { EU_BUSINESS, OS_CHANNELS, osSectorFor, stockFor } from './europe';
 
 /* Direction artistique Ozirus OS : logiciel sobre, niveau international.
    DM Sans (interface) + Clash Display (titres, chiffres) ; primaire #7967FF seul accent ;
@@ -46,18 +46,29 @@ const STEPS: { title: string; body: string; device: Device }[] = [
   { title: 'Il revient', body: 'L’IA lui envoie une offre au bon moment pour l’inciter à revenir acheter.', device: 'phone' },
 ];
 
-/** Canaux proposés, dans l'ordre ; le premier est affiché par défaut. */
-const SOCIAL: ChannelId[] = ['whatsapp', 'instagram', 'facebook', 'web'];
+/* Hors Afrique : canaux et paiements d'Europe (aucun WhatsApp ni Mobile Money). */
+const STEPS_EU: typeof STEPS = STEPS.map((s, i) =>
+  i === 0 ? { ...s, body: 'L’IA répond sur votre site et vos réseaux sociaux pour aider le client à commander.' }
+  : i === 1 ? { ...s, body: 'Il paie par carte, Apple Pay ou Google Pay, sans quitter la conversation.' }
+  : s,
+);
+const stepsFor = (r: Region) => (r === 'africa' ? STEPS : STEPS_EU);
 
 const LAST = STEPS.length - 1;
 
-export default function OsStepper({ sectorId, business, intro }: { sectorId: string; business?: string; intro?: React.ReactNode }) {
-  const base = SECTORS.find(s => s.id === sectorId) ?? SECTORS[0];
+export default function OsStepper({ sectorId, carouselId, business, intro }: { sectorId: string; carouselId?: string; business?: string; intro?: React.ReactNode }) {
+  const region = useRegion();
+  const STEPS = stepsFor(region);
+  const SOCIAL = OS_CHANNELS[region];
+  const base = osSectorFor(SECTORS.find(s => s.id === sectorId) ?? SECTORS[0], region);
   // secteur du carrousel sans données propres : données du secteur proche, nom de commerce à lui
-  const sector = business ? { ...base, business } : base;
+  const name = business && ((region === 'world' && carouselId && EU_BUSINESS[carouselId]) || business);
+  const sector = name ? { ...base, business: name } : base;
   const [step, setStep] = useState(0);
   const [channel, setChannel] = useState<ChannelId>(SOCIAL[0]);
   useEffect(() => setStep(0), [sectorId, business]);
+  // la région est connue après le 1er rendu : canal par défaut de la région
+  useEffect(() => setChannel(OS_CHANNELS[region][0]), [region]);
 
   const device = STEPS[step].device;
   const go = (i: number) => setStep(Math.max(0, Math.min(STEPS.length - 1, i)));
@@ -357,6 +368,7 @@ const WEEK = [5, 7, 4, 8, 6, 9, 7, 10, 6, 8, 9, 7, 10, 8, 9, 6, 8, 10];
 const PENDING = [3, 2, 4, 3, 5, 2, 3, 4, 2, 3, 4, 3];
 
 function Dashboard({ sector, channel }: { sector: Sector; channel: ChannelId }) {
+  const region = useRegion();
   const money = useMoney();
   const owner = sector.business.replace(/^(Chez |Studio |Boutique |Clinique |Académie )/, '');
   const amount = sector.events.find(e => e.amount)?.amount ?? 25;
@@ -365,7 +377,7 @@ function Dashboard({ sector, channel }: { sector: Sector; channel: ChannelId }) 
   const month = sector.baseRevenue * 1.6;
   const rows = [
     { id: '#2481', name: t.name, product: sector.thread.msgs[0].text.split(/[,.?!]/)[0].slice(0, 26), qty: 1, amount, ch: channel, fresh: true },
-    ...sector.contacts.filter(c => c.name !== t.name).slice(0, 2).map((c, i) => ({ id: `#${2480 - i}`, name: c.name, product: STORY[sector.id].stock.items[i + 1].name, qty: i + 2, amount: Math.max(15, Math.round(c.value / 6)), ch: c.channel, fresh: false })),
+    ...sector.contacts.filter(c => c.name !== t.name).slice(0, 2).map((c, i) => ({ id: `#${2480 - i}`, name: c.name, product: stockFor(sector.id, region).items[i + 1].name, qty: i + 2, amount: Math.max(15, Math.round(c.value / 6)), ch: c.channel, fresh: false })),
   ];
   return (
     <>
@@ -515,8 +527,10 @@ function useTicker(total: number, ms: number, key: unknown) {
 
 function AiPage({ sector }: { sector: Sector }) {
   const money = useMoney();
-  const story = STORY[sector.id];
-  const item = story.stock.items[0];
+  const region = useRegion();
+  const world = region === 'world';
+  const stock = stockFor(sector.id, region);
+  const item = stock.items[0];
   const seg = sector.loyalty.segments[0];
   const amount = sector.events.find(e => e.amount)?.amount ?? 25;
   const owner = sector.business.replace(/^(Chez |Studio |Boutique |Clinique |Académie )/, '');
@@ -524,9 +538,9 @@ function AiPage({ sector }: { sector: Sector }) {
 
   // rapport rédigé : segments (gras = chiffres clés), révélés caractère par caractère
   const report: [string, boolean?][] = [
-    [`Bonjour ${owner}, très bonne semaine : `],
+    [world ? `Bonjour, très bonne semaine pour ${sector.business} : ` : `Bonjour ${owner}, très bonne semaine : `],
     [`${money(week)} de ventes`, true],
-    [' (+12,4 %). WhatsApp reste votre meilleur canal avec '],
+    [world ? ' (+12,4 %). Votre site reste votre meilleur canal avec ' : ' (+12,4 %). WhatsApp reste votre meilleur canal avec '],
     ['48 % des ventes', true],
     ['. Point de vigilance : '],
     [`${item.name.toLowerCase()} en rupture dans 2 jours`, true],
@@ -559,9 +573,9 @@ function AiPage({ sector }: { sector: Sector }) {
   ];
 
   const feed = [
-    { mod: 'payments', title: 'Paiement reçu', body: `${money(amount)} · Mobile Money`, tag: 'WhatsApp' },
+    { mod: 'payments', title: 'Paiement reçu', body: `${money(amount)} · ${world ? 'carte bancaire' : 'Mobile Money'}`, tag: world ? 'Site web' : 'WhatsApp' },
     { mod: 'loyalty', title: `${seg.count} ${sector.people} à relancer`, body: seg.action, tag: 'Fidélité' },
-    { mod: 'stock', title: 'Rupture dans 2 jours', body: story.stock.alert, tag: 'Stock', hot: true },
+    { mod: 'stock', title: 'Rupture dans 2 jours', body: stock.alert, tag: 'Stock', hot: true },
   ];
 
   return (
@@ -584,7 +598,7 @@ function AiPage({ sector }: { sector: Sector }) {
             <ModuleGlyph id="ai" size={26} />
             <span style={{ fontSize: 14.5, fontWeight: 600 }}>Rapport de la semaine</span>
             <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 600, padding: '3px 9px', borderRadius: 99, background: '#F1EFFF', color: P }}>
-              {typed < total ? 'L’IA rédige…' : 'Envoyé sur WhatsApp · 8:00'}
+              {typed < total ? 'L’IA rédige…' : world ? 'Envoyé par e-mail · 8:00' : 'Envoyé sur WhatsApp · 8:00'}
             </span>
           </div>
           <p style={{ margin: 0, padding: '12px 18px 0', minHeight: 92, fontSize: 15, lineHeight: 1.6, color: '#3F3F46' }}>
@@ -684,7 +698,7 @@ function AiPage({ sector }: { sector: Sector }) {
           {/* où l'IA prévient */}
           <Card style={{ padding: '14px 18px' }}>
             <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>L’IA vous prévient sur</div>
-            {[['WhatsApp', 'Alertes urgentes', '#25D366'], ['E-mail', 'Rapport chaque lundi', '#2563EB'], ['Ozirus OS', 'Tout, en temps réel', P]].map(([l, d, c]) => (
+            {[world ? ['Notification mobile', 'Alertes urgentes', '#0EA5E9'] : ['WhatsApp', 'Alertes urgentes', '#25D366'], ['E-mail', 'Rapport chaque lundi', '#2563EB'], ['Ozirus OS', 'Tout, en temps réel', P]].map(([l, d, c]) => (
               <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0' }}>
                 <span style={{ width: 8, height: 8, borderRadius: 9, background: c }} />
                 <span style={{ fontSize: 12.5, fontWeight: 600 }}>{l}</span>
@@ -701,7 +715,7 @@ function AiPage({ sector }: { sector: Sector }) {
         <ModuleGlyph id="ai" size={20} />
         <span style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}>« Que dois-je commander cette semaine ? »</span>
         <span style={{ fontSize: 12.5, color: D.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, flex: 1 }}>
-          → 20 × {item.name.toLowerCase()} et {story.stock.items[1].name.toLowerCase()} : basé sur vos 8 dernières semaines.
+          → 20 × {item.name.toLowerCase()} et {stock.items[1].name.toLowerCase()} : basé sur vos 8 dernières semaines.
         </span>
         <span style={{ width: 32, height: 32, borderRadius: 10, background: P, color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}><ArrowUpRight size={16} /></span>
       </div>
@@ -798,6 +812,7 @@ function Toggle({ on }: { on: boolean }) {
 }
 
 function Launcher({ sector, onOpen }: { sector: Sector; onOpen: (i: number) => void }) {
+  const world = useRegion() === 'world';
   const aiOn = useAfter(1300, sector.id); // l'Agent IA s'active pendant que le visiteur regarde
   const isOn = (m: ModuleDef) => m.on || (m.id === 'ai' && aiOn);
   const count = MODULES.filter(isOn).length;
@@ -838,7 +853,7 @@ function Launcher({ sector, onOpen }: { sector: Sector; onOpen: (i: number) => v
                     {m.label}
                     {justOn && <motion.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} style={{ fontSize: 10.5, fontWeight: 700, padding: '1px 7px', borderRadius: 99, background: '#F1EFFF', color: P }}>Activé</motion.span>}
                   </span>
-                  <span style={{ display: 'block', fontSize: 13.5, color: D.muted, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.desc}</span>
+                  <span style={{ display: 'block', fontSize: 13.5, color: D.muted, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.id === 'payments' && world ? 'Carte, Apple Pay et virement' : m.desc}</span>
                 </span>
                 <Toggle on={on} />
               </motion.button>

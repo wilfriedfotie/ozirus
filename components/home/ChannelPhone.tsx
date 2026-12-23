@@ -45,13 +45,22 @@ import {
 } from 'lucide-react';
 import { IOSStatusBar, SAFE_TOP } from '@/app/mvp/devices';
 import { SECTORS, type ChannelId, type Sector } from './osData';
-import { useMoney } from '@/lib/currency';
+import { useCurrency, useMoney, useRegion } from '@/lib/currency';
+import { EU_OS_BUSINESS } from './europe';
 
 const SANS = 'var(--font-sans-loaded), sans-serif';
 const DISPLAY = 'var(--font-display-loaded), var(--font-sans-loaded), sans-serif';
 
 /* Contenu du WhatsApp Flow et de la commande, par secteur. */
 type FlowDef = { title: string; pick: [string, string]; slot: [string, string[]]; summary: string; line: string };
+/* Version européenne (hors Afrique) : mêmes parcours, contenus d'ici (cf. europe.ts). */
+const FLOW_EU: Record<string, Partial<FlowDef>> = {
+  commerce: { pick: ['Article', 'Pull mérinos bleu · taille M'], slot: ['Retrait', ['Demain dès 10 h', 'Livraison à domicile']], summary: 'Pull mérinos bleu (M) · retrait demain', line: 'Pull mérinos bleu (M)' },
+  restaurant: { summary: 'Table pour 4 · 20 h 15 · entrecôte', line: 'Précommande entrecôte ×4' },
+  beaute: { pick: ['Prestation', 'Balayage · avec Inès'], summary: 'Balayage · samedi 9 h', line: 'Acompte balayage' },
+  sante: { pick: ['Médecin', 'Dr Martin · cardiologie'] },
+  immobilier: { line: 'Honoraires de location' },
+};
 const FLOW: Record<string, FlowDef> = {
   commerce: { title: 'Votre commande', pick: ['Article', 'Robe wax bleue · taille M'], slot: ['Livraison', ['Demain avant 14 h', 'Retrait en boutique']], summary: 'Robe wax bleue (M) · livraison demain', line: 'Robe wax bleue (M)' },
   restaurant: { title: 'Votre réservation', pick: ['Table', 'Terrasse · 4 personnes'], slot: ['Heure', ['20 h 15', '21 h 00']], summary: 'Table pour 4 · 20 h 15 · poulet DG', line: 'Précommande poulet DG ×4' },
@@ -108,8 +117,10 @@ function useStory({ sector, channel, step, last }: PhoneProps) {
   const c = useStage(step === last ? [500] : [], key);
   const done0 = !live;
   const done1 = step > 1;
+  const world = useRegion() === 'world';
+  const baseFlow = FLOW[sector.id] ?? FLOW.commerce;
   return {
-    flow: FLOW[sector.id] ?? FLOW.commerce,
+    flow: world ? { ...baseFlow, ...FLOW_EU[sector.id] } : baseFlow,
     amount: sector.events.find(e => e.amount)?.amount ?? 25,
     seg: sector.loyalty.segments[0],
     aiReply: done0 || a >= 1,
@@ -472,6 +483,7 @@ function ChatGeneric(props: PhoneProps & { skin: Skin }) {
   const money = useMoney();
   const { sector, skin } = props;
   const s = useStory(props);
+  const world = useRegion() === 'world';
   const t = sector.thread;
   return (
     <ChatShell sector={sector} channel={props.channel} skin={skin} typing={s.typing} draft={s.draft} sheet={null}>
@@ -489,7 +501,7 @@ function ChatGeneric(props: PhoneProps & { skin: Skin }) {
           <div style={{ fontSize: 13, color: '#737373', fontWeight: 500 }}>{s.flow.line}</div>
           <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 600, margin: '2px 0 10px' }}>{money(s.amount)}</div>
           <div style={{ height: 44, borderRadius: 999, background: s.paid ? '#16A34A' : skin.accent, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 15, fontWeight: 600, transition: 'background .4s' }}>
-            {s.paid ? <><Check size={17} strokeWidth={3} /> Payé</> : 'Payer avec Mobile Money'}
+            {s.paid ? <><Check size={17} strokeWidth={3} /> Payé</> : world ? 'Payer par carte' : 'Payer avec Mobile Money'}
           </div>
         </motion.div>
       )}
@@ -660,22 +672,40 @@ function Draft({ text, placeholder = '', color = WA.meta }: { text: string; plac
    Instagram, Messenger ou le chat du site. Réservé au vrai restaurant : hôtel et événementiel
    réutilisent ses données mais gardent le parcours générique. */
 const RESTO_BUSINESS = SECTORS.find(x => x.id === 'restaurant')?.business;
-const isResto = (s: Sector) => s.id === 'restaurant' && s.business === RESTO_BUSINESS;
+const isResto = (s: Sector) => s.id === 'restaurant' && (s.business === RESTO_BUSINESS || s.business === EU_OS_BUSINESS.restaurant);
 
 type MenuCat = 'Plats' | 'Boissons' | 'Desserts';
 const MENU_CATS: MenuCat[] = ['Plats', 'Boissons', 'Desserts'];
-// `price` en FCFA ; `qty` : panier de la démo animée (ce que « Lina » ajoute toute seule).
-const MENU_ITEMS: { name: string; price: number; img: string; qty: number; cat: MenuCat }[] = [
-  { name: 'Ndolé crevettes', price: 5000, img: '/home/ndole-480.webp', qty: 1, cat: 'Plats' },
-  { name: 'Poulet DG', price: 4500, img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Plats' },
-  { name: 'Jus de bissap', price: 1000, img: 'https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=240&h=240&q=70', qty: 1, cat: 'Boissons' },
-  { name: 'Jus de gingembre', price: 1200, img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Boissons' },
-  { name: 'Yaourt fraise', price: 1500, img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Desserts' },
-  { name: 'Crêpes chantilly', price: 2000, img: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Desserts' },
+// `price` en centimes d'euro, `xaf` en FCFA (prix de carte dans chaque devise) ; `qty` : panier de la démo animée (ce que « Lina » ajoute toute seule).
+const MENU_ITEMS: { name: string; price: number; xaf: number; img: string; qty: number; cat: MenuCat }[] = [
+  { name: 'Ndolé crevettes', price: 750, xaf: 5000, img: '/home/ndole-480.webp', qty: 1, cat: 'Plats' },
+  { name: 'Poulet DG', price: 690, xaf: 4500, img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Plats' },
+  { name: 'Jus de bissap', price: 150, xaf: 1000, img: 'https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=240&h=240&q=70', qty: 1, cat: 'Boissons' },
+  { name: 'Jus de gingembre', price: 180, xaf: 1200, img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Boissons' },
+  { name: 'Yaourt fraise', price: 230, xaf: 1500, img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Desserts' },
+  { name: 'Crêpes chantilly', price: 300, xaf: 2000, img: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=240&h=240&q=70', qty: 0, cat: 'Desserts' },
 ];
-/** Montant en FCFA, avec des espaces simples. */
-const fmt = (n: number) => `${new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f|\u00a0/g, ' ')} FCFA`;
-const DEFAULT_QTY: Record<string, number> = Object.fromEntries(MENU_ITEMS.map(i => [i.name, i.qty]));
+/* Carte européenne (visiteur hors Afrique) : plats d'une brasserie, prix de carte en euros. */
+const U240 = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=240&h=240&q=70`;
+const MENU_ITEMS_EU: typeof MENU_ITEMS = [
+  { name: 'Entrecôte frites', price: 2400, xaf: 15700, img: U240('photo-1600891964092-4316c288032e'), qty: 1, cat: 'Plats' },
+  { name: 'Burger du chef', price: 1690, xaf: 11100, img: U240('photo-1568901346375-23c9450c58cd'), qty: 0, cat: 'Plats' },
+  { name: 'Citronnade maison', price: 450, xaf: 3000, img: U240('photo-1556679343-c7306c1976bc'), qty: 1, cat: 'Boissons' },
+  { name: 'Café', price: 250, xaf: 1600, img: U240('photo-1509042239860-f550ce710b93'), qty: 0, cat: 'Boissons' },
+  { name: 'Crème brûlée', price: 750, xaf: 4900, img: U240('photo-1470124182917-cc6e71b22ecc'), qty: 0, cat: 'Desserts' },
+  { name: 'Crêpes chantilly', price: 650, xaf: 4300, img: U240('photo-1587314168485-3236d6710814'), qty: 0, cat: 'Desserts' },
+];
+/** Carte affichée : africaine (FCFA) ou européenne (€), selon la région du visiteur. */
+const useMenu = () => (useRegion() === 'world' ? MENU_ITEMS_EU : MENU_ITEMS);
+// Prix en centimes d'euro (équivalents des prix FCFA d'origine, 1 € = 655,957 FCFA, arrondis comme sur une carte).
+const eur = (cents: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 }).format(cents / 100);
+const fcfa = (n: number) => `${new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f|\u00a0/g, ' ')} FCFA`;
+/** Prix d'un plat et format des montants du menu dans la devise du visiteur (lib/currency.tsx). */
+function useMenuMoney() {
+  const xaf = useCurrency() === 'XAF';
+  return { priceOf: (i: { price: number; xaf: number }) => (xaf ? i.xaf : i.price), fmt: (v: number) => (xaf ? fcfa(v) : eur(v)) };
+}
+const DEFAULT_QTY: Record<string, number> = Object.fromEntries([...MENU_ITEMS, ...MENU_ITEMS_EU].map(i => [i.name, i.qty]));
 
 /* Panier : le visiteur peut cliquer dans le menu (onglets, + / −). Son panier est repris par les
    étapes suivantes (carte commande, paiement, plat servi) ; vide, on revient au panier de la démo. */
@@ -683,9 +713,11 @@ type Cart = { qty: Record<string, number>; touched: boolean; set: (name: string,
 const CartCtx = createContext<Cart>({ qty: DEFAULT_QTY, touched: false, set: () => {} });
 function useOrder() {
   const { qty } = useContext(CartCtx);
-  let items = MENU_ITEMS.filter(i => (qty[i.name] ?? 0) > 0).map(i => ({ ...i, qty: qty[i.name] }));
-  if (!items.length) items = MENU_ITEMS.filter(i => i.qty);
-  return { items, total: items.reduce((n, i) => n + i.price * i.qty, 0), count: items.reduce((n, i) => n + i.qty, 0) };
+  const { priceOf, fmt } = useMenuMoney();
+  const menu = useMenu();
+  let items = menu.filter(i => (qty[i.name] ?? 0) > 0).map(i => ({ ...i, qty: qty[i.name] }));
+  if (!items.length) items = menu.filter(i => i.qty);
+  return { items, total: items.reduce((n, i) => n + priceOf(i) * i.qty, 0), count: items.reduce((n, i) => n + i.qty, 0), fmt, priceOf };
 }
 const TABLE = 'Table 7';
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -701,7 +733,8 @@ function RestoFlow(props: PhoneProps & { skin?: Skin }) {
   const key = `${step}-${channel}-${sector.id}`;
   const first = sector.thread.name.split(' ')[0];
   const order = useOrder();
-  const avatar = '/home/ndole-96.webp';
+  const world = useRegion() === 'world';
+  const avatar = world ? U240('photo-1600891964092-4316c288032e') : '/home/ndole-96.webp';
   const a = useStage(step === 0 ? [700, 1800, 2700, 3800, 5000] : [], key);
   const b = useStage(step === 1 ? [500, 1300, 2300, 3700, 4700, 5600] : [], key);
   const c = useStage(step === last ? [500, 1400, 2300, 3300] : [], key);
@@ -733,13 +766,13 @@ function RestoFlow(props: PhoneProps & { skin?: Skin }) {
       {step === 0 && <RBubble me text={`Bonjour ! Je suis à la ${TABLE.toLowerCase()} 👋`} />}
       {step === 0 && st.welcome && (
         <RBubble replies={['Voir le menu', 'Appeler un serveur']}>
-          Bienvenue chez <b>{sector.business}</b> 🌴 Je suis Lina : je prends votre commande, sans attendre le serveur.
+          Bienvenue chez <b>{sector.business}</b> {world ? '✨' : '🌴'} Je suis Lina : je prends votre commande, sans attendre le serveur.
         </RBubble>
       )}
       {step === 0 && st.askMenu && <RBubble me text="Voir le menu" />}
       {step === 0 && st.catalog && <Catalog />}
 
-      {step === 1 && st.cart && <RBubble me text={`🛒 ${order.count} article${order.count > 1 ? 's' : ''} · ${fmt(order.total)}`} />}
+      {step === 1 && st.cart && <RBubble me text={`🛒 ${order.count} article${order.count > 1 ? 's' : ''} · ${order.fmt(order.total)}`} />}
       {step === 1 && st.order && <OrderCard paid={st.paid} />}
       {step >= 1 && step < last && st.tracker && <Tracker done={st.kitchen ? 2 : 1} />}
 
@@ -827,6 +860,8 @@ const Img = ({ src, h, r = 0 }: { src: string; h: number | string; r?: number })
 
 /** Catalogue « Menu du jour » : mosaïque de photos + bouton. */
 function Catalog() {
+  const { priceOf, fmt } = useMenuMoney();
+  const MENU_ITEMS = useMenu();
   const t = useContext(ThemeCtx);
   return (
     <RCard
@@ -841,7 +876,7 @@ function Catalog() {
     >
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
         <b style={{ fontSize: 16 }}>Menu du jour</b>
-        <span style={{ fontSize: 12.5, color: t.meta, whiteSpace: 'nowrap' }}>dès {fmt(Math.min(...MENU_ITEMS.map(i => i.price)))}</span>
+        <span style={{ fontSize: 12.5, color: t.meta, whiteSpace: 'nowrap' }}>dès {fmt(Math.min(...MENU_ITEMS.map(priceOf)))}</span>
       </div>
       <span style={{ display: 'block', fontSize: 13.5, color: t.meta }}>8 plats · 6 boissons · servi à table</span>
     </RCard>
@@ -871,6 +906,8 @@ function FlowHead({ title }: { title: string }) {
 function MenuSheet({ sector, added }: { sector: Sector; added: boolean }) {
   const t = useContext(ThemeCtx);
   const cart = useContext(CartCtx);
+  const { priceOf, fmt } = useMenuMoney();
+  const MENU_ITEMS = useMenu();
   const [cat, setCat] = useState<MenuCat>('Plats');
   const listRef = useRef<HTMLDivElement>(null);
   const goCat = (c: MenuCat) => {
@@ -884,7 +921,7 @@ function MenuSheet({ sector, added }: { sector: Sector; added: boolean }) {
   const shown = added || cart.touched;
   const qtyOf = (name: string) => (shown ? cart.qty[name] ?? 0 : 0);
   const count = MENU_ITEMS.reduce((n, i) => n + qtyOf(i.name), 0);
-  const total = MENU_ITEMS.reduce((n, i) => n + qtyOf(i.name) * i.price, 0);
+  const total = MENU_ITEMS.reduce((n, i) => n + qtyOf(i.name) * priceOf(i), 0);
   const bump = (name: string, d: number) => cart.set(name, qtyOf(name) + d);
   const btn: React.CSSProperties = { border: 'none', background: 'none', color: 'inherit', padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer', font: 'inherit' };
   return (
@@ -927,7 +964,7 @@ function MenuSheet({ sector, added }: { sector: Sector; added: boolean }) {
                       </span>
                     </div>
                     <div style={{ fontSize: 14.5, fontWeight: 600, marginTop: 6 }}>{i.name}</div>
-                    <div style={{ fontSize: 13.5, color: t.meta }}>{fmt(i.price)}</div>
+                    <div style={{ fontSize: 13.5, color: t.meta }}>{fmt(priceOf(i))}</div>
                   </div>
                 );
               })}
@@ -957,7 +994,7 @@ function MenuSheet({ sector, added }: { sector: Sector; added: boolean }) {
 /** Commande récapitulée : vignettes, total, statut, bouton de paiement. */
 function OrderCard({ paid }: { paid: boolean }) {
   const t = useContext(ThemeCtx);
-  const { items: ORDERED, total: ORDER_TOTAL } = useOrder();
+  const { items: ORDERED, total: ORDER_TOTAL, fmt, priceOf } = useOrder();
   return (
     <RCard actions={[paid ? [Receipt, 'Voir le reçu'] : [Wallet, `Payer ${fmt(ORDER_TOTAL)}`, true]]}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -969,7 +1006,7 @@ function OrderCard({ paid }: { paid: boolean }) {
           <div key={i.name} style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 14.5 }}>
             <span style={{ width: 34, flexShrink: 0 }}><Img src={i.img} h={34} r={7} /></span>
             <span style={{ flex: 1 }}>{i.qty}× {i.name}</span>
-            <span style={{ fontWeight: 600 }}>{fmt(i.price * i.qty)}</span>
+            <span style={{ fontWeight: 600 }}>{fmt(priceOf(i) * i.qty)}</span>
           </div>
         ))}
       </div>
@@ -984,8 +1021,8 @@ function OrderCard({ paid }: { paid: boolean }) {
 /** Paiement Mobile Money : récapitulatif, moyens (Orange Money, MTN MoMo, Wave), succès. */
 function PaySheet({ success }: { success: boolean }) {
   const t = useContext(ThemeCtx);
-  const { items: ORDERED, total: ORDER_TOTAL, count } = useOrder();
-  const pay = PAY;
+  const { items: ORDERED, total: ORDER_TOTAL, count, fmt } = useOrder();
+  const pay = usePayLabels();
   const methods = pay.methods;
   return (
     <motion.div {...sheetMotion} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 200, background: '#fff', borderRadius: '14px 14px 0 0', zIndex: 6 }}>
@@ -1030,16 +1067,18 @@ function PaySheet({ success }: { success: boolean }) {
   );
 }
 
-/** Moyens de paiement du parcours resto (Mobile Money). */
-const PAY: { methods: [string, string, string, string, boolean][]; name: string; receipt: string } = {
-  methods: [['Orange Money', 'OM', '#FF7900', '#fff', true], ['MTN MoMo', 'MoMo', '#FFCC00', '#000', false], ['Wave', 'W', '#1DC4FF', '#fff', false]],
-  name: 'Orange Money',
-  receipt: '#OM-72841',
-};
+/** Moyens de paiement du parcours resto : Mobile Money en Afrique, carte / Apple Pay ailleurs. */
+function usePayLabels() {
+  const world = useRegion() === 'world';
+  const methods: [string, string, string, string, boolean][] = world
+    ? [['Carte bancaire', 'CB', '#1A1F71', '#fff', true], ['Apple Pay', 'Pay', '#000', '#fff', false], ['Google Pay', 'G', '#fff', '#1A73E8', false]]
+    : [['Orange Money', 'OM', '#FF7900', '#fff', true], ['MTN MoMo', 'MoMo', '#FFCC00', '#000', false], ['Wave', 'W', '#1DC4FF', '#fff', false]];
+  return world ? { methods, name: 'carte bancaire', receipt: '#CB-72841' } : { methods, name: 'Orange Money', receipt: '#OM-72841' };
+}
 
 /** Suivi de commande : temps restant, étapes illustrées, reçu. */
 function Tracker({ done }: { done: number }) {
-  const pay = PAY;
+  const pay = usePayLabels();
   const t = useContext(ThemeCtx);
   const steps: [React.ComponentType<{ size?: number; strokeWidth?: number }>, string][] = [[Wallet, 'Payée'], [ChefHat, 'Cuisine'], [Flame, 'Préparation'], [UtensilsCrossed, 'Servie']];
   return (

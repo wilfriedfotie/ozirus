@@ -31,16 +31,24 @@ const SectorCarousel = dynamic(loadCarousel, { ssr: false, loading: () => <Carou
 const OsStepper = dynamic(loadStepper, { ssr: false, loading: () => <StepperSkeleton intro={STEPPER_INTRO} /> });
 const ProductOrbit = dynamic(() => import('@/components/home/ProductOrbit'), { ssr: false, loading: () => <div className="ozh-orbit" aria-hidden /> });
 
-const STEPPER_INTRO = (
-  <>
-    <h2 className="ozh-h2" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.2rem)' }}>Ozirus OS</h2>
-    <p className="ozh-lead" style={{ margin: 0 }}>Notre outil de gestion : ventes, stock, finance, clients, équipe et IA, au même endroit.</p>
-    <p className="ozh-os-note">
-      Marche sans internet, installé sur votre PC et vos terminaux.{' '}
-      <a href={`https://wa.me/237694086571?text=${encodeURIComponent('Bonjour Ozirus, je voudrais une démo et le tarif d’Ozirus OS pour mon commerce.')}`} target="_blank" rel="noopener noreferrer">Démo et tarif sur WhatsApp</a>
-    </p>
-  </>
-);
+/** Présentation d'Ozirus OS ; hors Afrique, le contact passe par le formulaire (jamais WhatsApp). */
+function StepperIntro() {
+  const africa = useRegion() === 'africa';
+  const message = 'Bonjour Ozirus, je voudrais une démo et le tarif d’Ozirus OS pour mon commerce.';
+  return (
+    <>
+      <h2 className="ozh-h2" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.2rem)' }}>Ozirus OS</h2>
+      <p className="ozh-lead" style={{ margin: 0 }}>Notre outil de gestion : ventes, stock, finance, clients, équipe et IA, au même endroit.</p>
+      <p className="ozh-os-note">
+        Marche sans internet, installé sur votre PC et vos terminaux.{' '}
+        {africa
+          ? <a href={`https://wa.me/237694086571?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">Démo et tarif sur WhatsApp</a>
+          : <button type="button" onClick={() => openContactModal(message)}>Demander une démo et le tarif</button>}
+      </p>
+    </>
+  );
+}
+const STEPPER_INTRO = <StepperIntro />;
 
 const openContactModal = (message?: string) =>
   window.dispatchEvent(new CustomEvent('ozirus:open-contact-modal', { detail: message ? { message } : null }));
@@ -54,7 +62,7 @@ const jumpTo = (id: string) => {
 
 /* Pages de la home : fond (fondu au changement de page) et thème du texte. */
 /* `nav` : thème transmis au header fixe (SharedNav), qui prend la couleur de la page affichée. */
-/* `only` : page montrée dans une seule région (Ozirus OS = Afrique uniquement). */
+/* `only` : page montrée dans une seule région (calculateur de gains = Afrique). */
 type Page = { id: string; label: string; bg: string; dark: boolean; nav: NavTheme; only?: Region };
 const PAGES: Page[] = [
   { id: 'accueil', label: 'Accueil', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
@@ -62,7 +70,7 @@ const PAGES: Page[] = [
   { id: 'votre-ia', label: 'Votre IA', bg: '#0A0A0A', dark: true, nav: { dark: true, bg: 'rgba(10,10,10,0.86)' } },
   { id: 'secteurs', label: 'Secteurs', bg: '#F4F4F5', dark: false, nav: { dark: false, bg: 'rgba(244,244,245,0.86)' } },
   { id: 'services', label: 'Services', bg: '#0A0A0A', dark: true, nav: { dark: true, bg: 'rgba(10,10,10,0.86)' } },
-  { id: 'produits', label: 'Produits', only: 'africa', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
+  { id: 'produits', label: 'Produits', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
   { id: 'projet-ia', label: 'Projet IA', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
   { id: 'realisations', label: 'Résultats', bg: '#F4F4F5', dark: false, nav: { dark: false, bg: 'rgba(244,244,245,0.86)' } },
   { id: 'equipe', label: 'Équipe', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
@@ -127,7 +135,7 @@ function HomeContent() {
   const { active, paged, goTo } = usePagedScroll();
   // Métier choisi dans le hero (mémorisé) : la page s'organise autour de lui.
   const [profile, setProfile] = useState<string | null>(null);
-  useIdlePrefetch(region === 'africa' ? [loadCarousel, loadStepper] : [loadCarousel], region);
+  useIdlePrefetch([loadCarousel, loadStepper], region);
   useEffect(() => {
     const p = readProfile();
     if (!p) return;
@@ -287,18 +295,16 @@ function HomeContent() {
         </div>
       </section>
 
-      {/* ══ 05 · PRODUITS : Ozirus OS, Afrique uniquement ══ */}
-      {region === 'africa' && (
-        <section id="produits" data-page className="ozh-page" style={pageBg('produits')}>
-          <div className="ozh-container">
-            <div>
-              <NearView fallback={<StepperSkeleton intro={STEPPER_INTRO} />}>
-                <OsStepper key={car.id} sectorId={car.base} business={car.business} intro={STEPPER_INTRO} />
-              </NearView>
-            </div>
+      {/* ══ 05 · PRODUITS : Ozirus OS, démo adaptée à la région (europe.ts) ══ */}
+      <section id="produits" data-page className="ozh-page" style={pageBg('produits')}>
+        <div className="ozh-container">
+          <div>
+            <NearView fallback={<StepperSkeleton intro={STEPPER_INTRO} />}>
+              <OsStepper key={car.id} sectorId={car.base} carouselId={car.id} business={car.business} intro={STEPPER_INTRO} />
+            </NearView>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       {/* ══ 06 · PROJET IA (passerelle vers /mvp) ══ */}
       <section id="projet-ia" data-page className="ozh-page ozh-pia" style={pageBg('projet-ia')}>

@@ -314,7 +314,8 @@ details.ozh-res-case { display: block; }
 .ozh-team li { padding-top: 18px; border-top: 1px solid #E4E4E7; }
 .ozh-team strong { display: block; font-size: 16px; font-weight: 600; }
 .ozh-team p { margin: 8px 0; }
-.ozh-team a, .ozh-os-note a { font-size: 14px; font-weight: 600; color: #5B4BE0; text-decoration: underline; text-underline-offset: 3px; }
+.ozh-os-note button { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
+.ozh-team a, .ozh-os-note a, .ozh-os-note button { font-size: 14px; font-weight: 600; color: #5B4BE0; text-decoration: underline; text-underline-offset: 3px; }
 #questions .ozh-h2 { text-align: center; }
 .ozh-faq { margin: 32px auto 0; max-width: 760px; text-align: left; }
 .ozh-faq details { border-top: 1px solid #D4D4D8; }
