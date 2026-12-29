@@ -2,18 +2,17 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
-import { useInView } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight, BriefcaseBusiness, Building2, CalendarCheck, Check,
-  ClipboardList, GraduationCap, HardHat, Hotel, MessageCircle, Store, Stethoscope,
+  ArrowRight, BriefcaseBusiness, Building2, Check, Car, ShoppingCart, Dumbbell, PartyPopper, Wheat, Package, Scissors, Pill,
+  GraduationCap, HardHat, Hotel, Store, Stethoscope,
   Truck, Utensils, type LucideIcon,
 } from 'lucide-react';
 import { useCurrencyReady, useRegion } from '@/lib/currency';
 import { Select } from '@/components/forms/Select';
 import { CAROUSEL, FEATURED_SECTORS, carouselStory, kickerFor } from './sectorStory';
 import { africaPhotos, sectorPhotos } from './sectorPhotos';
-import { examplesFor } from './sectorExamples';
+import { examplesFor, type Example } from './sectorExamples';
 import styles from './SectorCarousel.module.css';
 
 const shortcuts: Record<string, [string, LucideIcon]> = {
@@ -22,19 +21,10 @@ const shortcuts: Record<string, [string, LucideIcon]> = {
   formation: ['Éducation', GraduationCap], logistique: ['Transport', Truck],
   hotellerie: ['Hôtellerie', Hotel], btp: ['BTP', HardHat], finance: ['Services aux entreprises', BriefcaseBusiness],
 };
-const icons = { chat: MessageCircle, file: ClipboardList, ticket: Utensils, agenda: CalendarCheck, route: Truck };
-
-function DeliveryMap() {
-  return (
-    <svg className={styles.map} viewBox="0 0 260 76" aria-hidden="true">
-      <path d="M0 12H260 M0 58H260 M45 0V76 M122 0V76 M194 0V76 M0 43L112 0 M140 76L260 31" stroke="#ffffff20" strokeWidth="6" />
-      <path d="M18 58H94V28H164V12H242" stroke="#A99DFF" strokeWidth="4" fill="none" strokeLinejoin="round" />
-      <circle cx="18" cy="58" r="5" fill="white" />
-      <circle cx="242" cy="12" r="6" fill="white" />
-      <circle className={styles.vehicle} r="6" fill="#7967FF" stroke="white" strokeWidth="3" />
-    </svg>
-  );
-}
+const otherIcons: Record<string, LucideIcon> = {
+  pharmacie: Pill, beaute: Scissors, ecommerce: ShoppingCart, distribution: Package,
+  agriculture: Wheat, garage: Car, sport: Dumbbell, evenementiel: PartyPopper,
+};
 
 export default function SectorCarousel({ id, onChange }: { id: string; onChange: (id: string) => void }) {
   const region = useRegion();
@@ -42,11 +32,9 @@ export default function SectorCarousel({ id, onChange }: { id: string; onChange:
   const featured = FEATURED_SECTORS[region];
   const other = !featured.includes(id);
   const example = examplesFor(region)[id];
-  const DemoIcon = icons[example.kind];
+  const DemoIcon = shortcuts[id]?.[1] ?? otherIcons[id];
   const photo = (region === 'africa' && africaPhotos[id]) || sectorPhotos[id];
-  const stage = useRef<HTMLDivElement>(null);
   const choices = useRef<HTMLDivElement>(null);
-  const visible = useInView(stage, { amount: 0.35, once: true });
 
   useEffect(() => {
     const row = choices.current;
@@ -83,18 +71,11 @@ export default function SectorCarousel({ id, onChange }: { id: string; onChange:
         </div>
       </div>
 
-      <div className={styles.photo} ref={stage}>
+      <div className={styles.photo}>
         {ready && <Image key={photo.src} src={photo} alt="" fill placeholder="blur" loading="lazy"
           sizes="(max-width: 760px) 100vw, (max-width: 1080px) 46vw, 490px"
           style={{ objectFit: 'cover' }} />}
-        <div className={styles.demo} data-kind={example.kind} data-play={visible} key={id + region}>
-          <strong><DemoIcon size={17} aria-hidden />{example.heading}<small>Démo</small></strong>
-          {example.kind === 'route' && <DeliveryMap />}
-          <div className={styles.sequence}>
-            {example.steps.slice(0, 2).map(line => <span key={line}>{line}</span>)}
-          </div>
-          <div className={styles.done}><Check size={16} aria-hidden />{example.steps[2]}</div>
-        </div>
+        <ScenarioPreview key={id + region} example={example} Icon={DemoIcon} />
       </div>
 
       <div className={styles.copy}>
@@ -106,6 +87,27 @@ export default function SectorCarousel({ id, onChange }: { id: string; onChange:
           <Link href={`/secteurs/${id}`} className="ozh-pill-btn ozh-pill-dark">Découvrir la solution <ArrowRight size={16} /></Link>
           <Link href="/secteurs">Voir tous les métiers</Link>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function ScenarioPreview({ example, Icon }: { example: Example; Icon: LucideIcon }) {
+  const [selected, setSelected] = useState(0);
+  const [, message, context, reason] = example.scenarios[selected];
+  return (
+    <div className={styles.visit}>
+      <div className={styles.visitLabel}><Icon size={15} aria-hidden /> {example.heading} <span>Démo</span></div>
+      <div aria-live="polite" aria-atomic="true">
+        <p>« {message} »</p>
+        <div className={styles.visitStatus}>{context}<br />{reason}</div>
+      </div>
+      <div className={styles.slots} role="group" aria-label={`Comparer les scénarios · ${example.heading}`}>
+        {example.scenarios.map(([label], i) => (
+          <button key={label} type="button" aria-pressed={selected === i} onClick={() => setSelected(i)}>
+            {label}
+          </button>
+        ))}
       </div>
     </div>
   );

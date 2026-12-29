@@ -1,9 +1,11 @@
 'use client';
 
 /**
- * Miniature de la vidéo de présentation (/mvp), volontairement légère : le SaaS et l'app mobile de la démo
- * (ShowcaseDevice), centrés, sans titre ni logo (le hero juste au-dessus dit déjà tout). Le bouton
- * lecture de VideoSection est au centre. Composée en pixels « design » (1600 × 900) puis mise à l'échelle.
+ * Miniature de la vidéo de présentation (/mvp), dans l'ADN Ozirus : fond #0A0A0A (pages sombres de la home),
+ * et les vrais appareils / écrans de la démo /mvp (ShowcaseDevice) — pas d'image générée, aucun texte ajouté
+ * (choix explicite). Composée en pixels « design » (1600 × 900) puis mise à l'échelle
+ * de la scène vidéo, pour garder la même composition à toutes les tailles (la vidéo grandit au scroll).
+ * Appareils et bouton lecture de VideoSection centrés.
  */
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue } from 'framer-motion';
@@ -11,10 +13,6 @@ import { SHOWCASE_DESIGN, ShowcaseDevice } from './ProductExperience';
 
 const W = 1600;
 const H = 900;
-const MAC_W = 1060;
-const PHONE_H = 690;
-/** Le téléphone déborde à droite du MacBook : l'ensemble est centré, pas le MacBook seul. */
-const OVERHANG = 150;
 
 export default function VideoPoster() {
   const ref = useRef<HTMLDivElement>(null);
@@ -32,9 +30,8 @@ export default function VideoPoster() {
   const progress = useMotionValue(1);
   const mac = SHOWCASE_DESIGN.web;
   const phone = SHOWCASE_DESIGN.mobile;
-  const macK = MAC_W / mac.w;
-  const phoneK = PHONE_H / phone.h;
-  const left = (W - MAC_W - OVERHANG) / 2;
+  const macK = 1120 / mac.w;
+  const phoneK = 660 / phone.h;
 
   return (
     <div ref={ref} aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#0A0A0A' }}>
@@ -47,19 +44,18 @@ export default function VideoPoster() {
           style={{
             position: 'absolute', left: '50%', top: '50%', width: W, height: H,
             marginLeft: -W / 2, marginTop: -H / 2, transform: `scale(${k})`, visibility: k ? 'visible' : 'hidden',
-            fontFamily: 'var(--font-sans-loaded), sans-serif',
+            color: '#fff', fontFamily: 'var(--font-sans-loaded), sans-serif',
           }}
         >
-          <div style={{ position: 'absolute', left, top: (H - mac.h * macK) / 2, width: mac.w, height: mac.h, transform: `scale(${macK})`, transformOrigin: '0 0' }}>
+          {/* appareils réels de la démo : MacBook (SaaS) et iPhone (app mobile) devant */}
+          <div style={{ position: 'absolute', left: 200, top: (H - mac.h * macK) / 2, width: mac.w, height: mac.h, transform: `scale(${macK})`, transformOrigin: '0 0' }}>
             <ShowcaseDevice product="web" step={1} progress={progress} />
           </div>
-          <div style={{ position: 'absolute', left: left + MAC_W + OVERHANG - phone.w * phoneK, top: 150, width: phone.w, height: phone.h, transform: `scale(${phoneK})`, transformOrigin: '0 0', filter: 'drop-shadow(0 40px 60px rgba(0,0,0,.6))' }}>
+          <div style={{ position: 'absolute', left: 1090, top: 170, width: phone.w, height: phone.h, transform: `scale(${phoneK})`, transformOrigin: '0 0', filter: 'drop-shadow(0 40px 60px rgba(0,0,0,.6))' }}>
             <ShowcaseDevice product="mobile" step={2} progress={progress} />
           </div>
         </div>
       </motion.div>
-      {/* voile : léger, pour que le bouton lecture ressorte sans cacher les produits */}
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(10,10,10,.22)' }} />
     </div>
   );
 }

@@ -1,0 +1,35 @@
+/* Mouvements des illustrations. Un parent [data-play] les lance ; sans animation, état final. */
+.rise, .pop, .come, .leave, .grow, .shake, .float, .steam, .blink, .nod, .tap, .tick { transform-box: fill-box; transform-origin: center; }
+.grow { transform-origin: left bottom; }
+.nod { transform-origin: center bottom; }
+.leave, .tick { opacity: 0; }
+.draw > path { stroke-dasharray: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-play] .rise { animation: rise .5s cubic-bezier(.2, .8, .2, 1) var(--at) both; }
+  [data-play] .pop { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) var(--at) both; }
+  [data-play] .come { animation: come .8s cubic-bezier(.2, .8, .2, 1) var(--at) both; }
+  [data-play] .leave { animation: leave .8s cubic-bezier(.5, 0, .3, 1) var(--at) both; }
+  [data-play] .grow { animation: grow .7s cubic-bezier(.3, 1.4, .5, 1) var(--at) both; }
+  [data-play] .draw > path { animation: draw .8s ease var(--at) both; }
+  [data-play] .tick { animation: tick .45s steps(1) var(--at) both; }
+  [data-play] .shake { animation: shake .9s ease-in-out .5s infinite; }
+  [data-play] .float { animation: float 3s ease-in-out var(--at) infinite; }
+  [data-play] .steam { animation: steam 1.8s ease-out var(--at) infinite; }
+  [data-play] .blink { animation: blink 2.6s var(--at) infinite; }
+  [data-play] .nod { animation: nod 2.4s ease-in-out infinite; }
+  [data-play] .tap { animation: tap 1s ease-in-out var(--at) infinite; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes come { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } 30% { opacity: 1; } }
+@keyframes leave { 0% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tick { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes shake { 0%, 50%, 100% { transform: none; } 10%, 30% { transform: rotate(-6deg); } 20%, 40% { transform: rotate(6deg); } }
+@keyframes float { 50% { transform: translateY(-6px); } }
+@keyframes steam { from { opacity: 0; transform: translateY(12px); } 40% { opacity: 1; } to { opacity: 0; transform: translateY(-14px); } }
+@keyframes blink { 0%, 90%, 100% { transform: none; } 95% { transform: scaleY(.1); } }
+@keyframes nod { 50% { transform: rotate(1.6deg) translateY(1.5px); } }
+@keyframes tap { 50% { transform: scale(.93) rotate(-3deg); } }

@@ -102,7 +102,7 @@ export default function BookingModal({ lenis, onOpenChange, initialSource }: { l
       <div>
         <p style={{ fontSize: 13, fontWeight: 600, color: MUTED, marginBottom: 8 }}>{page?.hostName ?? 'Wilfried Fotie'} · CTO Ozirus</p>
         <h2 id="mvp-booking-title" style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(1.6rem, 3.6vw, 2.2rem)', lineHeight: 1.1, letterSpacing: '-0.02em', color: INK }}>
-          Un appel pour cadrer votre MVP.
+          Parlons de votre idée.
         </h2>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -111,7 +111,7 @@ export default function BookingModal({ lenis, onOpenChange, initialSource }: { l
       </div>
       <div style={{ display: 'grid', gap: 14, fontSize: 15, lineHeight: 1.6, color: MUTED }}>
         <p><strong style={{ color: INK }}>Objectif :</strong> clarifier l&apos;idée, la cible et ce que doit contenir le MVP, puis voir lequel des deux formats (15 ou 30 jours) correspond. Si ce n&apos;est pas le bon moment, on vous le dira.</p>
-        <p><strong style={{ color: INK }}>Pour qui :</strong> fondateurs et porteurs de projet qui veulent lancer un SaaS, une application mobile, une application desktop ou un produit IA.</p>
+        <p><strong style={{ color: INK }}>Pour qui :</strong> entrepreneurs qui veulent lancer un SaaS ou une application. Une idée suffit pour cet échange. Si vous avez déjà un prototype, montrez-le-nous.</p>
         <p style={{ fontSize: 13.5, color: FAINT }}>Vous choisissez un créneau parmi les disponibilités réelles du calendrier, puis quelques questions sur votre projet. L&apos;appel ne vaut pas acceptation automatique du projet.</p>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14 }}>

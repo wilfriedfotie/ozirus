@@ -58,13 +58,6 @@ export const PROJECTS: Record<string, Project> = {
     status: 'Application mobile',
     africaOnly: true,
   },
-  itrade: {
-    id: 'itrade',
-    name: 'iTrade Transit',
-    field: 'Transit et logistique',
-    text: 'Plateforme de transit : création des ordres, contrôle, acceptation ou refus, suivi par lieu et par mode de transport.',
-    status: 'En développement',
-  },
   lafo: {
     id: 'lafo',
     name: 'LaFo Poultry Farm',
@@ -86,22 +79,22 @@ const SECTOR_PROJECTS: Record<string, string[]> = {
   commerce: ['yaka', 'hazinance', 'cdc'],
   restaurant: ['yaka', 'resto', 'cdc'],
   beaute: ['cdc', 'hazinance', 'yaka'],
-  sante: ['hazinance', 'yaka', 'itrade'],
-  pharmacie: ['yaka', 'zedpay', 'itrade'],
+  sante: ['hazinance', 'yaka'],
+  pharmacie: ['yaka', 'zedpay'],
   hotellerie: ['yaka', 'resto', 'hazinance'],
-  immobilier: ['hazinance', 'yaka', 'itrade'],
-  btp: ['hazinance', 'itrade', 'lafo'],
+  immobilier: ['hazinance', 'yaka'],
+  btp: ['hazinance', 'lafo'],
   formation: ['hazinance', 'cdc', 'yaka'],
-  logistique: ['itrade', 'yaka', 'hazinance'],
-  distribution: ['itrade', 'yaka', 'zedpay'],
+  logistique: ['yaka', 'hazinance'],
+  distribution: ['yaka', 'zedpay'],
   ecommerce: ['yaka', 'hazinance', 'cdc'],
-  agriculture: ['lafo', 'hazinance', 'itrade'],
-  garage: ['itrade', 'yaka', 'hazinance'],
+  agriculture: ['lafo', 'hazinance'],
+  garage: ['yaka', 'hazinance'],
   sport: ['cdc', 'hazinance', 'yaka'],
   evenementiel: ['yaka', 'cdc', 'hazinance'],
-  finance: ['hazinance', 'zedpay', 'itrade'],
+  finance: ['hazinance', 'zedpay'],
 };
-const DEFAULT_PROJECTS = ['hazinance', 'yaka', 'itrade', 'lafo'];
+const DEFAULT_PROJECTS = ['hazinance', 'yaka', 'lafo'];
 
 export function projectsFor(slug: string, region: Region, count = 3): Project[] {
   const ids = [...(SECTOR_PROJECTS[slug] ?? []), ...DEFAULT_PROJECTS];
@@ -114,17 +107,6 @@ export function projectsFor(slug: string, region: Region, count = 3): Project[] 
   }
   return out;
 }
-
-/**
- * Situation IMAGINÉE pour montrer un avant / après (home seulement). Formulée au visiteur (« Si vous êtes… ») :
- * ne jamais la présenter comme un client. Jamais dans PROJECTS, que les pages secteur présentent comme réels.
- */
-export const EXAMPLE = {
-  name: 'Si vous êtes grossiste',
-  field: 'L’IA dans votre entreprise',
-  before: 'vos commandes recopiées à la main, stock vérifié par téléphone, factures faites le soir.',
-  after: 'l’IA lit chaque commande, vérifie le stock et prépare la facture. Le responsable valide.',
-};
 
 export type TeamMember = { name: string; role: string; proof: string };
 

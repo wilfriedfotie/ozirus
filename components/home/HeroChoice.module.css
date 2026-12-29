@@ -1,0 +1,21 @@
+.options {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.options > * {
+  justify-content: center;
+  min-height: 48px;
+}
+.primary {
+  background: #6955e7;
+  color: #fff;
+}
+.primary:hover { background: #5944d3; }
+@media (max-width: 640px) {
+  .options {
+    flex-direction: column;
+    max-width: 300px;
+    margin-inline: auto;
+  }
+}

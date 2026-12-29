@@ -1,0 +1,55 @@
+/* Occupe exactement la carte (même cellule de grille), au-dessus de la pile. */
+.motion {
+  grid-area: 1 / 1; z-index: 8; position: relative; container-type: size; overflow: hidden;
+  border-radius: 28px; background: #171524; color: #171524; perspective: 1600px;
+}
+.world {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  transform: translateZ(-50cqw) rotateY(calc(var(--step) * -90deg));
+}
+.face {
+  position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--surface); backface-visibility: hidden;
+  transform: rotateY(calc(var(--face) * 90deg)) translateZ(50cqw);
+}
+/* le décor déborde du repère SVG et remplit son cadre */
+.art { width: 100%; height: 100%; min-height: 0; padding-top: 44px; overflow: hidden; overflow: clip; overflow-clip-margin: border-box; font-family: var(--font-sans-loaded), sans-serif; }
+.text { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 20px; min-height: 210px; padding: 22px 20px 26px; }
+.text p { margin: 0; font: 500 clamp(28px, 4.6cqw, 46px)/1.08 var(--font-display-loaded), sans-serif; letter-spacing: -.03em; text-wrap: balance; }
+@container (min-width: 700px) {
+  .face { grid-template: minmax(0, 1fr) / minmax(0, 36fr) minmax(0, 64fr); }
+  .art { grid-area: 1 / 2; }
+  .text { grid-area: 1 / 1; padding: 60px 24px 32px 36px; }
+}
+
+/* Fin */
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 30px; font-size: 14px; font-weight: 600; }
+.cta { background: #171524; color: #fff; }
+.cta:hover { background: #654CDF; }
+.again { background: #fff; color: #171524; }
+
+/* Barres d'avancement et commandes */
+.top { position: absolute; inset: 14px 16px auto 24px; display: flex; align-items: center; gap: 6px; }
+.segment { flex: 1; height: 44px; padding: 0; background: none; }
+.segment span { display: block; height: 4px; border-radius: 4px; background: #17152433; overflow: hidden; }
+.segment i { display: block; height: 100%; background: #171524; transform: scaleX(0); transform-origin: left; }
+.segment [data-state] i { transform: none; }
+.round { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff; color: #171524; }
+.segment + .round { margin-left: 8px; }
+
+@media (prefers-reduced-motion: reduce) { .pause { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .motion { animation: open .45s cubic-bezier(.2, .8, .2, 1) both; }
+  .world { transition: transform .9s cubic-bezier(.65, 0, .2, 1); }
+  .segment [data-state=now] i { animation: fill 3.8s linear both; }
+  .face[data-play] .text > * { animation: rise .6s cubic-bezier(.2, .8, .2, 1) .35s both; }
+  .motion[data-paused] :is(.face *, .segment i) { animation-play-state: paused !important; }
+}
+@keyframes open { from { opacity: 0; transform: scale(.96); } }
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes fill { from { transform: scaleX(0); } to { transform: none; } }
+
+@media (max-width: 760px) {
+  .motion { border-radius: 22px; height: 560px; align-self: start; }
+  .top { inset: 10px 10px auto 16px; gap: 4px; }
+}

@@ -32,7 +32,7 @@ interface Props {
 const LANDING_ANCHORS: NavAnchor[] = [
   { label: 'Services', href: '#services' },
   { label: 'Produits', href: '#produits' },
-  { label: 'Résultats', href: '#realisations' },
+  { label: 'Simuler mes gains', href: '#opportunites' },
 ];
 
 // Lien vers la landing MVP (porteurs de projet IA), affiché sur toutes les pages du site.
@@ -93,9 +93,9 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
 
   const { ctaLabel, ctaHref } = config;
 
-  // Sur la landing page : les 3 ancres de la page courante, puis le lien vers l'offre MVP
+  // Sur l’accueil, le menu Secteurs est rendu séparément du lien MVP.
   const navLinks = isLanding
-    ? [...(propAnchors ?? LANDING_ANCHORS), { ...MVP_LINK, href: siteHref(MVP_LINK.href) }]
+    ? [...(propAnchors ?? []), { ...MVP_LINK, href: siteHref(MVP_LINK.href) }]
     : [
         ...LANDING_ANCHORS.map(a => ({ ...a, href: siteHref(`/${a.href}`) })),
         { ...MVP_LINK, href: siteHref(MVP_LINK.href) },

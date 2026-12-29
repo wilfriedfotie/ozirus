@@ -24,24 +24,22 @@ const sfMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Votre produit IA-native (SaaS ou app mobile) en 15 ou 30 jours — -30 % : à partir de 2 100 € HT | Ozirus',
-  description:
-    'Votre SaaS ou app mobile IA-native avec un CTO expérimenté : agents IA, serveur MCP, télémétrie dès la v1. -30 % en ce moment : 15 jours à partir de 2 100 € HT (au lieu de 3 000 €) ou 30 jours à 3 500 € HT (au lieu de 5 000 €). Une version testable tous les 2 jours, prix fixe, code à votre nom.',
+  title: 'De votre idée à une application en ligne en 15 ou 30 jours | Ozirus',
+  description: 'Ozirus pilote la création de votre SaaS ou application mobile à prix fixe. Vous testez les avancées tous les deux jours pendant le développement et gardez le code.',
   alternates: { canonical: 'https://mvp.ozirus.agency' },
   openGraph: {
-    title: 'Votre produit IA-native en 15 ou 30 jours, avec un CTO expérimenté',
-    description:
-      'Agents IA, serveur MCP et télémétrie dès la v1 : un produit cadré, construit et mis en ligne. Une version testable tous les 2 jours, ajustements inclus jusqu\'à la mise en ligne. -30 % : 15 jours à 2 100 € HT ou 30 jours à 3 500 € HT.',
+    title: 'De votre idée à une application en ligne en 15 ou 30 jours | Ozirus',
+    description: 'Ozirus pilote la création de votre SaaS ou application mobile à prix fixe. Vous testez les avancées tous les deux jours pendant le développement et gardez le code.',
     url: 'https://mvp.ozirus.agency',
     siteName: 'Ozirus Agency',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Ozirus — produit IA-native en 15 ou 30 jours' }],
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Ozirus — de l’idée à l’application en 15 ou 30 jours' }],
     locale: 'fr_FR',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Votre produit IA-native en 15 ou 30 jours, avec un CTO expérimenté',
-    description: 'Agents IA, MCP, télémétrie. Deux formats, prix fixe, une version testable tous les 2 jours et code à votre nom.',
+    title: 'De votre idée à une application en ligne en 15 ou 30 jours | Ozirus',
+    description: 'Ozirus pilote la création de votre SaaS ou application mobile à prix fixe. Vous testez les avancées tous les deux jours pendant le développement et gardez le code.',
     images: ['/og-image.jpg'],
   },
 };

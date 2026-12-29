@@ -1,8 +1,10 @@
 'use client';
 
+import SectorGains from './SectorGains';
+import styles from './HomeProof.module.css';
 import CookieSettingsLink from '@/components/CookieSettingsLink';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { MotionConfig } from 'framer-motion';
 import {
   ArrowRight,
@@ -19,7 +21,7 @@ import { track } from '@vercel/analytics';
 import type { NavTheme } from '@/components/SharedNav';
 import { OFFERS, promoPrice, offerPrice, formatOfferPrice } from '@/app/mvp/theme';
 import { CurrencyProvider, useCurrency, useRegion, type Region } from '@/lib/currency';
-import { EXAMPLE, PROJECTS, TEAM, projectsFor } from '@/lib/sectors/proof';
+import RecentProjects from './RecentProjects';
 import AfricaGains from '@/components/home/AfricaGains';
 import OwnYourAI from '@/components/home/OwnYourAI';
 import { homeFaq } from '@/components/home/homeFaq';
@@ -66,19 +68,17 @@ const jumpTo = (id: string) => {
 type Page = { id: string; label: string; bg: string; dark: boolean; nav: NavTheme; only?: Region };
 const PAGES: Page[] = [
   { id: 'accueil', label: 'Accueil', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
+  { id: 'opportunites', label: 'Par métier', bg: '#F6F5FF', dark: false, nav: { dark: false, bg: 'rgba(246,245,255,0.92)' } },
   { id: 'gains', label: 'Vos gains', only: 'africa', bg: '#F4F4F5', dark: false, nav: { dark: false, bg: 'rgba(244,244,245,0.86)' } },
   { id: 'votre-ia', label: 'Votre IA', bg: '#0A0A0A', dark: true, nav: { dark: true, bg: 'rgba(10,10,10,0.86)' } },
   { id: 'secteurs', label: 'Secteurs', bg: '#F4F4F5', dark: false, nav: { dark: false, bg: 'rgba(244,244,245,0.86)' } },
   { id: 'services', label: 'Services', bg: '#0A0A0A', dark: true, nav: { dark: true, bg: 'rgba(10,10,10,0.86)' } },
   { id: 'produits', label: 'Produits', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
   { id: 'projet-ia', label: 'Projet IA', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
-  { id: 'realisations', label: 'Résultats', bg: '#F4F4F5', dark: false, nav: { dark: false, bg: 'rgba(244,244,245,0.86)' } },
-  { id: 'equipe', label: 'Équipe', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
+  { id: 'chantiers', label: 'Chantiers', bg: '#FFFFFF', dark: false, nav: { dark: false, bg: 'rgba(255,255,255,0.86)' } },
   { id: 'questions', label: 'Questions', bg: '#F4F4F5', dark: false, nav: { dark: false, bg: 'rgba(244,244,245,0.86)' } },
   { id: 'contact', label: 'Contact', bg: '#7967FF', dark: true, nav: { dark: true, bg: 'rgba(121,103,255,0.9)', ctaBg: '#fff', ctaColor: '#0A0A0A', accent: '#fff' } },
 ];
-/** Espace insécable avant la ponctuation double (jamais de « : » en début de ligne). */
-const nb = (t: string) => t.replace(/ ([:;?!])/g, '\u00a0$1');
 const pageBg = (id: string) => ({ ['--page-bg' as string]: PAGES.find(p => p.id === id)?.bg });
 
 const SERVICES = [
@@ -95,61 +95,27 @@ const MVP_PROMISES = [
 
 const METHOD = ['Diagnostic', 'Prototype', 'Mise en production', 'Suivi'];
 
-const STATS = [
-  { v: '3', l: 'entreprises accompagnées' },
-  { v: '280 %', l: 'rentabilité moyenne sur 6 mois' },
-  { v: '15+', l: 'applications web et mobiles livrées par le fondateur' },
-];
-
-/* `Eu` : même cas réel, raconté hors Afrique sans le lieu ni les canaux africains. */
-const CASES = [
-  {
-    metric: '−42 %',
-    metricLabel: 'de pertes de stock',
-    title: 'Supérette Bonamoussadi · Commerce',
-    titleEu: 'Supérette de quartier · Commerce',
-    body: 'Gestion IA des stocks et alertes WhatsApp automatiques.',
-    bodyEu: 'Gestion IA des stocks et alertes automatiques au gérant.',
-    done: 'Stock suivi en temps réel, prévision des ventes, commandes sur WhatsApp et paiement Mobile Money.',
-    doneEu: 'Stock suivi en temps réel, prévision des ventes et prise de commande automatique.',
-    result: 'de pertes de stock en 8 semaines.',
-  },
-  {
-    metric: '+4 300 €',
-    metricXaf: '+2,8 M FCFA',
-    metricLabel: 'par mois',
-    title: 'Transformation de manioc, Bafoussam · Agroalimentaire',
-    titleEu: 'Unité de transformation · Agroalimentaire',
-    body: 'Prédiction des prix du marché et planification de la production.',
-    done: 'Suivi des prix du marché, prévision de la demande, production calée semaine par semaine et repérage des meilleurs acheteurs.',
-    result: 'par mois, et 38 % de pertes en moins après la production.',
-  },
-];
-
 export default function HomePage() {
   return <CurrencyProvider><HomeContent /></CurrencyProvider>;
+}
+
+function subscribeProfile(sync: () => void) {
+  window.addEventListener('storage', sync);
+  return () => window.removeEventListener('storage', sync);
 }
 
 function HomeContent() {
   const region = useRegion();
   const { active, paged, goTo } = usePagedScroll();
   // Métier choisi dans le hero (mémorisé) : la page s'organise autour de lui.
-  const [profile, setProfile] = useState<string | null>(null);
+  const savedProfile = useSyncExternalStore(subscribeProfile, readProfile, () => null);
+  const [selection, setProfile] = useState<string | null>();
+  const profile = selection === undefined ? savedProfile : selection;
   useIdlePrefetch([loadCarousel, loadStepper], region);
-  useEffect(() => {
-    const p = readProfile();
-    if (!p) return;
-    setProfile(p);
-  }, []);
   const selectSector = (id: string) => {
     setProfile(id);
     saveProfile(id);
     track('home_sector', { sector: id });
-  };
-  const pickSector = (id: string) => {
-    selectSector(id);
-    // la page se reconfigure : on emmène le visiteur voir son métier
-    window.setTimeout(() => jumpTo('secteurs'), 650);
   };
   const clearProfile = () => { setProfile(null); saveProfile(null); };
 
@@ -197,34 +163,50 @@ function HomeContent() {
       {/* ══ 01 · ACCUEIL ══ */}
       <section id="accueil" data-page className="ozh-page" style={pageBg('accueil')}>
         <div className="ozh-container" style={{ textAlign: 'center' }}>
-          {region === 'africa' ? (
-            <h1 className="ozh-h1">
-              Boostez votre chiffre d’affaires{' '}
-              <span style={{ color: '#7967FF' }}>et votre productivité avec l’IA.</span>
-            </h1>
-          ) : (
-            <h1 className="ozh-h1">
-              Votre savoir s’enferme dans ChatGPT ou Claude.{' '}
-              <span style={{ color: '#7967FF' }}>On vous le rend.</span>
-            </h1>
-          )}
-          <p className="ozh-lead" style={{ margin: '0 auto 36px', maxWidth: 600 }}>
+          <h1 className="ozh-h1">
+            {region === 'africa' ? <>Grâce à l’IA, vendez plus{' '}<span>et contrôlez mieux votre business.</span></> :
+              <>Automatisez votre PME.{' '}<span>Gardez la main sur votre IA.</span></>}
+          </h1>
+          <p className="ozh-lead" style={{ margin: '0 auto 22px', maxWidth: 670 }}>
             {region === 'africa'
-              ? 'L’IA répond à vos clients jour et nuit, suit votre stock et relance ceux qui vous doivent de l’argent. Sur un logiciel dédié, Telegram ou WhatsApp, et tout reste à vous.'
-              : 'Vous dirigez une PME ? On automatise vos tâches avec une IA dont la mémoire, les règles et les méthodes restent chez vous.'}{' '}
-            Vous portez un projet IA ? On le conçoit, le développe et le lance avec vous.
+              ? 'Avec Ozirus, l’IA répond à vos clients sur WhatsApp, prend les commandes et suit votre stock. Même quand vous dormez.'
+              : 'Ozirus automatise vos devis, vos relances et le suivi client. Vos données, vos règles et votre code restent chez vous, même si vous changez de modèle d’IA.'}
           </p>
+          <div className={styles.proof}>
+            <button type="button" onClick={() => jumpTo('chantiers')}>
+              <strong>15<small>+</small></strong>
+              <span>Applications livrées par le fondateur<br />Voir nos chantiers <ArrowRight size={13} aria-hidden /></span>
+            </button>
+            <button type="button" onClick={() => { track('home_proof', { sector: profile ?? '' }); jumpTo('opportunites'); }}>
+              <strong>{CAROUSEL.length}</strong>
+              <span>Métiers<br />Simuler mes gains <ArrowRight size={13} aria-hidden /></span>
+            </button>
+          </div>
           <div>
             <HeroChoice
               profile={profile}
-              onPick={pickSector}
+              onPick={selectSector}
               onClear={clearProfile}
               onContact={label => { track('home_contact', { from: 'hero', sector: profile ?? '' }); openContactModal(sectorMessage(label)); }}
               onExplore={() => jumpTo('secteurs')}
               onGains={region === 'africa' ? () => jumpTo('gains') : undefined}
             />
+            {!profile && <ContactButton profile={profile} from="direct" className="ozh-direct">
+              Demander un diagnostic gratuit · 30 min <ArrowRight size={15} />
+            </ContactButton>}
           </div>
         </div>
+      </section>
+
+      <section id="opportunites" data-page className="ozh-page" style={pageBg('opportunites')}>
+        <SectorGains
+          region={region}
+          onPick={id => { selectSector(id); jumpTo('secteurs'); }}
+          onContact={(id, message) => {
+            track('home_contact', { from: 'opportunites', sector: id });
+            openContactModal(message);
+          }}
+        />
       </section>
 
       {/* ══ VOS GAINS : Afrique uniquement ══ */}
@@ -351,94 +333,11 @@ function HomeContent() {
         </div>
       </section>
 
-      {/* ══ 07 · RÉSULTATS ══ */}
-      <section id="realisations" data-page className="ozh-page" style={pageBg('realisations')}>
-        <div className="ozh-container">
-          <div className="ozh-res-head">
-            <h2 className="ozh-h2" style={{ margin: 0 }}>Des chiffres, pas des promesses</h2>
-            <p className="ozh-lead" style={{ margin: 0, maxWidth: 340 }}>Résultats mesurés chez nos clients, sur leurs propres données.</p>
-          </div>
-
-          <div className="ozh-res-grid">
-            {/* chiffre phare */}
-            <div className="ozh-res-card ozh-res-hero">
-              <div className="ozh-res-dots" aria-hidden>
-                {Array.from({ length: 84 }, (_, i) => <span key={i} style={{ opacity: [40, 41, 42].includes(i) ? 1 : 0.22 }} />)}
-              </div>
-              <div className="ozh-res-big">{STATS[0].v}</div>
-              <div className="ozh-res-label" style={{ color: 'rgba(255,255,255,.85)' }}>{STATS[0].l}</div>
-            </div>
-
-            {/* ROI */}
-            <div className="ozh-res-card">
-              <div className="ozh-res-v">{STATS[1].v}</div>
-              <div className="ozh-res-label">{STATS[1].l}</div>
-              <div className="ozh-res-bars" aria-hidden>
-                {[3, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10].map((h, c) => (
-                  <span key={c}>{Array.from({ length: 10 }, (_, r) => <i key={r} style={{ background: r < h ? '#7967FF' : '#ECEBF5' }} />)}</span>
-                ))}
-              </div>
-            </div>
-
-            {/* applications livrées (TEAM, lib/sectors/proof.ts) */}
-            <div className="ozh-res-card" style={{ justifyContent: 'center' }}>
-              <div className="ozh-res-v">{STATS[2].v}</div>
-              <div className="ozh-res-label">{STATS[2].l}</div>
-            </div>
-
-            {/* cas clients */}
-            {CASES.map(c => {
-              const eu = region !== 'africa';
-              const [client, field] = (eu ? c.titleEu : c.title).split(' · ');
-              return (
-                <details key={c.metric} className="ozh-res-card ozh-res-case">
-                  <summary>
-                    <span className="ozh-res-tag">{field}</span>
-                    <span className="ozh-res-metric">
-                      <CaseMetric metric={c.metric} xaf={c.metricXaf} /> <span>{c.metricLabel}</span>
-                    </span>
-                    <span className="ozh-res-client">{client}</span>
-                    <span className="ozh-res-desc">{(eu && c.bodyEu) || c.body}</span>
-                  </summary>
-                  <p><strong>Ce qu’on a fait</strong> {(eu && c.doneEu) || c.done}</p>
-                  <p><strong>Résultat</strong> <CaseMetric metric={c.metric} xaf={c.metricXaf} /> {c.result}</p>
-                </details>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section id="equipe" data-page className="ozh-page" style={pageBg('equipe')}>
-        <div className="ozh-container">
-          <h2 className="ozh-h2">Ce qu’on construit, et qui le construit</h2>
-          <ul className="ozh-projects">
-            {/* le projet le plus proche du métier, l'exemple type, puis toujours Hazinance */}
-            {[projectsFor(car.id, region).find(p => p.id !== 'hazinance')!, PROJECTS.hazinance].map((p, i) => (
-              <li key={p.id} className="ozh-res-card" style={{ order: i * 2 }}>
-                <strong>{p.name}</strong>
-                <span className="ozh-project-field">{p.field}</span>
-                <p>{nb(p.text)}</p>
-                <span className="ozh-project-status">{p.status}{p.site && <>{' · '}<a href={`https://${p.site}`} target="_blank" rel="noopener noreferrer" aria-label={`Voir le site de ${p.name} (${p.site})`}>{p.site}</a></>}</span>
-              </li>
-            ))}
-            <li className="ozh-res-card" style={{ order: 1 }}>
-              <strong>{EXAMPLE.name}</strong>
-              <span className="ozh-project-field">{EXAMPLE.field}</span>
-              <p><b>Aujourd’hui :</b> {nb(EXAMPLE.before)}<br /><b>Avec l’IA :</b> {nb(EXAMPLE.after)}</p>
-            </li>
-          </ul>
-          <ul className="ozh-team">
-            {TEAM.map((m, i) => (
-              <li key={m.name}>
-                <strong>{m.name}</strong>
-                <span>{m.role}</span>
-                <p>{nb(m.proof)}</p>
-                {i === 0 && <a href="https://www.linkedin.com/in/wilfried-fotie/" target="_blank" rel="noopener noreferrer">Son profil LinkedIn</a>}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section id="chantiers" data-page className="ozh-page" style={pageBg('chantiers')}>
+        <RecentProjects region={region} onContact={name => {
+          track('home_contact', { from: 'chantiers', project: name });
+          openContactModal(`Bonjour Ozirus, j’ai découvert ${name} et j’aimerais échanger avec vous sur mon projet.`);
+        }} />
       </section>
 
       <section id="questions" data-page className="ozh-page" style={pageBg('questions')}>
@@ -452,12 +351,12 @@ function HomeContent() {
         <div className="ozh-container" style={{ textAlign: 'center', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <div>
             <h2 className="ozh-h1" style={{ color: '#fff', fontSize: 'clamp(2.4rem, 5.5vw, 4.6rem)' }}>
-              Une entreprise à faire grandir,
+              Quelle tâche automatiser
               <br />
-              un projet IA à lancer&nbsp;?
+              en premier&nbsp;?
             </h2>
             <p className="ozh-lead" style={{ color: 'rgba(255,255,255,.8)', margin: '0 auto 32px', maxWidth: 520 }}>
-              30 minutes pour comprendre votre besoin et repartir avec un plan clair et chiffré. Gratuit, sans engagement.
+              En 30 minutes avec Wilfried Fotie, identifiez une tâche prioritaire, les outils à conserver et le budget à prévoir. Gratuit et sans engagement.
             </p>
             <ContactActions profile={profile} />
           </div>
@@ -540,15 +439,9 @@ function ContactButton({ profile, from, className, style, children }: { profile:
       type="button"
       className={className}
       style={style}
-      onClick={() => { track('home_contact', { from, sector: profile ?? '' }); openContactModal(profile ? sectorMessage(label(profile)) : undefined); }}
+      onClick={() => { track('home_contact', { from, sector: profile ?? '' }); openContactModal(sectorMessage(profile ? label(profile) : null)); }}
     >
       {children}
     </button>
   );
-}
-
-/** Chiffre d'un cas client, en FCFA pour un visiteur africain (lib/currency.tsx). */
-function CaseMetric({ metric, xaf }: { metric: string; xaf?: string }) {
-  const cur = useCurrency();
-  return <>{cur === 'XAF' && xaf ? xaf : metric}</>;
 }

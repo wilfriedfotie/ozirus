@@ -43,17 +43,24 @@ const MuxPlayer = dynamic(() => import('@mux/mux-player-react'), { ssr: false })
 // copier le « Playback ID » d'une politique **public**.
 const VIDEO = {
   muxPlaybackId: '',
-  // Vidéo motion design (projet Remotion `motion/`, voix off ElevenLabs), servie par le site : 4,7 Mo, 1080p.
+  // Motion design 1080p, composition MvpEssaie (4 min 24, voix ElevenLabs Gabriel) dans motion/.
   // L'ancienne vidéo face caméra reste sur Cloudinary : ozirus/mvp-presentation.mp4.
-  src: '/videos/mvp-explainer.mp4',
+  src: '/videos/mvp-essaie.mp4',
   youtubeId: '',
   // Image d'affiche optionnelle. Vide (recommandé) : miniature Ozirus dessinée en code (VideoPoster.tsx).
   poster: '',
-  // Sous-titres WebVTT (ex. '/videos/mvp.fr.vtt'), utilisés par le lecteur natif.
+  // Sous-titres WebVTT, utilisés par le lecteur natif. Vide = aucun sous-titre (choix explicite) ;
+  // fichier disponible : '/videos/mvp-essaie.fr.vtt'.
   captions: '',
   photo: '',
-  duration: '1:10',
-  chapters: ['App ou produit ?', 'Nouvelle génération', 'Classique', 'La méthode'],
+  duration: '4:24',
+  chapters: [
+    { at: 0, label: 'L’idée' },
+    { at: 44.011, label: 'Le faire avec l’IA ?' },
+    { at: 112.269, label: 'Le devis' },
+    { at: 129.867, label: 'Pourquoi Ozirus ?' },
+    { at: 191.319, label: '15 ou 30 jours ?' },
+  ],
 };
 
 // Formatage fr-FR fait à la main : la méthode Intl dépend de l'ICU du moteur (Node et le
@@ -82,16 +89,16 @@ const COMPARISON = [
 ];
 
 const CTO_POINTS = [
-  { icon: Target, title: 'Il pense produit, pas tickets', desc: 'Chaque fonctionnalité est jugée sur une seule question : est-ce qu\'elle aide votre premier client à payer ?' },
-  { icon: Scissors, title: 'Il sait couper', desc: 'La moitié d\'un MVP raté, ce sont des fonctionnalités dont personne n\'avait besoin. Couper, c\'est livrer en 30 jours.' },
-  { icon: Layers, title: 'Il construit pour la suite', desc: 'Une base propre, documentée et évolutive. Votre V2 se construit dessus, sans tout réécrire.' },
-  { icon: Compass, title: 'Il assume les décisions', desc: 'Stack, hébergement, sécurité, coûts : vous n\'avez pas à arbitrer seul des choix que vous ne maîtrisez pas.' },
+  { icon: Target, title: 'On dessine le premier parcours ensemble', desc: 'Pour une appli de réservation, par exemple, on part du moment où une personne choisit un cours et on va jusqu’à la confirmation. Vous validez les écrans avant le développement.' },
+  { icon: Scissors, title: 'On décide à l’avance de ce qui est inclus', desc: 'La réservation fait partie du lancement. Le programme de fidélité peut attendre. Vous savez ce que couvre le forfait et ce qui restera pour la suite.' },
+  { icon: Layers, title: 'Vous essayez votre appli en cours de route', desc: 'Tous les deux jours pendant le développement, vous pouvez tester ce qui vient d’être construit et nous dire ce qui doit changer.' },
+  { icon: Compass, title: 'Vous gardez la main après le lancement', desc: 'On vous remet le code source et les accès à votre nom. Vous pouvez continuer avec Ozirus ou confier la suite à l’équipe de votre choix.' },
 ];
 
 const PROBLEMS = [
-  { risk: 'Construire trop tôt, sans avoir clarifié le besoin', answer: CTO_POINTS[0] },
-  { risk: 'Empiler les fonctionnalités sans périmètre clair', answer: CTO_POINTS[1] },
-  { risk: 'Livrer un prototype impressionnant, mais fragile', answer: CTO_POINTS[2] },
+  { risk: '« Je sais ce que je veux, mais je ne sais pas l’expliquer à un développeur. »', answer: CTO_POINTS[0] },
+  { risk: '« Et si le budget dérape en cours de route ? »', answer: CTO_POINTS[1] },
+  { risk: '« Et si je découvre à la livraison qu’on s’est mal compris ? »', answer: CTO_POINTS[2] },
 ];
 
 const OWNERSHIP = [
@@ -173,6 +180,10 @@ const LAST_20 = [
 
 const FAQS = [
   {
+    q: 'Je n’ai qu’une idée. Que dois-je préparer pour l’appel ?',
+    a: 'Pensez à une personne qui pourrait utiliser votre application. Que fait-elle aujourd’hui et qu’aimeriez-vous lui simplifier ? On part de cet exemple. Si vous avez déjà une maquette ou un prototype, vous pouvez aussi nous le montrer.',
+  },
+  {
     q: 'Pourquoi ne pas le faire moi-même avec Claude ou ChatGPT ?',
     a: 'Pour un prototype, vous pouvez. L\'IA vous emmène vite à 80 % ; les 20 % restants (sécurité, paiements, mise en production, publication sur les stores, bugs) demandent de savoir lire et corriger ce qu\'elle produit. Et votre temps de fondateur vaut plus sur la vente que sur le débogage.',
   },
@@ -236,6 +247,8 @@ const PAGE_CSS = `
   @keyframes mvp-pulse { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,.45); } 100% { box-shadow: 0 0 0 9px rgba(22,163,74,0); } }
   .mvp-navlink { color: ${MUTED}; font-size: 14px; font-weight: 500; background: none; border: none; cursor: pointer; padding: 6px 2px; transition: color .2s; }
   .mvp-navlink:hover { color: ${INK}; }
+  .mvp-chapter { display: inline-flex; align-items: center; gap: 7px; padding: 10px 12px; background: white; border: 1px solid ${LINE}; border-radius: 99px; font-size: 13px; color: ${INK}; cursor: pointer; }
+  .mvp-chapter:hover, .mvp-chapter:focus-visible { background: ${ACCENT_SOFT}; border-color: ${ACCENT}; }
   .mvp-back { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 8px; margin-left: -8px; border-radius: 9px; color: ${MUTED}; font-size: 13px; font-weight: 500; text-decoration: none; transition: background .2s, color .2s; }
   .mvp-back:hover { background: rgba(16,16,20,0.05); color: ${INK}; }
   /* fond peint au-delà de la colonne de 1760 px : la couleur va d'un bord à l'autre de l'écran */
@@ -267,12 +280,16 @@ const PAGE_CSS = `
   @media (max-width: 1000px) { .mvp-nav, .mvp-nav[data-top] { padding: 0 8px; } }
   @media (max-width: 420px) { .mvp-nav-cta { padding: 0 14px; font-size: 14px; } .mvp-nav-cta svg, .mvp-nav-sep { display: none; } .mvp-nav-logo { height: 23px; } }
   .mvp-video-chip { bottom: 9%; }
+  .mvp-navlink:hover { text-decoration: underline; text-underline-offset: 5px; }
+  @media(max-width: 850px) {
+    .mvp-navlink { font-size: 13px; }
+  }
   @media (max-width: 720px) {
     .mvp-video-chip { bottom: auto; top: 7%; }
-    .mvp-hide-sm { display: none !important; }
     .mvp-compare-row p { padding: 14px 12px !important; font-size: 13px !important; }
   }
   .mvp-show-sm { display: none; }
+  @media (max-width: 720px) { .mvp-hide-sm { display: none !important; } }
   @media (max-width: 720px) { .mvp-show-sm { display: inline; } }
   .mvp-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .mvp-caret { display: inline-block; width: 1.5px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: ${INK}; animation: mvp-caret 1s steps(1) infinite; }
@@ -672,7 +689,6 @@ function VideoSection() {
   const [stage, setStage] = useState({ w: 1200, h: 800 });
   const hasVideo = Boolean(VIDEO.muxPlaybackId || VIDEO.src || VIDEO.youtubeId);
   const poster = VIDEO.poster || (VIDEO.muxPlaybackId ? `https://image.mux.com/${VIDEO.muxPlaybackId}/thumbnail.webp?width=1600&time=1` : '');
-  const inView = useInView(trackRef, { amount: 0.05 });
 
   // Progression qui démarre dès que la section entre par le bas de l'écran (avant l'épinglage) :
   // 0 quand son haut touche le bas de l'écran, 1 à mi-parcours de la partie épinglée.
@@ -706,12 +722,13 @@ function VideoSection() {
   useCrossing(grow, 0.98, 0.6, sfx.arrive);
   // Taille finale : 86 % de l'écran au plus, en 16:9 (la vidéo n'est jamais rognée).
   const smallW = Math.min(920, stage.w - 48, ((stage.h - 200) * 16) / 9);
-  const bigW = Math.max(smallW, Math.min(stage.w * 0.86, ((stage.h * 0.86) * 16) / 9));
+  const bigW = Math.max(smallW, Math.min(stage.w * 0.86, ((stage.h - 168) * 16) / 9));
   const width = useTransform(size, v => smallW + (bigW - smallW) * v);
   const height = useTransform(size, v => ((smallW + (bigW - smallW) * v) * 9) / 16);
   const radius = useTransform(size, v => 22 - 6 * v);
   const frame = useTransform(size, v => 10 * (1 - v));
-  const around = useTransform(size, [0.25, 0.6], [1, 0]);
+  const chapterTop = useTransform(height, h => `calc(50% + ${h / 2 + 12}px)`);
+  const startAt = useRef(0);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -729,17 +746,32 @@ function VideoSection() {
 
   // Quitter la section arrête la lecture (et démonte le lecteur YouTube).
   useEffect(() => {
-    if (inView) return;
-    videoRef.current?.pause();
-    muxRef.current?.pause();
-    setPlaying(false);
-  }, [inView]);
+    const track = trackRef.current;
+    if (!playing || !track) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio >= 0.05) return;
+      videoRef.current?.pause();
+      muxRef.current?.pause();
+      setPlaying(false);
+    }, { threshold: 0.05 });
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [playing]);
 
-  const play = () => {
+  const playAt = (seconds: number) => {
+    startAt.current = seconds;
+    const video = videoRef.current;
+    if (playing && video) {
+      if (video.readyState >= 1) video.currentTime = seconds;
+      void video.play().catch(() => { /* Les contrôles natifs restent accessibles. */ });
+      return;
+    }
     if (hasVideo) { setPlaying(true); setEnded(false); trackMvp('video_started'); return; }
     setSoon(true);
     window.setTimeout(() => setSoon(false), 2600);
   };
+
+  const play = () => playAt(0);
 
   const card = (
     <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: '#111113' }}>
@@ -772,6 +804,9 @@ function VideoSection() {
               <video
                 ref={videoRef}
                 src={VIDEO.src}
+                onLoadedMetadata={event => {
+                  if (startAt.current > 0) event.currentTarget.currentTime = startAt.current;
+                }}
                 poster={VIDEO.poster || undefined}
                 controls
                 autoPlay
@@ -824,9 +859,9 @@ function VideoSection() {
               </span>
             </span>
 
-            <span className="mvp-video-chip" style={{ position: 'absolute', right: '4%', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.16)', color: '#fff', fontSize: 12, fontWeight: 600 }}>
-              {hasVideo ? <><Play size={11} fill="#fff" /> {VIDEO.duration || 'Regarder'}</> : 'Bientôt disponible'}
-            </span>
+            {!hasVideo && <span className="mvp-video-chip" style={{ position: 'absolute', right: '4%', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.16)', color: '#fff', fontSize: 12, fontWeight: 600 }}>
+              Bientôt disponible
+            </span>}
           </motion.button>
         )}
       </AnimatePresence>
@@ -843,7 +878,7 @@ function VideoSection() {
           >
             <span style={{ fontSize: 14, fontWeight: 600, color: INK }}>On en parle pour votre projet&nbsp;?</span>
             <BookButton source="video-end"><CalendarDays size={16} /> Réserver un appel</BookButton>
-            <button type="button" onClick={() => setEnded(false)} aria-label="Masquer l'invitation" style={{ width: 36, height: 36, borderRadius: 999, border: `1px solid ${LINE}`, background: '#fff', color: MUTED, display: 'grid', placeItems: 'center', cursor: 'pointer' }}><RotateCcw size={15} /></button>
+            <button type="button" onClick={play} aria-label="Revoir la vidéo" style={{ width: 36, height: 36, borderRadius: 999, border: `1px solid ${LINE}`, background: '#fff', color: MUTED, display: 'grid', placeItems: 'center', cursor: 'pointer' }}><RotateCcw size={15} /></button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -876,19 +911,18 @@ function VideoSection() {
     />
   );
 
-  const chapters = VIDEO.chapters.length > 0 && (
-    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
-      {VIDEO.chapters.map((chapter, i) => (
-        <span key={chapter} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 999, background: '#fff', border: `1px solid ${LINE}`, fontSize: 14, color: INK }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: FAINT, fontVariantNumeric: 'tabular-nums' }}>{String(i + 1).padStart(2, '0')}</span>
-          {chapter}
-        </span>
+  const chapters = (
+    <nav aria-label="Chapitres de la vidéo" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+      {VIDEO.chapters.map(({ at, label }) => (
+        <button type="button" key={at} onClick={() => playAt(at)} className="mvp-chapter">
+          <span style={{ fontWeight: 600, color: ACCENT_INK, fontVariantNumeric: 'tabular-nums' }}>{Math.floor(at / 60)}:{String(Math.floor(at % 60)).padStart(2, '0')}</span>
+          {label}
+        </button>
       ))}
-    </div>
+    </nav>
   );
 
   if (pinned) {
-    const smallH = (smallW * 9) / 16;
     return (
       // Bord à bord : on annule le padding horizontal du hero.
       <>
@@ -901,7 +935,7 @@ function VideoSection() {
           >
             <motion.div style={{ width: '100%', height: '100%', borderRadius: radius, overflow: 'hidden' }}>{card}</motion.div>
           </motion.div>
-          <motion.div style={{ position: 'absolute', left: 0, right: 0, top: `calc(50% + ${smallH / 2 + 28}px)`, padding: '0 24px', opacity: around }}>
+          <motion.div style={{ position: 'absolute', left: 0, right: 0, top: chapterTop, padding: '0 24px' }}>
             {chapters}
           </motion.div>
         </div>
@@ -1356,10 +1390,10 @@ export default function MvpOfferPage() {
 
         <div style={{ position: 'relative', maxWidth: 1760, margin: '0 auto', background: '#FCFCFC', borderLeft: `1px solid ${LINE}`, borderRight: `1px solid ${LINE}` }}>
 
-          {/* ── 01 HEADER ── transparent en haut de page, verre dépoli dès le premier scroll */}
+          {/* ── 01 HEADER ── navigation du projet */}
           <motion.header
             initial={false}
-            animate={immersive || navHidden ? { opacity: 0, y: -90 } : { opacity: 1, y: 0 }}
+            animate={immersive || navHidden ? { opacity: 0, y: -130 } : { opacity: 1, y: 0 }}
             transition={{ duration: immersive || navHidden ? 0.35 : 0.5, ease: EASE }}
             aria-hidden={immersive || navHidden || undefined}
             inert={immersive || navHidden || undefined}
@@ -1377,7 +1411,7 @@ export default function MvpOfferPage() {
                 </a>
               </div>
               <nav aria-label="Sections de la page" className="mvp-hide-sm" style={{ display: 'flex', gap: 34 }}>
-                {[['methode', 'Méthode'], ['offre', 'Offre'], ['faq', 'FAQ']].map(([id, label]) => (
+                {[['exemples', 'Démos'], ['methode', 'Méthode'], ['offre', 'Tarifs'], ['faq', 'FAQ']].map(([id, label]) => (
                   <button key={id} type="button" className="mvp-navlink" onClick={() => scrollTo(id)}>{label}</button>
                 ))}
               </nav>
@@ -1388,7 +1422,7 @@ export default function MvpOfferPage() {
                 whileTap={{ scale: 0.97 }}
                 className="mvp-nav-cta"
               >
-                <CalendarDays size={15} /> Réserver un appel
+                <CalendarDays size={15} /> Prendre RDV
               </motion.button>
             </div>
           </motion.header>
@@ -1419,6 +1453,7 @@ export default function MvpOfferPage() {
           </section>
 
           {/* ── 03 + 04 TRANSITION ET PRODUCT EXPERIENCE ── */}
+          <div id="exemples" />
           <LazySection minHeight="100svh">
             <ProductExperience scrollToY={scrollToY} />
           </LazySection>
@@ -1426,9 +1461,9 @@ export default function MvpOfferPage() {
           {/* ── 05 ENJEUX ── */}
           <Section id="enjeux">
             <SectionHead
-              eyebrow="Le vrai enjeu"
-              title={[{ text: 'Le code n\'est pas' }, { text: 'le plus difficile.', muted: true }]}
-              sub="Avec l'IA, tout le monde sort un prototype en un week-end. Ce qui sépare un produit d'une démo, ce sont les décisions prises avant et ce qu'on mesure après. C'est là qu'un CTO fait toute la différence."
+              eyebrow="Avant de confier votre projet"
+              title={[{ text: 'Depuis combien de temps' }, { text: 'avez-vous cette idée ?', muted: true }]}
+              sub="Vous en avez parlé à des proches. Vous avez peut-être même une démo sur votre ordinateur. Mais au moment de signer un devis, une question vous retient. Comment être sûr qu’on va construire l’application que vous imaginez ?"
             />
             <div style={{ maxWidth: 1000, margin: '0 auto', borderTop: `1px solid ${LINE}` }}>
               {PROBLEMS.map((p, i) => (
@@ -1486,8 +1521,8 @@ export default function MvpOfferPage() {
           <Section id="ia-native">
             <SectionHead
               eyebrow="IA-native"
-              title={[{ text: 'Pas une app avec un chatbot.' }, { text: 'Un produit construit pour l\'ère des agents.', muted: true }]}
-              sub="Agents, MCP, télémétrie, évals : ce que les meilleurs SaaS et apps mettent des mois à ajouter, votre produit l'a dès la première version."
+              title={[{ text: 'Que peut faire l’IA' }, { text: 'à votre place ?', muted: true }]}
+              sub="Dans une appli de réservation, un assistant peut proposer un autre cours si le premier est complet. Vous décidez des actions qui demandent une confirmation."
             />
             <div style={{ maxWidth: 1080, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 40, alignItems: 'center' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '26px 28px' }}>
@@ -1572,7 +1607,7 @@ export default function MvpOfferPage() {
 
           {/* ── 08 OFFRE ── */}
           <Section id="offre" style={{ padding: '104px 24px' }}>
-            <SectionHead eyebrow="Deux formats, un même engagement" title={[{ text: 'Choisissez votre' }, { text: 'vitesse de lancement.', muted: true }]} sub={REVISION_PROMISE} />
+            <SectionHead eyebrow="Deux formats, un même engagement" title={[{ text: 'Que voulez-vous' }, { text: 'tester en premier ?', muted: true }]} sub={REVISION_PROMISE} />
 
             <div style={{ maxWidth: 1040, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
               {OFFERS.map((offer, index) => (
@@ -1653,10 +1688,10 @@ export default function MvpOfferPage() {
           <Section id="reserver" style={{ padding: '120px 24px', textAlign: 'center' }}>
             <div id="calendrier" style={{ maxWidth: 760, margin: '0 auto' }}>
               <h2 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(2.2rem, 5vw, 3.6rem)', lineHeight: 1.06, letterSpacing: '-0.03em', marginBottom: 20 }}>
-                <Words segments={[{ text: 'Parlons de' }, { text: 'votre produit IA.', muted: true }]} />
+                <Words segments={[{ text: 'Qui aimeriez-vous voir' }, { text: 'essayer votre appli ?', muted: true }]} />
               </h2>
               <motion.p {...upView(0.3)} style={{ fontSize: 17, lineHeight: 1.7, color: MUTED, marginBottom: 34 }}>
-                Un appel pour clarifier l&apos;idée, la cible, la place de l&apos;IA dans le produit et ce que doit contenir la première version, puis choisir le bon format. Si ce n&apos;est pas le bon moment, on vous le dira.
+                Parlez-nous de cette personne et de ce qu’elle aimerait faire. Une idée, un croquis ou un prototype suffit. Pendant l’appel, on identifie ensemble ce qu’il faut construire en premier et si un lancement en 15 ou 30 jours est réaliste.
               </motion.p>
               <motion.div {...upView(0.4)}>
                 <BookButton big source="final"><CalendarDays size={18} /> Réserver un appel</BookButton>

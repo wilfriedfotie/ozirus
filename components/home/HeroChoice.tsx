@@ -8,9 +8,10 @@
  * Sans choix, la home reste complète. Région : sélecteur du header (RegionSwitch), jamais demandée ici.
  */
 import Link from 'next/link';
+import styles from './HeroChoice.module.css';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Building2, Rocket } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import { useRegion } from '@/lib/currency';
 import { CAROUSEL, carouselStory, kickerFor } from './sectorStory';
@@ -30,8 +31,8 @@ export function saveProfile(id: string | null) {
 /** Message pré-rempli du contact (modale, WhatsApp) quand le visiteur a donné son métier. */
 export function sectorMessage(label: string | null) {
   return label
-    ? `Bonjour Ozirus, je travaille dans le secteur « ${label} » et j’aimerais voir ce que l’IA peut changer pour mon activité.`
-    : 'Bonjour Ozirus, je souhaiterais discuter d’un projet IA pour mon entreprise.';
+    ? `Bonjour Ozirus, je travaille dans le secteur « ${label} » et je souhaite un diagnostic gratuit de 30 minutes pour identifier la première tâche à automatiser.`
+    : 'Bonjour Ozirus, je souhaite un diagnostic gratuit de 30 minutes pour mon entreprise.';
 }
 
 /** Libellé du métier dans la région du visiteur (ex. finance : « Courtage » en Europe). */
@@ -86,23 +87,17 @@ export default function HeroChoice({
           </motion.div>
         ) : step === 'ask' ? (
           <motion.div key="ask" {...swap}>
-            <p className="ozh-choice-q">Qu’est-ce qui vous amène&nbsp;?</p>
-            <div className="ozh-choice">
+            <p className="ozh-choice-q">Quel est votre projet&nbsp;?</p>
+            <div className={styles.options}>
               <button
                 type="button"
-                className="ozh-choice-card ozh-choice-dark"
+                className={`ozh-pill-btn ${styles.primary}`}
                 onClick={() => { setStep('sector'); track('home_path', { path: 'business' }); }}
               >
-                <Building2 size={20} aria-hidden />
-                <span className="ozh-choice-t">Mettre l’IA dans mon entreprise</span>
-                <span className="ozh-choice-s">Automatisations, assistants, gestion : adapté à votre métier</span>
-                <ArrowRight size={18} className="ozh-choice-go" aria-hidden />
+                Automatiser mon entreprise
               </button>
-              <Link href="/mvp" className="ozh-choice-card" onClick={() => track('home_path', { path: 'product' })}>
-                <Rocket size={20} aria-hidden />
-                <span className="ozh-choice-t">Faire développer mon application</span>
-                <span className="ozh-choice-s">Mobile, web ou outil sur mesure : en ligne en 15 ou 30 jours, avec un expert technique à vos côtés</span>
-                <ArrowRight size={18} className="ozh-choice-go" aria-hidden />
+              <Link href="/mvp" className="ozh-pill-btn ozh-pill-light" onClick={() => track('home_path', { path: 'product' })}>
+                Créer mon application
               </Link>
             </div>
             <button type="button" className="ozh-choice-skip" onClick={onGains ?? onExplore}>{onGains ? 'Combien l’IA peut me faire gagner ?' : 'Je préfère découvrir d’abord'}</button>

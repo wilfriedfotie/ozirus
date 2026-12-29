@@ -9,6 +9,11 @@ import ContactModal from '@/components/ContactModal';
 import CookieConsent from '@/components/CookieConsent';
 import { CONSENT_EVENT, analyticsAllowed } from '@/lib/consent';
 
+function subscribeConsent(sync: () => void) {
+  window.addEventListener(CONSENT_EVENT, sync);
+  return () => window.removeEventListener(CONSENT_EVENT, sync);
+}
+
 export default function LayoutClientWrapper({ children }: { children: React.ReactNode }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMessage, setModalMessage] = useState<string | undefined>();
@@ -20,13 +25,7 @@ export default function LayoutClientWrapper({ children }: { children: React.Reac
   const noConsentBanner = segment === 'admin' || segment === 'book' || segment === 'login' || segment === 'dev';
   // Mesure d'audience (Vercel Analytics) chargée seulement après consentement ; beforeSend relit le choix
   // à chaque envoi, donc un retrait coupe l'envoi immédiatement, sans recharger la page.
-  const [analyticsOn, setAnalyticsOn] = useState(false);
-  React.useEffect(() => {
-    setAnalyticsOn(analyticsAllowed());
-    const sync = () => setAnalyticsOn(analyticsAllowed());
-    window.addEventListener(CONSENT_EVENT, sync);
-    return () => window.removeEventListener(CONSENT_EVENT, sync);
-  }, []);
+  const analyticsOn = React.useSyncExternalStore(subscribeConsent, analyticsAllowed, () => false);
 
   React.useEffect(() => {
     // detail.message (facultatif) : message pré-rempli, ex. freins cochés sur une page secteur.
@@ -44,9 +43,9 @@ export default function LayoutClientWrapper({ children }: { children: React.Reac
       {!noLoader && <GlobalLoader />}
       {analyticsOn && <Analytics beforeSend={event => (analyticsAllowed() ? event : null)} />}
       {!noConsentBanner && <CookieConsent />}
-      <SharedNav onContactClick={() => setIsModalOpen(true)} />
+      <SharedNav onContactClick={() => { setModalMessage(undefined); setIsModalOpen(true); }} />
       {children}
-      <ContactModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} initialMessage={modalMessage} />
+      <ContactModal key={segment ?? "home"} diagnostic={segment === null} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} initialMessage={modalMessage} />
     </>
   );
 }

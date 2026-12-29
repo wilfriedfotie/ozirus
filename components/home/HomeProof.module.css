@@ -1,0 +1,39 @@
+.proof {
+  display: flex;
+  justify-content: center;
+  margin: 28px auto 32px;
+}
+.proof button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px clamp(20px, 2.5vw, 36px);
+  background: transparent;
+  border: 0;
+  color: #494852;
+  font: 500 14px/1.45 var(--font-sans-loaded), sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.proof button + button { border-left: 1px solid #dedce8; }
+.proof strong {
+  color: #6955e7;
+  font: 600 44px/1 var(--font-display-loaded), sans-serif;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+.proof svg { display: inline; vertical-align: middle; color: #6955e7; }
+.proof button:hover, .proof button:focus-visible { color: #5541c7; }
+.proof button:hover svg { transform: translateX(3px); }
+@media (max-width: 700px) {
+  .proof { margin: 22px auto 26px; max-width: 420px; }
+  .proof button {
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 5px;
+    text-align: center;
+    font-size: clamp(11px, 3.2vw, 13px);
+  }
+  .proof strong { font-size: 36px; }
+}

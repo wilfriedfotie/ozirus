@@ -3,23 +3,24 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, Send, CheckCircle, User, Briefcase, MessageSquare } from 'lucide-react';
-import emailjs from '@emailjs/browser';
+import { track } from '@vercel/analytics';
+
+const emptyForm = { name: '', email: '', company: '', message: undefined as string | undefined };
 
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
   /** Message proposé à l'ouverture (ex. freins cochés sur une page secteur), modifiable. */
   initialMessage?: string;
+  diagnostic?: boolean;
 }
 
-export default function ContactModal({ isOpen, onClose, initialMessage }: ContactModalProps) {
-  const [form, setForm] = useState({ name: '', email: '', company: '', message: '' });
+export default function ContactModal({ isOpen, onClose, initialMessage, diagnostic }: ContactModalProps) {
+  const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
-  // Pré-remplit le message à l'ouverture, sans écraser ce que le visiteur a déjà écrit.
-  useEffect(() => {
-    if (isOpen && initialMessage) setForm(f => (f.message ? f : { ...f, message: initialMessage }));
-  }, [isOpen, initialMessage]);
+  // Le secteur peut changer entre deux ouvertures. Seule une saisie manuelle prime.
+  const message = form.message ?? initialMessage ?? '';
 
   // Prevent scroll when modal is open
   useEffect(() => {
@@ -42,13 +43,14 @@ export default function ContactModal({ isOpen, onClose, initialMessage }: Contac
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, page: window.location.href }),
+        body: JSON.stringify({ ...form, message, page: window.location.href }),
       });
       if (!response.ok) throw new Error((await response.json().catch(() => ({})))?.error || 'Erreur lors de l\'envoi');
 
       setStatus('success');
-      setForm({ name: '', email: '', company: '', message: '' });
+      if (diagnostic) track('home_diagnostic_sent');
       setTimeout(() => {
+        setForm(emptyForm);
         onClose();
         setStatus('idle');
       }, 3000);
@@ -66,10 +68,11 @@ export default function ContactModal({ isOpen, onClose, initialMessage }: Contac
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            role="dialog" aria-modal="true" aria-labelledby="contact-title" data-lenis-prevent
             style={modalStyle}
             onClick={e => e.stopPropagation()}
           >
-            <button onClick={onClose} style={closeBtnStyle}>
+            <button aria-label="Fermer" onClick={onClose} style={closeBtnStyle}>
               <X size={20} />
             </button>
 
@@ -78,29 +81,30 @@ export default function ContactModal({ isOpen, onClose, initialMessage }: Contac
                 <div style={successIconStyle}>
                   <CheckCircle size={40} color="#22C55E" />
                 </div>
-                <h2 style={titleStyle}>Message Envoyé !</h2>
+                <h2 id="contact-title" style={titleStyle}>Demande envoyée</h2>
                 <p style={subtitleStyle}>
                   Merci {form.name.split(' ')[0]}, nous avons bien reçu votre demande. 
-                  L'équipe Ozirus vous répondra sous 24h à l'adresse {form.email}.
+                  L’équipe Ozirus vous répondra sous 24h à l’adresse {form.email}.
                 </p>
-                <button onClick={onClose} style={primaryBtnStyle}>Fermer</button>
+                <button aria-label="Fermer" onClick={onClose} style={primaryBtnStyle}>Fermer</button>
               </div>
             ) : (
               <>
                 <div style={{ marginBottom: 24 }}>
-                  <h2 style={titleStyle}>Parlons de votre projet</h2>
+                  <h2 id="contact-title" style={titleStyle}>{diagnostic ? 'Votre diagnostic gratuit' : 'Parlons de votre projet'}</h2>
                   <p style={subtitleStyle}>
-                    Décrivez-nous votre besoin. Nous reviendrons vers vous avec une approche sur mesure.
+                    {diagnostic ? '30 minutes avec Wilfried Fotie pour choisir une tâche à automatiser et estimer son coût. Nous vous recontactons par e-mail pour fixer le rendez-vous.' : 'Décrivez-nous votre besoin. Nous reviendrons vers vous avec une approche sur mesure.'}
                   </p>
                 </div>
 
                 <form onSubmit={handleSubmit} style={formStyle}>
                   <div style={inputGroupStyle}>
-                    <label style={labelStyle}><User size={14} /> Nom complet</label>
+                    <label htmlFor="contact-name" style={labelStyle}><User size={14} /> {diagnostic ? 'Prénom' : 'Nom complet'}</label>
                     <input
                       type="text"
                       required
                       placeholder="Jean Kamdem"
+                      id="contact-name"
                       value={form.name}
                       onChange={e => setForm({ ...form, name: e.target.value })}
                       style={inputStyle}
@@ -108,35 +112,38 @@ export default function ContactModal({ isOpen, onClose, initialMessage }: Contac
                   </div>
 
                   <div style={inputGroupStyle}>
-                    <label style={labelStyle}><Mail size={14} /> Email professionnel</label>
+                    <label htmlFor="contact-email" style={labelStyle}><Mail size={14} /> {diagnostic ? 'E-mail' : 'Email professionnel'}</label>
                     <input
                       type="email"
                       required
                       placeholder="jean@entreprise.cm"
+                      id="contact-email"
                       value={form.email}
                       onChange={e => setForm({ ...form, email: e.target.value })}
                       style={inputStyle}
                     />
                   </div>
 
-                  <div style={inputGroupStyle}>
-                    <label style={labelStyle}><Briefcase size={14} /> Entreprise</label>
+                  {!diagnostic && <div style={inputGroupStyle}>
+                    <label htmlFor="contact-company" style={labelStyle}><Briefcase size={14} /> Entreprise</label>
                     <input
                       type="text"
                       placeholder="Nom de votre structure"
+                      id="contact-company"
                       value={form.company}
                       onChange={e => setForm({ ...form, company: e.target.value })}
                       style={inputStyle}
                     />
-                  </div>
+                  </div>}
 
                   <div style={inputGroupStyle}>
-                    <label style={labelStyle}><MessageSquare size={14} /> Votre message</label>
+                    <label htmlFor="contact-message" style={labelStyle}><MessageSquare size={14} /> {diagnostic ? 'Votre besoin' : 'Votre message'}</label>
                     <textarea
                       required
-                      rows={4}
-                      placeholder="Comment pouvons-nous vous aider ?"
-                      value={form.message}
+                      rows={diagnostic ? 3 : 4}
+                      placeholder={diagnostic ? "Ex. Je voudrais relancer les devis sans réponse." : "Comment pouvons-nous vous aider ?"}
+                      id="contact-message"
+                      value={message}
                       onChange={e => setForm({ ...form, message: e.target.value })}
                       style={{ ...inputStyle, resize: 'none' }}
                     />
@@ -147,7 +154,7 @@ export default function ContactModal({ isOpen, onClose, initialMessage }: Contac
                     disabled={status === 'sending'}
                     style={{ ...primaryBtnStyle, marginTop: 8, opacity: status === 'sending' ? 0.7 : 1 }}
                   >
-                    {status === 'sending' ? 'Envoi en cours...' : 'Envoyer mon message'}
+                    {status === 'sending' ? 'Envoi en cours...' : diagnostic ? 'Demander mon diagnostic' : 'Envoyer mon message'}
                     <Send size={18} style={{ marginLeft: 8 }} />
                   </button>
 
@@ -186,7 +193,9 @@ const modalStyle: React.CSSProperties = {
   width: '100%',
   maxWidth: 480,
   borderRadius: 24,
-  padding: 40,
+  padding: 'clamp(22px, 5vw, 40px)',
+  maxHeight: 'calc(100dvh - 40px)',
+  overflowY: 'auto',
   position: 'relative',
   boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
 };
