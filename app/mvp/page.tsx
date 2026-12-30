@@ -9,8 +9,8 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import type { MuxPlayerRefAttributes } from '@mux/mux-player-react';
 import {
-  ArrowLeft, ArrowRight, CheckCircle2, X, ChevronDown, Layers, Compass, Rocket, Gift, Film, LayoutTemplate, Mail,
-  Target, Scissors, Bot, Eye, ShieldCheck, Sparkles, AlertTriangle, Play, CalendarDays, KeyRound, Percent, RotateCcw,
+  ArrowLeft, ArrowRight, CheckCircle2, X, ChevronDown, Layers, Compass, Gift, Film, LayoutTemplate, Mail,
+  Target, Scissors, Bot, Eye, ShieldCheck, Sparkles, Play, CalendarDays, KeyRound, Percent, RotateCcw,
   Volume2, VolumeX, Plug, Activity, Gauge, FlaskConical, ToggleRight,
 } from 'lucide-react';
 import { useMainSiteHref } from '@/lib/useMainSiteHref';
@@ -169,15 +169,6 @@ const TERMINAL_LINES = [
   { who: 'prod', color: '#4ADE80', text: 'En ligne, télémétrie active, lien envoyé au fondateur', ok: true },
 ];
 
-const LAST_20 = [
-  'Sécurité des comptes et des données',
-  'Paiements et facturation fiables',
-  'Publication sur l\'App Store et Google Play',
-  'Performance quand les utilisateurs arrivent',
-  'Bugs en production, à corriger vite',
-  'Un code qui tient pour la V2',
-];
-
 const FAQS = [
   {
     q: 'Je n’ai qu’une idée. Que dois-je préparer pour l’appel ?',
@@ -242,7 +233,6 @@ const PAGE_CSS = `
   }
   .mvp-spot:hover { border-color: #D9D4FF !important; box-shadow: 0 1px 2px rgba(16,16,20,0.04), 0 16px 40px rgba(16,16,20,0.07) !important; }
   .mvp-spot:hover::before { opacity: 1; }
-  .mvp-marquee { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
   .mvp-pulse { animation: mvp-pulse 2s ease-out infinite; }
   @keyframes mvp-pulse { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,.45); } 100% { box-shadow: 0 0 0 9px rgba(22,163,74,0); } }
   .mvp-navlink { color: ${MUTED}; font-size: 14px; font-weight: 500; background: none; border: none; cursor: pointer; padding: 6px 2px; transition: color .2s; }
@@ -288,9 +278,7 @@ const PAGE_CSS = `
     .mvp-video-chip { bottom: auto; top: 7%; }
     .mvp-compare-row p { padding: 14px 12px !important; font-size: 13px !important; }
   }
-  .mvp-show-sm { display: none; }
   @media (max-width: 720px) { .mvp-hide-sm { display: none !important; } }
-  @media (max-width: 720px) { .mvp-show-sm { display: inline; } }
   .mvp-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .mvp-caret { display: inline-block; width: 1.5px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: ${INK}; animation: mvp-caret 1s steps(1) infinite; }
   @keyframes mvp-caret { 50% { opacity: 0; } }
@@ -616,49 +604,6 @@ function TraceConsole() {
         ))}
       </motion.div>
     </motion.div>
-  );
-}
-
-function ProgressRace() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
-  const rows = [
-    { label: 'Seul avec Claude, ChatGPT ou Cursor', to: 80, color: AMBER, fill: '#F59E0B', end: 'Bloqué à 80 %', icon: AlertTriangle, duration: 1.4, stall: true },
-    { label: 'Avec un CTO qui pilote l\'IA', to: 100, color: GREEN, fill: INK, end: `En ligne en ${OFFER.days} jours`, icon: Rocket, duration: 2.6, stall: false },
-  ];
-  return (
-    <div ref={ref} style={{ display: 'grid', gap: 28 }}>
-      {rows.map((row, i) => (
-        <div key={row.label}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
-            <p style={{ fontSize: 15, fontWeight: 600, color: i === 0 ? MUTED : INK }}>{row.label}</p>
-            <p style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 600, color: i === 0 ? AMBER : INK }}>
-              <CountUp to={row.to} duration={row.duration} delay={0.2 + i * 0.3} play={inView} />%
-            </p>
-          </div>
-          <motion.div
-            animate={inView && row.stall ? { x: [0, -4, 4, -3, 3, 0] } : {}}
-            transition={{ duration: 0.5, delay: 0.2 + row.duration + 0.1 }}
-            style={{ height: 10, borderRadius: 999, background: '#F0F0F2', overflow: 'hidden' }}
-          >
-            <motion.div
-              initial={{ width: '0%' }}
-              animate={inView ? { width: `${row.to}%` } : {}}
-              transition={{ duration: row.duration, ease: row.stall ? [0.1, 0.9, 0.2, 1] : EASE, delay: 0.2 + i * 0.3 }}
-              style={{ height: '100%', borderRadius: 999, background: row.fill }}
-            />
-          </motion.div>
-          <motion.p
-            initial={{ opacity: 0, y: 6 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, ease: EASE, delay: 0.3 + i * 0.3 + row.duration }}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, fontSize: 13, fontWeight: 600, color: row.color }}
-          >
-            <row.icon size={14} /> {row.end}
-          </motion.p>
-        </div>
-      ))}
-    </div>
   );
 }
 

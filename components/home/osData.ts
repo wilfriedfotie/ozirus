@@ -332,13 +332,6 @@ export const SECTORS: Sector[] = [
   },
 ];
 
-export const TIER_STYLE: Record<Tier, { color: string; bg: string }> = {
-  VIP: { color: '#7967FF', bg: '#EEEBFF' },
-  Fidèle: { color: '#0D9488', bg: '#CCFBF1' },
-  Nouveau: { color: '#2563EB', bg: '#DBEAFE' },
-  'À relancer': { color: '#C2410C', bg: '#FFEDD5' },
-};
-
 export const EUR_TO_XAF = 655.957;
 
 export function formatMoney(eur: number, currency: 'EUR' | 'XAF') {
