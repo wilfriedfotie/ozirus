@@ -9,7 +9,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import type { MuxPlayerRefAttributes } from '@mux/mux-player-react';
 import {
-  ArrowLeft, ArrowRight, CheckCircle2, X, ChevronDown, Layers, Compass, Gift, Film, LayoutTemplate, Mail,
+  ArrowRight, CheckCircle2, X, ChevronDown, Layers, Compass, Gift, Film, LayoutTemplate, Mail,
   Target, Scissors, Bot, Eye, ShieldCheck, Sparkles, Play, CalendarDays, KeyRound, Percent, RotateCcw,
   Volume2, VolumeX, Plug, Activity, Gauge, FlaskConical, ToggleRight,
 } from 'lucide-react';
@@ -18,6 +18,7 @@ import { useDetectedCurrency } from '@/lib/currency';
 import dynamic from 'next/dynamic';
 import { OPEN_BOOKING_EVENT, openMvpBooking } from './bookingEvents';
 import MethodScroll from './MethodScroll';
+import HeroBuild, { HERO_BUILD_CSS } from './HeroBuild';
 import { trackMvp } from './analytics';
 import { setSoundEnabled, sfx, useCrossing, useSoundEnabled } from './sound';
 import { PIN_QUERY, isLiteNetwork, isSlowNetwork, usePinned } from './scroll';
@@ -239,46 +240,21 @@ const PAGE_CSS = `
   .mvp-navlink:hover { color: ${INK}; }
   .mvp-chapter { display: inline-flex; align-items: center; gap: 7px; padding: 10px 12px; background: white; border: 1px solid ${LINE}; border-radius: 99px; font-size: 13px; color: ${INK}; cursor: pointer; }
   .mvp-chapter:hover, .mvp-chapter:focus-visible { background: ${ACCENT_SOFT}; border-color: ${ACCENT}; }
-  .mvp-back { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 8px; margin-left: -8px; border-radius: 9px; color: ${MUTED}; font-size: 13px; font-weight: 500; text-decoration: none; transition: background .2s, color .2s; }
-  .mvp-back:hover { background: rgba(16,16,20,0.05); color: ${INK}; }
-  /* fond peint au-delà de la colonne de 1760 px : la couleur va d'un bord à l'autre de l'écran */
-  .mvp-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100svh; padding: 120px 24px 72px; margin-bottom: 72px; text-align: center; color: #fff; background: ${ACCENT_INK}; box-shadow: 0 0 0 100vmax ${ACCENT_INK}; clip-path: inset(0 -100vmax); }
-  .mvp-hero h1 { margin: 0; font-weight: 600; font-size: clamp(2.7rem, 7.2vw, 7.4rem); line-height: 1; letter-spacing: -0.03em; word-spacing: .06em; color: #fff; text-wrap: balance; }
-  .mvp-hero h1 span { display: block; animation: mvp-rise .9s cubic-bezier(.22,1,.36,1) backwards; }
-  .mvp-hero h1 span + span, .mvp-hero p { animation-delay: .1s; }
-  .mvp-hero p { margin: 32px 0 44px; max-width: 35em; font-size: clamp(17px, 1.45vw, 21px); line-height: 1.55; color: rgba(255,255,255,.9); text-wrap: balance; animation: mvp-rise .9s cubic-bezier(.22,1,.36,1) .2s backwards; }
-  .mvp-hero p strong { font-weight: 700; color: #fff; } .mvp-hero p a { color: #fff; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } .mvp-hero p a:hover { text-decoration-thickness: 2px; } main .mvp-hero a:focus-visible { outline-color: #fff; }
-  .mvp-hero-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 30px; animation: mvp-rise .9s cubic-bezier(.22,1,.36,1) .3s backwards; }
-  .mvp-hero-price { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 8px; white-space: nowrap; padding: 0; border: 0; background: none; color: #fff; font-family: inherit; font-size: 17px; cursor: pointer; }
-  .mvp-hero-price b { font-weight: 700; } .mvp-hero-price s { font-size: 15px; color: rgba(255,255,255,.78); } .mvp-hero-price:hover b { text-decoration: underline; text-underline-offset: 5px; }
-  main .mvp-hero button:focus-visible { outline-color: #fff; }
-  .mvp-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 58px; padding: 0 8px 0 20px; border-radius: 18px; border: 1px solid ${LINE}; background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 8px 30px rgba(16,16,20,.08); transition: background .3s, border-color .3s, box-shadow .3s, padding .3s; }
-  .mvp-nav > :last-child { grid-column: 3; justify-self: end; }
-  .mvp-nav-sep { width: 1px; height: 20px; background: ${LINE}; }
-  .mvp-nav-logo { height: 26px; width: auto; max-width: none; filter: brightness(0); transition: filter .3s; }
-  .mvp-nav-cta { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border: 0; border-radius: 12px; background: ${INK}; color: #fff; font-family: inherit; font-size: 14.5px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .3s, color .3s; }
-  /* en haut de page : la barre est posée sur le violet du hero */
-  .mvp-nav[data-top] { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 clamp(8px, 2vw, 32px); }
-  .mvp-nav[data-top] .mvp-navlink, .mvp-nav[data-top] .mvp-back { color: #fff; }
-  .mvp-nav[data-top] .mvp-navlink:hover { text-decoration: underline; text-underline-offset: 6px; }
-  .mvp-nav[data-top] .mvp-back:hover { background: rgba(255,255,255,.14); }
-  .mvp-nav[data-top] .mvp-nav-sep { background: rgba(255,255,255,.35); }
-  .mvp-nav[data-top] .mvp-nav-logo { filter: brightness(0) invert(1); }
-  .mvp-nav[data-top] .mvp-nav-cta { background: rgba(14,14,16,.24); }
-  .mvp-nav[data-top] .mvp-nav-cta:hover { background: rgba(14,14,16,.4); }
-  .mvp-nav[data-top] :focus-visible { outline-color: #fff !important; }
-  @media (max-width: 1000px) { .mvp-nav, .mvp-nav[data-top] { padding: 0 8px; } }
-  @media (max-width: 420px) { .mvp-nav-cta { padding: 0 14px; font-size: 14px; } .mvp-nav-cta svg, .mvp-nav-sep { display: none; } .mvp-nav-logo { height: 23px; } }
+  .mvp-bar { max-width: 1120px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px 9px 20px; border: 1px solid ${LINE}; border-radius: 20px; background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); transition: box-shadow .3s; }
+  .mvp-bar img { height: 24px; width: auto; max-width: none; filter: brightness(0); }
+  .mvp-links { display: flex; gap: clamp(16px, 3vw, 40px); }
+  .mvp-nav-cta { display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border: 0; border-radius: 11px; background: ${INK}; color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
   .mvp-video-chip { bottom: 9%; }
   .mvp-navlink:hover { text-decoration: underline; text-underline-offset: 5px; }
-  @media(max-width: 850px) {
+  @media (max-width: 850px) {
+    .mvp-bar { flex-wrap: wrap; padding: 8px 10px; gap: 8px; }
+    .mvp-links { order: 3; width: 100%; justify-content: space-around; gap: 4px; border-top: 1px solid ${LINE}; padding-top: 4px; }
     .mvp-navlink { font-size: 13px; }
   }
   @media (max-width: 720px) {
     .mvp-video-chip { bottom: auto; top: 7%; }
     .mvp-compare-row p { padding: 14px 12px !important; font-size: 13px !important; }
   }
-  @media (max-width: 720px) { .mvp-hide-sm { display: none !important; } }
   .mvp-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .mvp-caret { display: inline-block; width: 1.5px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: ${INK}; animation: mvp-caret 1s steps(1) infinite; }
   @keyframes mvp-caret { 50% { opacity: 0; } }
@@ -290,7 +266,7 @@ const PAGE_CSS = `
   .mvp-rise { animation: mvp-rise .9s cubic-bezier(.22,1,.36,1) backwards; }
   @keyframes mvp-rise { from { opacity: 0; transform: translateY(24px); filter: blur(8px); } }
   @media (prefers-reduced-motion: reduce) {
-    .mvp-pulse, .mvp-caret, .mvp-rise, .mvp-hero h1 span, .mvp-hero p, .mvp-hero-cta { animation: none; }
+    .mvp-pulse, .mvp-caret, .mvp-rise { animation: none; }
   }
 `;
 
@@ -1328,7 +1304,7 @@ export default function MvpOfferPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <style>{PAGE_CSS}</style>
+      <style>{PAGE_CSS + HERO_BUILD_CSS}</style>
       <main style={{ position: 'relative', background: '#F4F4F5', color: INK, minHeight: '100vh', overflowX: 'clip' }}>
 
         <motion.div aria-hidden style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 2, zIndex: 60, background: INK, transformOrigin: 'left', scaleX: progress }} />
@@ -1342,20 +1318,13 @@ export default function MvpOfferPage() {
             transition={{ duration: immersive || navHidden ? 0.35 : 0.5, ease: EASE }}
             aria-hidden={immersive || navHidden || undefined}
             inert={immersive || navHidden || undefined}
-            style={{ position: 'sticky', top: 0, zIndex: 50, padding: '24px 24px 0', height: 82 }}
+            style={{ position: 'sticky', top: 14, zIndex: 50, padding: '14px 16px 0' }}
           >
-            <div className="mvp-nav" data-top={scrolled ? undefined : ''}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                <a href={mainHref('/') || '/'} className="mvp-back" aria-label="Retour au site Ozirus">
-                  <ArrowLeft size={15} />
-                  <span className="mvp-hide-sm">Site Ozirus</span>
-                </a>
-                <span aria-hidden className="mvp-nav-sep" />
-                <a href={mainHref('/') || '/'} aria-label="Ozirus Agency" style={{ display: 'flex' }}>
-                  <img src="/logo.png" alt="Ozirus" className="mvp-nav-logo" />
-                </a>
-              </div>
-              <nav aria-label="Sections de la page" className="mvp-hide-sm" style={{ display: 'flex', gap: 34 }}>
+            <div className="mvp-bar" style={{ boxShadow: scrolled ? '0 10px 30px rgba(16,16,20,.08)' : '0 2px 6px rgba(16,16,20,.03)' }}>
+              <a href={mainHref('/') || '/'} aria-label="Retour au site Ozirus" style={{ display: 'flex' }}>
+                <img src="/logo.png" alt="Ozirus" />
+              </a>
+              <nav aria-label="Sections de la page" className="mvp-links">
                 {[['exemples', 'Démos'], ['methode', 'Méthode'], ['offre', 'Tarifs'], ['faq', 'FAQ']].map(([id, label]) => (
                   <button key={id} type="button" className="mvp-navlink" onClick={() => scrollTo(id)}>{label}</button>
                 ))}
@@ -1372,27 +1341,18 @@ export default function MvpOfferPage() {
             </div>
           </motion.header>
 
-          {/* ── 02 HERO : premier écran en violet bord à bord, volontairement simple, puis la vidéo ── */}
-          <section id="hero" style={{ position: 'relative', marginTop: -82, paddingBottom: 64 }}>
-            <div className="mvp-hero">
-              <h1 style={{ fontFamily: DISPLAY }}>
-                <span>Vous avez l’idée.</span> <span>On la lance en 30 jours.</span>
-              </h1>
-              <p>
-                Je suis <a href="https://www.linkedin.com/in/wilfried-fotie/" target="_blank" rel="noopener noreferrer">Wilfried Fotie</a>, CTO. J’ai
-                livré <strong>plus de 15 applications web et mobiles</strong>. Pour la vôtre, je sais quoi construire d’abord, quoi
-                éviter et où l’IA est vraiment utile. Prix fixe, et le code est à vous.
-              </p>
-              <div className="mvp-hero-cta">
-                <BookButton big light source="hero" onClick={() => trackMvp('hero_cta_clicked', { cta: 'booking' })}>
-                  <CalendarDays size={17} /> Réserver un appel
+          {/* ── 02 HERO : la promesse posée sur la règle des jours du projet (HeroBuild), puis la vidéo ── */}
+          <section id="hero" style={{ position: 'relative', padding: '64px 24px 64px' }}>
+            <HeroBuild
+              ready={ready}
+              price={price}
+              onPrice={() => scrollTo('offre')}
+              cta={(
+                <BookButton big source="hero" onClick={() => trackMvp('hero_cta_clicked', { cta: 'booking' })}>
+                  <CalendarDays size={17} /> Parler de mon idée
                 </BookButton>
-                <button type="button" onClick={() => scrollTo('offre')} className="mvp-hero-price" aria-label="Voir l'offre et les deux formats">
-                  Version en {OFFERS[0].days} jours dès <b>{price(OFFERS[0])}&nbsp;HT</b>
-                  {PROMO.percent > 0 && <s>{price(OFFERS[0], false)}</s>}
-                </button>
-              </div>
-            </div>
+              )}
+            />
 
             <VideoSection />
           </section>
