@@ -1,45 +1,35 @@
 'use client';
 
+// IA LEVERAGE — landing de formation.ozirus.agency (route /formation-ia).
+// Design d'origine de la page conservé (blanc & rouge, Clash Display, animations framer-motion,
+// avant/après en 3D, escalier isométrique, kit en 3D, sceau tournant, bandeaux rouges) ;
+// seul le contenu change : mini-produit à 50 000 FCFA, 7 jours en vidéos enregistrées (mises à jour 1 an), skills réutilisables,
+// méthode = harness engineering (contexte, instructions, skills, vérification, boucle d'amélioration).
+// Inscription gratuite SUR LE SITE (WaitlistForm → /api/formation/waitlist) : tous les CTA
+// mènent à #inscription. Rien d'inventé : ni témoignage, ni revenu, ni nombre d'inscrits. Aucune date, promo ni
+// compte à rebours sur la page (demande explicite du 30/12/2026).
+// Pas de coaching de groupe ni de limite de places (vidéos enregistrées).
+// Hero = espace VSL (`VSL` de lib/formation/waitlist.ts) : cadre « bientôt en ligne » tant que `VSL.src` est vide.
 import CookieSettingsLink from '@/components/CookieSettingsLink';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  motion, AnimatePresence, MotionConfig, useInView, useMotionValue, useMotionValueEvent, useReducedMotion,
+  motion, animate, AnimatePresence, MotionConfig, useInView, useMotionValue, useMotionValueEvent, useReducedMotion,
   useScroll, useSpring, useTransform,
 } from 'framer-motion';
 import {
-  ArrowRight, CheckCircle2, Check, ChevronDown, Shield, Briefcase, Sparkles, Package, Play, Clock,
-  Layers, FileText, Award, UserRound, X, MessageCircle, MapPin, Flag, Lightbulb, Target, Wrench, Calculator,
+  ArrowRight, CheckCircle2, Package, Briefcase, Lightbulb, Wallet, Gauge, Wifi, Check, ChevronDown, Sparkles, Layers, FileText, X, Flag,
+  Wrench, Smartphone, Lock, ShieldCheck, BookOpenCheck, RefreshCw,
+  Clock, Play,
 } from 'lucide-react';
 import { useMainSiteHref } from '@/lib/useMainSiteHref';
-import { ADMIN, inputStyle, labelStyle, primaryBtnStyle, sectionTitle } from '@/lib/adminUi';
-import { Select } from '@/components/forms/Select';
+import { OFFER, VSL } from '@/lib/formation/waitlist';
+import WaitlistForm from './WaitlistForm';
+import './formation.css';
 
-/* ─── config de la session ──────────────────────────── */
-const OFFER = {
-  prix: '100 000',
-  prixNum: 100000,
-  prixJour: '3 300',
-  // Trois versements étalés sur le mois de formation (total = prix).
-  versements: [
-    { montant: '40 000', quand: 'à l\'inscription' },
-    { montant: '30 000', quand: 'à J+10' },
-    { montant: '30 000', quand: 'à J+20' },
-  ],
-  placesTotales: 25,
-  placesPrises: 14,
-  prochaineSession: new Date(2026, 10, 2), // 2 novembre 2026
-  whatsapp: '237694086571',
-  whatsappText: 'Bonjour Ozirus, je souhaite réserver ma place pour la formation « Gagner de l\'argent avec l\'IA » (100 000 FCFA, payable en 3 fois). Mon métier : ',
-};
-const WHATSAPP_URL = `https://wa.me/${OFFER.whatsapp}?text=${encodeURIComponent(OFFER.whatsappText)}`;
-
-// Date formatée à la main plutôt que via Intl : rendu identique côté serveur et navigateur.
-const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-const SESSION_COURTE = `${OFFER.prochaineSession.getDate()} ${MOIS[OFFER.prochaineSession.getMonth()]}`;
-const PLACES_RESTANTES = OFFER.placesTotales - OFFER.placesPrises;
+const JOIN = '#inscription';
 // Même formatage manuel que /mvp : l'espace insécable d'Intl diffère entre Node et le navigateur.
-const frNum = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const frNum = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /* ─── tokens (blanc & rouge) ────────────────────────── */
 const BG = '#FFFFFF';
@@ -56,6 +46,8 @@ const RED_TINT = '#FDECEE';
 const DISPLAY = 'var(--font-display-loaded), Clash Display, sans-serif';
 // Police d'interface du design system, via la variable posée par next/font (app/layout.tsx).
 const SANS = 'var(--font-sans-loaded), DM Sans, sans-serif';
+// Nom de la formation dans le header : calligraphie chargée par app/formation-ia/layout.tsx.
+const BRAND = 'var(--font-brand-loaded), cursive';
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const CARD_SHADOW = '0 1px 2px rgba(20,10,12,0.04), 0 18px 40px -18px rgba(20,10,12,0.14)';
 
@@ -67,204 +59,35 @@ const upView = (delay = 0) => ({
 });
 
 /* ─── données ───────────────────────────────────────── */
-// Cible : des gens qui ont déjà un métier, en Afrique francophone, et qui veulent, à partir d'une
-// culture générale de l'IA, un revenu complémentaire sans quitter leur emploi. Les situations
-// reprennent des réalités locales (salaire du 25, famille élargie, rappels qui tardent, Mobile Money).
-const PERSONAS = [
-  {
-    id: 'comptable',
-    tab: 'Comptable',
-    name: 'Mireille',
-    age: 34,
-    city: 'Douala',
-    country: 'Cameroun',
-    situation: 'Comptable dans une PME de Bonabéri',
-    thought: 'Le 25, le salaire tombe. Le 5, il est déjà parti : loyer, scolarité des enfants, et la famille au village.',
-    pains: [
-      'Aucune augmentation depuis trois ans, alors que tout augmente au marché',
-      'La famille élargie compte sur elle, et elle ne peut dire non à personne',
-      'Elle utilise ChatGPT pour ses mails, sans voir comment en tirer de l\'argent',
-    ],
-    gains: [
-      'Un kit trésorerie automatisé par l\'IA, vendu aux boutiques et quincailleries du quartier',
-      'Des clients qui paient chaque mois par Orange Money ou MoMo',
-      'Un vrai « gombo » à côté de son poste, qui ne dépend pas de son patron',
-    ],
-  },
-  {
-    id: 'enseignant',
-    tab: 'Enseignant',
-    name: 'Serge',
-    age: 41,
-    city: 'Yaoundé',
-    country: 'Cameroun',
-    situation: 'Professeur de maths dans un lycée public',
-    thought: 'Entre les rappels qui tardent et les répétitions à domicile, je cours toute la semaine en moto pour joindre les deux bouts.',
-    pains: [
-      'Des répétitions de maison en maison, dans les embouteillages, le soir et le week-end',
-      'Un revenu qui s\'arrête dès qu\'il arrête de parler',
-      'La peur que l\'IA rende son métier inutile',
-    ],
-    gains: [
-      'Un programme de révision BEPC et Bac, préparé avec l\'IA et corrigé par lui',
-      'Un groupe WhatsApp de parents abonnés chaque mois, au lieu d\'heures vendues une à une',
-      'L\'IA qui travaille pour lui, pas contre lui',
-    ],
-  },
-  {
-    id: 'rh',
-    tab: 'RH',
-    name: 'Aminata',
-    age: 37,
-    city: 'Abidjan',
-    country: 'Côte d\'Ivoire',
-    situation: 'Responsable RH dans un groupe au Plateau',
-    thought: 'Les patrons de mon réseau m\'appellent pour recruter. Je les aide gratuitement, par respect.',
-    pains: [
-      'Un savoir-faire que tout le monde lui demande, et qu\'elle n\'a jamais facturé',
-      'Pas le temps de monter un cabinet à côté d\'un poste exigeant',
-      'Aucune idée du prix à demander sans paraître gourmande',
-    ],
-    gains: [
-      'Un pack recrutement pour PME : fiche de poste, annonce, tri des CV, intégration',
-      'Une livraison en quelques heures, grâce à l\'IA',
-      'Un prix clair, assumé, et des patrons qui la recommandent entre eux',
-    ],
-  },
-  {
-    id: 'banque',
-    tab: 'Commercial',
-    name: 'Moussa',
-    age: 32,
-    city: 'Dakar',
-    country: 'Sénégal',
-    situation: 'Conseiller clientèle dans une banque',
-    thought: 'Je connais tous les commerçants du quartier. Mais je n\'ai rien à leur vendre, à moi.',
-    pains: [
-      'Des objectifs commerciaux qui enrichissent la banque, pas lui',
-      'Des commerçants qui vendent encore uniquement au bouche-à-oreille',
-      'Des idées de business plein la tête, jamais lancées',
-    ],
-    gains: [
-      'Un catalogue WhatsApp Business et des visuels faits avec l\'IA pour les commerçants',
-      'Une offre mensuelle « vendre sur WhatsApp », payée par Wave',
-      'Son carnet d\'adresses enfin transformé en revenu',
-    ],
-  },
-  {
-    id: 'sante',
-    tab: 'Santé',
-    name: 'Grâce',
-    age: 29,
-    city: 'Cotonou',
-    country: 'Bénin',
-    situation: 'Infirmière diplômée d\'État',
-    thought: 'Mes gardes de nuit paient le loyer. Pas mon avenir.',
-    pains: [
-      'Des gardes épuisantes pour un salaire qui ne bouge pas',
-      'Des cliniques privées et pharmacies invisibles sur les réseaux',
-      'Pas d\'énergie pour un deuxième travail physique',
-    ],
-    gains: [
-      'Des contenus de prévention santé (posts, vidéos courtes) produits avec l\'IA',
-      'Un abonnement mensuel vendu aux cliniques et pharmacies de sa ville',
-      'Un revenu en plus, depuis son téléphone, entre deux gardes',
-    ],
-  },
+// Le système que l'on construit pendant les 7 jours (harness engineering, expliqué simplement).
+const SYSTEM = [
+  { icon: BookOpenCheck, t: 'Contexte métier', h: 'mémoire', s: 'Ton métier, tes clients, ton style, tes exemples : l’IA sait pour qui elle travaille.', ex: 'Ta filière, ton poste ou ton activité ; tes clients ; trois exemples de ton travail.' },
+  { icon: FileText, t: 'Instructions', h: 'system prompt', s: 'Ta façon de faire, écrite noir sur blanc : étapes, format, ce qu’il ne faut jamais faire.', ex: 'Une page maximum, ton direct, toujours un exemple chiffré.' },
+  { icon: Wrench, t: 'Outils & skills', h: 'skills', s: 'Une tâche que tu sais faire, emballée pour que l’IA la refasse proprement à la demande.', ex: 'Rapport, réponse client, fiche de révision, script vidéo : ce que tu refais souvent.' },
+  { icon: ShieldCheck, t: 'Vérification', h: 'évals', s: 'L’IA peut se tromper avec assurance. Une grille de contrôle avant de livrer quoi que ce soit.', ex: 'Chiffres recalculés, sources vérifiées, tout relu avant d’envoyer.' },
+  { icon: RefreshCw, t: 'Amélioration', h: 'boucle de feedback', s: 'Un résultat raté corrige le système (contexte, instruction ou skill), pas seulement la réponse du jour.', ex: 'Trop long ? « 120 mots maximum » ajouté au skill, une fois pour toutes.' },
 ];
 
-const BEFORE_AFTER = [
-  { k: 'Vos revenus', before: 'Un seul salaire, qui ne bouge plus.', after: 'Un 2e revenu, en plus de votre salaire.' },
-  { k: 'Votre métier', before: 'Vous l\'exercez pour un seul employeur.', after: 'Vous le vendez aussi à d\'autres, sous forme d\'offre.' },
-  { k: 'L\'IA', before: 'Vous l\'utilisez pour reformuler des emails.', after: 'Elle produit, automatise et livre à votre place.' },
-  { k: 'Votre offre', before: '« Je ne vois pas ce que je pourrais vendre. »', after: 'Un nom, un périmètre, un délai, un prix. Écrits noir sur blanc.' },
-  { k: 'Vos clients', before: 'Personne ne sait que vous pourriez l\'aider.', after: 'Votre réseau sait exactement ce que vous vendez, et à combien.' },
-  { k: 'Vos soirées', before: 'Passées à scroller, fatigué.', after: '5 à 7 h par semaine sur un projet qui rapporte.' },
-];
 
-const MODULES = [
-  { week: 1, n: '01', title: 'Les outils IA indispensables', desc: 'Claude, ChatGPT, générateurs d\'images et de vidéos, automatisations : le kit de base, expliqué simplement, sans jargon ni code.' },
-  { week: 1, n: '02', title: 'Faire travailler l\'IA sur votre métier', desc: 'Les bons prompts pour votre secteur. Vous automatisez vos propres tâches et découvrez ce que l\'IA peut faire de votre savoir-faire.' },
-  { week: 2, n: '03', title: 'L\'offre cachée dans votre métier', desc: 'Repérer ce que vous savez faire et que d\'autres paieraient : les problèmes de votre secteur, les clients qui les vivent, ce qu\'ils dépensent déjà.' },
-  { week: 2, n: '04', title: 'Construire votre produit avec l\'IA', desc: 'Tableaux automatisés, mini-sites, documents types, petits outils en ligne : fabriquer ce que vous allez vendre, même sans être technique.' },
-  { week: 3, n: '05', title: 'Contenus et vidéos avec l\'IA', desc: 'Visuels, vidéos courtes, présentations pro : produire de quoi montrer votre offre et la rendre crédible, sans studio ni graphiste.' },
-  { week: 3, n: '06', title: 'Livrer vite, à côté de votre emploi', desc: 'Automatiser la livraison pour qu\'un client vous prenne quelques heures, pas des semaines. Tenir en 5 à 7 heures par semaine.' },
-  { week: 4, n: '07', title: 'Packager son offre', desc: 'Transformer votre savoir-faire en produit à prix fixe : nom, périmètre, livrables, délai, prix. Exactement comme nos offres Ozirus.' },
-  { week: 4, n: '08', title: 'Vendre à son réseau et encaisser', desc: 'Votre entourage professionnel, WhatsApp, LinkedIn, l\'appel de vente, le paiement Mobile Money : le système pour signer vos premiers clients.' },
-];
-
-const ONE_TO_ONE = [
-  'Choix de l\'offre la plus rentable à partir de VOTRE métier',
-  'Construction de votre offre packagée avec vous (prix, livrables, délai)',
-  'Revue de votre page de vente et de votre message de prospection',
-  'Simulation d\'un appel de vente et corrections',
-  'Plan d\'action sur 90 jours avec objectifs chiffrés',
-];
-
-// Une marche de l'escalier = une semaine. `deliverable` = ce que l'élève a entre les mains en fin de semaine.
-const WEEKS = [
-  { n: 1, theme: 'Les bases de l\'IA', deliverable: 'Vos propres tâches de travail automatisées par l\'IA.' },
-  { n: 2, theme: 'Trouver votre offre', deliverable: 'L\'idée d\'offre tirée de votre métier, et un premier prototype.' },
-  { n: 3, theme: 'Produire & livrer', deliverable: 'Votre produit prêt, avec les contenus pour le présenter.' },
-  { n: 4, theme: 'Packaging & vente', deliverable: 'Votre offre packagée et votre script de prospection.' },
-  { n: 5, theme: 'Coaching 1:1', deliverable: 'Votre offre lancée et un plan 90 jours chiffré.' },
-];
-
-// Études de cas : des CAS TYPES construits avec la méthode de la formation (pas des témoignages
-// d'élèves). Prix et temps sont indicatifs ; le calculateur laisse le visiteur faire ses propres hypothèses.
-const CASES = [
-  {
-    id: 'compta',
-    metier: 'Comptable',
-    icon: Calculator,
-    title: 'Le kit trésorerie pour petits commerces',
-    savoir: 'Elle sait lire des chiffres, prévoir les mois difficiles et repérer les fuites d\'argent.',
-    probleme: 'Les boutiques et restaurants de son quartier ne savent jamais combien il leur reste vraiment à la fin du mois.',
-    offre: 'Un tableau de trésorerie automatisé, installé en 1 heure, avec un point mensuel de 30 minutes.',
-    ia: ['Génération du tableau et des formules', 'Rapport mensuel rédigé automatiquement', 'Vidéo explicative pour le client'],
-    prix: 45000,
-    unite: 'client / mois',
-    temps: '≈ 2 h par client et par mois',
-    max: 8,
-  },
-  {
-    id: 'prof',
-    metier: 'Enseignant',
-    icon: Lightbulb,
-    title: 'Le programme de révision du bac',
-    savoir: 'Il sait où les élèves bloquent et comment expliquer une notion autrement.',
-    probleme: 'Les parents paient des cours particuliers chers, sans suivi entre deux séances.',
-    offre: 'Un programme de révision personnalisé chaque semaine, exercices corrigés, et un groupe WhatsApp de questions.',
-    ia: ['Exercices générés par niveau, relus par lui', 'Corrections détaillées automatiques', 'Fiches de synthèse illustrées'],
-    prix: 15000,
-    unite: 'élève / mois',
-    temps: '≈ 4 h par semaine pour tout le groupe',
-    max: 30,
-  },
-  {
-    id: 'rh',
-    metier: 'Ressources humaines',
-    icon: Target,
-    title: 'Le pack recrutement PME',
-    savoir: 'Elle sait écrire une fiche de poste, trier des candidatures et faire réussir une intégration.',
-    probleme: 'Les PME recrutent dans l\'urgence, sur recommandation, et se trompent souvent.',
-    offre: 'Fiche de poste, annonce, grille de tri des CV et plan d\'intégration, livrés en 48 h.',
-    ia: ['Fiche de poste et annonce rédigées', 'Tri et synthèse des CV reçus', 'Kit d\'intégration du nouvel employé'],
-    prix: 75000,
-    unite: 'recrutement',
-    temps: '≈ 3 h par recrutement',
-    max: 6,
-  },
+// Une marche de l'escalier = un jour. `deliverable` = ce que l'on a entre les mains en fin de journée.
+const DAYS = [
+  { n: 1, theme: 'Ton point de départ', piece: 'Compétence', desc: 'Tu choisis une compétence que tu maîtrises déjà et un problème que d’autres ont besoin de résoudre. On part de ce que tu sais faire, pas de l’outil.', deliverable: 'Ta fiche « compétence → problème → pour qui ».' },
+  { n: 2, theme: 'Le contexte métier', piece: 'Contexte', desc: 'Avec un modèle guidé, tu rédiges le dossier qui présente ton métier à l’IA : public, vocabulaire, exemples, ton.', deliverable: 'Ton fichier de contexte réutilisable.' },
+  { n: 3, theme: 'Les instructions', piece: 'Instructions', desc: 'Tu écris ta façon de travailler : étapes, format de sortie, règles. Tu compares le résultat avant et après.', deliverable: 'Les instructions de ton assistant IA.' },
+  { n: 4, theme: 'Tes premiers skills', piece: 'Skills', desc: 'Tu transformes trois tâches répétitives de ton métier en skills que tu relances à la demande.', deliverable: 'Trois skills testés sur de vrais cas.' },
+  { n: 5, theme: 'La vérification', piece: 'Vérification', desc: 'Tu construis ta grille de contrôle et tu apprends à repérer les erreurs typiques de l’IA avant qu’un client ne les voie.', deliverable: 'Ta grille de vérification.' },
+  { n: 6, theme: 'Ta première offre', piece: 'Offre', desc: 'Tu emballes ce que ton système sait faire en une offre simple : pour qui, quel résultat, quel délai, quel prix de départ, et un message pour la présenter.', deliverable: 'Ta fiche d’offre et ton message de présentation.' },
+  { n: 7, theme: 'Tester et améliorer', piece: 'Amélioration', desc: 'Tu fais tourner ton système sur un cas réel, tu corriges ce qui coince et tu le gardes pour la suite.', deliverable: 'Ton système IA v1 et ton plan pour les 30 jours suivants.' },
 ];
 
 const FAQS = [
-  { q: 'Mon métier peut-il marcher ?', a: 'Si, dans votre travail, vous savez résoudre un problème que d\'autres ont aussi, oui. Comptabilité, enseignement, RH, santé, commerce, droit, logistique, artisanat : la semaine 2 sert justement à trouver l\'offre cachée dans votre métier, et la semaine en 1:1 à la valider avec vous.' },
-  { q: 'Je ne suis pas du tout technique. Est-ce pour moi ?', a: 'Oui. Il suffit de savoir utiliser un ordinateur et d\'avoir déjà entendu parler de ChatGPT. Aucune ligne de code n\'est demandée : vous apprenez à piloter les outils, pas à les programmer.' },
-  { q: 'Combien vais-je gagner ?', a: 'Personne d\'honnête ne peut vous le promettre. Ce que l\'on garantit : à la fin des 5 semaines, vous avez une offre tirée de votre métier, un prix, un script pour la vendre et un plan sur 90 jours. Ensuite, le revenu dépend du nombre de personnes que vous contactez.' },
-  { q: 'J\'ai un emploi à plein temps. Ai-je le temps ?', a: 'C\'est pour vous que la formation est conçue. Comptez 5 à 7 heures par semaine. Les lives sont enregistrés et les créneaux de la semaine en 1:1 se calent sur votre emploi du temps.' },
-  { q: 'Et mon employeur ?', a: 'Vérifiez votre contrat de travail (clause d\'exclusivité ou de non-concurrence). Pendant le coaching, on choisit une offre qui ne concurrence pas votre employeur : en général, on vise des clients différents des siens.' },
-  { q: 'Comment fonctionne le paiement en 3 fois ?', a: 'Le total est de 100 000 FCFA, payable en une fois ou en 3 versements pendant le mois de formation : 40 000 FCFA à l\'inscription, 30 000 FCFA à J+10, 30 000 FCFA à J+20. Orange Money, MTN Mobile Money, Wave ou virement.' },
-  { q: 'Quel matériel faut-il ?', a: 'Un ordinateur et une connexion internet. Les outils utilisés ont des versions gratuites ; on vous indique les quelques abonnements utiles quand ils deviennent rentables.' },
+  { q: 'Je débute complètement avec l’IA. C’est pour moi ?', a: 'Oui. On part de zéro : ce qu’est un assistant IA, comment lui parler, puis comment construire ton système pas à pas. Il faut savoir lire, écrire et utiliser un téléphone ou un ordinateur. Aucune ligne de code n’est demandée.' },
+  { q: 'Combien vais-je gagner ?', a: 'Personne d’honnête ne peut te le promettre, et nous ne le faisons pas. Ce que tu as à la fin : des compétences, un système IA qui connaît ton métier et une première offre de service prête à présenter. Ce que ça te rapporte dépend ensuite de ton marché, de ton offre et de ce que tu fais après la formation.' },
+  { q: 'Puis-je tout faire avec mon téléphone ?', a: 'Vidéos, exercices et assistant IA : oui. Rédiger un long fichier de contexte est plus confortable sur ordinateur, mais faisable au téléphone. Les outils sont des assistants IA grand public, avec une version gratuite pour démarrer.' },
+  { q: 'Quand commence la formation ?', a: 'Tu peux commencer dès que ton paiement est confirmé. Le parcours est prévu en 7 jours, mais tu avances à ton rythme. Après ton inscription, on te contacte par e-mail ou WhatsApp pour le paiement et l’activation immédiate de ton accès.' },
+  { q: 'Quand et comment je paie ?', a: `Rien aujourd’hui. Tu paies seulement à l’activation de ton accès : ${OFFER.priceLabel}.` },
+  { q: 'Ce sont des vidéos en direct ?', a: `Non : des vidéos enregistrées, que tu regardes quand tu veux, autant de fois que tu veux. Elles sont mises à jour pendant ${OFFER.updatesMonths} mois, quand les outils IA évoluent. Pas de coaching de groupe ni individuel.` },
+  { q: 'Combien de temps par jour ?', a: 'Une leçon courte et un exercice par jour, pensés pour le téléphone : compatible avec des cours, un emploi ou une activité. Si tu proposes un service à côté d’un emploi, vérifie ton contrat (exclusivité, non-concurrence).' },
 ];
 
 /* ─── utilitaires ───────────────────────────────────── */
@@ -291,7 +114,7 @@ function Words({ text, delay = 0, stagger = 0.05, inView = false }: { text: stri
   );
 }
 
-// Nombre qui défile jusqu'à `value` quand il entre à l'écran, puis suit ses changements (ressort).
+// Nombre qui défile jusqu'à `value` quand il entre à l'écran (ressort).
 function AnimatedNumber({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
@@ -318,21 +141,19 @@ function useIsMobile(query = '(max-width: 720px)') {
   return mobile;
 }
 
-function CtaButton({ children, href = WHATSAPP_URL, big = false, onClick }: { children: React.ReactNode; href?: string; big?: boolean; onClick?: () => void }) {
-  const external = href.startsWith('http') && !onClick;
+// Bouton principal : mène toujours à l'inscription sur la page (plus de WhatsApp).
+// Une seule taille de bouton sur toute la page (même gabarit que le bouton du formulaire, .ial-btn).
+function CtaButton({ children, href = JOIN }: { children: React.ReactNode; href?: string }) {
   return (
     <motion.a
-      href={onClick ? '#' : href}
-      onClick={onClick ? e => { e.preventDefault(); onClick(); } : undefined}
-      target={external ? '_blank' : undefined}
-      rel={external ? 'noreferrer' : undefined}
+      href={href}
       whileHover={{ scale: 1.02, boxShadow: '0 18px 44px rgba(229,19,43,0.38)' }}
       whileTap={{ scale: 0.98 }}
       style={{
         position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-        padding: big ? '19px 38px' : '15px 28px', borderRadius: 14, overflow: 'hidden',
+        padding: '14px 26px', borderRadius: 12, overflow: 'hidden',
         background: `linear-gradient(135deg, ${RED_HI} 0%, ${RED} 60%, ${RED_DEEP} 100%)`,
-        color: '#fff', fontSize: big ? 18 : 16, fontWeight: 700, textDecoration: 'none',
+        color: '#fff', fontSize: 15.5, fontWeight: 700, textDecoration: 'none',
         boxShadow: '0 10px 30px rgba(229,19,43,0.28), inset 0 1px 0 rgba(255,255,255,0.25)',
       }}
     >
@@ -376,16 +197,6 @@ function Section({ id, children, style }: { id?: string; children: React.ReactNo
 
 const Red = ({ children }: { children: React.ReactNode }) => <span style={{ color: RED }}>{children}</span>;
 
-/* ─── éléments de page de vente ─────────────────────── */
-// Vidéo de présentation. Renseigner `src` (fichier déposé dans public/, ex. '/videos/formation.mp4')
-// OU `youtubeId`. Tant que les deux sont vides, l'affiche reste visible avec « Bientôt disponible ».
-const VIDEO = {
-  src: '',
-  youtubeId: '',
-  poster: '',
-  duration: '6 min',
-};
-
 // Mot clé du titre : en rouge, souligné d'un trait « au feutre » qui se dessine.
 function Highlight({ children }: { children: React.ReactNode }) {
   return (
@@ -407,80 +218,267 @@ function Highlight({ children }: { children: React.ReactNode }) {
   );
 }
 
-function VideoBlock() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] });
-  const tilt = useTransform(scrollYProgress, [0, 1], [14, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [0.94, 1]);
-  const ready = Boolean(VIDEO.src || VIDEO.youtubeId);
+/* ─── hero : espace VSL (vidéo de présentation) ─────── */
+// Lien YouTube / Vimeo → URL d'intégration ; sinon fichier vidéo servi tel quel.
+function embedUrl(src: string): string | null {
+  const yt = src.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0&modestbranding=1`;
+  const vm = src.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vm) return `https://player.vimeo.com/video/${vm[1]}?autoplay=1`;
+  return null;
+}
 
+// Grand écran, mouvement autorisé : la vidéo est épinglée et grandit au défilement (effet de /mvp).
+const PIN_VSL = '(min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)';
+// useLayoutEffect côté navigateur : la mesure tombe avant l'affichage (pas de saut de taille au chargement).
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+function usePinnedVsl() {
+  const [pinned, setPinned] = useState(false);
+  useIsoLayoutEffect(() => {
+    const mq = window.matchMedia(PIN_VSL);
+    const update = () => setPinned(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  return pinned;
+}
+
+// Contenu du cadre : lecteur, ou affiche avec bouton lecture pulsant. Sans vidéo (`VSL.src` vide) :
+// affiche « bientôt disponible », jamais de faux lecteur.
+function VslCard({ playing, setPlaying }: { playing: boolean; setPlaying: (v: boolean) => void }) {
+  const [soon, setSoon] = useState(false);
+  const src = VSL.src.trim();
+  const embed = src ? embedUrl(src) : null;
+  const play = () => {
+    if (src) { setPlaying(true); return; }
+    setSoon(true);
+    window.setTimeout(() => setSoon(false), 2600);
+  };
   return (
-    <div ref={ref} style={{ perspective: 1400, margin: '0 auto' }}>
-      <motion.div
-        className="fo-video" style={{ rotateX: tilt, scale, transformOrigin: 'center top', position: 'relative', aspectRatio: '16 / 9', borderRadius: 24, overflow: 'hidden', background: '#0D0607', border: `6px solid #fff`, boxShadow: '0 50px 100px -30px rgba(229,19,43,0.45), 0 0 0 1px rgba(20,10,12,0.08)' }}
-      >
-        {playing && VIDEO.youtubeId ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${VIDEO.youtubeId}?autoplay=1&rel=0`}
-            title="Présentation de la formation"
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowFullScreen
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
-          />
-        ) : playing && VIDEO.src ? (
-          <video src={VIDEO.src} poster={VIDEO.poster || undefined} controls autoPlay playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+    <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', color: '#fff', background: 'radial-gradient(ellipse at 70% 20%, rgba(229,19,43,0.55), transparent 60%), radial-gradient(ellipse at 10% 100%, rgba(229,19,43,0.32), transparent 55%), #0D0607' }}>
+      <AnimatePresence mode="wait">
+        {playing && src ? (
+          <motion.div key="player" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }} style={{ position: 'absolute', inset: 0, background: '#000' }}>
+            {embed
+              ? <iframe src={embed} title="IA LEVERAGE — vidéo de présentation" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen style={{ width: '100%', height: '100%', border: 0 }} />
+              : <video src={src} poster={VSL.poster} controls autoPlay playsInline onEnded={() => setPlaying(false)} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}
+            <button type="button" onClick={() => setPlaying(false)} style={{ position: 'absolute', top: 16, right: 16, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 14px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(10px)', color: '#fff', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: SANS }}>
+              <X size={14} /> Réduire
+            </button>
+          </motion.div>
         ) : (
-          <button
-            onClick={() => ready && setPlaying(true)}
-            aria-label={ready ? 'Lancer la vidéo' : 'Vidéo bientôt disponible'}
-            style={{ position: 'absolute', inset: 0, width: '100%', border: 'none', padding: 0, cursor: ready ? 'pointer' : 'default', background: VIDEO.poster ? `center / cover url(${VIDEO.poster})` : `radial-gradient(ellipse at 70% 20%, rgba(229,19,43,0.55), transparent 60%), radial-gradient(ellipse at 10% 100%, rgba(229,19,43,0.35), transparent 55%), #0D0607`, color: '#fff' }}
-          >
-            {!VIDEO.poster && (
-              <div aria-hidden style={{ position: 'absolute', inset: 0, opacity: 0.12, backgroundImage: 'linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
-            )}
-            <div style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'clamp(12px, 3vw, 26px)', padding: 20 }}>
-              <span style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 'clamp(64px, 11vw, 96px)', height: 'clamp(64px, 11vw, 96px)' }}>
-                {[0, 1].map(i => (
-                  <motion.span key={i} aria-hidden animate={{ scale: [1, 1.9], opacity: [0.5, 0] }} transition={{ duration: 2, repeat: Infinity, delay: i, ease: 'easeOut' }} style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: RED }} />
+          <motion.button key="poster" type="button" onClick={play} aria-label="Lire la vidéo de présentation" initial="rest" animate="rest" whileHover="hover" exit={{ opacity: 0 }} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', color: '#fff', fontFamily: SANS }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {VSL.poster && <img src={VSL.poster} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
+            {!VSL.poster && <span aria-hidden style={{ position: 'absolute', inset: 0, opacity: 0.1, backgroundImage: 'linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)', backgroundSize: '48px 48px' }} />}
+            <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ position: 'relative', width: 'clamp(64px, 8vw, 92px)', aspectRatio: '1' }}>
+                {[0, 1.2].map(delay => (
+                  <motion.span key={delay} aria-hidden animate={{ scale: [1, 1.75], opacity: [0.5, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeOut', delay }} style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: '1.5px solid rgba(255,255,255,0.65)' }} />
                 ))}
-                <span style={{ position: 'relative', width: '100%', height: '100%', borderRadius: '50%', background: RED, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 40px rgba(229,19,43,0.6)' }}>
-                  <Play size={34} fill="#fff" color="#fff" style={{ marginLeft: 5 }} />
-                </span>
+                <motion.span variants={{ rest: { scale: 1 }, hover: { scale: 1.1 } }} transition={{ type: 'spring', stiffness: 320, damping: 18 }} style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }}>
+                  <Play size={28} fill={RED} color={RED} style={{ marginLeft: 4 }} />
+                </motion.span>
               </span>
-              <p style={{ fontFamily: DISPLAY, fontSize: 'clamp(1.05rem, 2.6vw, 1.8rem)', fontWeight: 600, lineHeight: 1.2, maxWidth: 560, textAlign: 'center' }}>
-                Comment transformer votre métier en 2<sup>e</sup> revenu avec l&apos;IA
-              </p>
-              <span style={{ fontSize: 13, fontWeight: 600, padding: '6px 12px', borderRadius: 99, background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)' }}>
-                {ready ? `Regardez avant de vous inscrire · ${VIDEO.duration}` : 'Vidéo bientôt disponible'}
+            </span>
+            {!VSL.poster && (
+              <span className="fo-vsl-t" style={{ position: 'absolute', left: '5%', bottom: '8%', textAlign: 'left', fontFamily: DISPLAY, fontSize: 'clamp(1rem, 2vw, 1.5rem)', fontWeight: 600, lineHeight: 1.2, maxWidth: '55%' }}>
+                Ta compétence + l&apos;IA : la méthode en vidéo.
               </span>
-            </div>
-          </button>
+            )}
+            <span style={{ position: 'absolute', right: '4%', bottom: '8%', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.18)', fontSize: 12, fontWeight: 600 }}>
+              {src ? <><Play size={11} fill="#fff" /> {VSL.duration || 'Regarder'}</> : 'Bientôt disponible'}
+            </span>
+          </motion.button>
         )}
-      </motion.div>
+      </AnimatePresence>
+      <AnimatePresence>
+        {soon && (
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35, ease: EASE }} style={{ position: 'absolute', top: 16, left: '50%', translateX: '-50%', padding: '10px 16px', borderRadius: 12, background: '#fff', color: INK, fontSize: 14, fontWeight: 600, boxShadow: '0 12px 30px rgba(0,0,0,0.25)', whiteSpace: 'nowrap' }}>
+            La vidéo arrive très bientôt.
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
+// Vidéo de présentation, effet de /mvp : sur grand écran, la piste est épinglée et le défilement agrandit
+// la vidéo jusqu'à ~86 % de l'écran (cadre blanc qui s'efface, coins qui se resserrent) ; arrivée grande,
+// elle le reste et la page reprend. En lecture, elle reste grande. Ailleurs : cadre fixe 16:9.
+const HEADER_H = 64;
+function VslBlock() {
+  const pinned = usePinnedVsl();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [stage, setStage] = useState({ w: 1200, h: 800 });
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
+  const held = useMotionValue(0);
+  // Agrandissement rapide : pleine taille après ~180 px de défilement épinglé (au lieu d'~500).
+  const grow = useTransform(scrollYProgress, [0, 0.45], [0, 1], { clamp: true });
+  const size = useTransform([grow, held], ([g, h]: number[]) => Math.max(g, h));
+
+  useIsoLayoutEffect(() => {
+    if (!pinned) return;
+    const update = () => setStage({ w: window.innerWidth, h: window.innerHeight });
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [pinned]);
+  useEffect(() => {
+    const controls = animate(held, playing ? 1 : 0, { duration: 0.6, ease: EASE });
+    return () => controls.stop();
+  }, [playing, held]);
+
+  // Départ = 86 % de la hauteur utile (16:9) ; arrivée = toute la hauteur sous le header, quasi bord à bord.
+  const avail = stage.h - HEADER_H;
+  const smallW = Math.min(stage.w * 0.86, (avail * 0.86 * 16) / 9);
+  const bigW = Math.max(smallW, Math.min(stage.w - 24, (avail * 16) / 9));
+  // Bornes en motion values : la taille suit toujours la mesure courante de l'écran (pas de valeur figée au 1er rendu).
+  const smallMv = useMotionValue(smallW);
+  const bigMv = useMotionValue(bigW);
+  useIsoLayoutEffect(() => { smallMv.set(smallW); bigMv.set(bigW); }, [smallW, bigW, smallMv, bigMv]);
+  const width = useTransform([size, smallMv, bigMv], ([v, a, b]: number[]) => a + (b - a) * v);
+  const height = useTransform(width, w => (w * 9) / 16);
+  const radius = useTransform(size, v => 24 - 12 * v);
+  const frame = useTransform(size, v => 8 * (1 - v));
+
+  if (pinned) {
+    // La vidéo est centrée sous le header dans un écran épinglé : on remonte la piste pour que son
+    // haut arrive à ~40 px sous le texte du hero au lieu de laisser une demi-hauteur d'écran vide.
+    const lift = HEADER_H + (avail - (smallW * 9) / 16) / 2 - 40;
+    return (
+      <div id="video" ref={trackRef} style={{ position: 'relative', height: '150vh', width: '100vw', marginLeft: 'calc(50% - 50vw)', marginTop: -lift }}>
+        <div style={{ position: 'sticky', top: 0, height: '100vh' }}>
+          <motion.div style={{ position: 'absolute', left: '50%', top: `calc(50% + ${HEADER_H / 2}px)`, x: '-50%', y: '-50%', width, height, padding: frame, borderRadius: radius, background: '#fff', boxShadow: '0 50px 100px -30px rgba(229,19,43,0.45), 0 0 0 1px rgba(20,10,12,0.06)', zIndex: 2 }}>
+            <motion.div style={{ width: '100%', height: '100%', borderRadius: radius, overflow: 'hidden' }}>
+              <VslCard playing={playing} setPlaying={setPlaying} />
+            </motion.div>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div id="video" ref={trackRef} style={{ maxWidth: 880, margin: '0 auto', padding: 6, borderRadius: 24, background: '#fff', boxShadow: '0 50px 100px -30px rgba(229,19,43,0.45), 0 0 0 1px rgba(20,10,12,0.06)' }}>
+      <div className="fo-video" style={{ aspectRatio: '16 / 9', borderRadius: 18, overflow: 'hidden' }}>
+        <VslCard playing={playing} setPlaying={setPlaying} />
+      </div>
+    </div>
+  );
+}
+
+/* ─── méthode : circuit horizontal des 5 pièces ────── */
+// Les 5 pièces en ligne, reliées ; une flèche de retour dessine la boucle (le dernier raté améliore le contexte).
+// Une pièce active à la fois (défilement automatique tant que le visiteur n'a pas cliqué) : un seul panneau de détail.
+function Pipeline() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.4 });
+  const reduce = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const [auto, setAuto] = useState(true);
+  useEffect(() => {
+    if (!inView || !auto || reduce) return;
+    const t = setTimeout(() => setActive(a => (a + 1) % SYSTEM.length), 3200);
+    return () => clearTimeout(t);
+  }, [active, inView, auto, reduce]);
+  const cur = SYSTEM[active];
+  const pick = (i: number) => { setAuto(false); setActive(i); };
+
+  return (
+    <div ref={ref}>
+      <div className="fo-pipe-wrap" style={{ position: 'relative', paddingBottom: 34 }}>
+        <div className="fo-pipe" role="tablist" aria-label="Les 5 pièces du système" style={{ position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${SYSTEM.length}, 1fr)`, gap: 0 }}>
+          {/* rail + progression */}
+          <span aria-hidden className="fo-pipe-rail" style={{ position: 'absolute', top: 27, left: '10%', right: '10%', height: 3, borderRadius: 3, background: LINE }} />
+          <motion.span aria-hidden className="fo-pipe-rail" animate={{ width: `${(active / (SYSTEM.length - 1)) * 80}%` }} transition={{ duration: 0.6, ease: EASE }} style={{ position: 'absolute', top: 27, left: '10%', height: 3, borderRadius: 3, background: RED }} />
+          {SYSTEM.map((p, i) => {
+            const on = i === active;
+            const done = i < active;
+            return (
+              <button key={p.t} role="tab" aria-selected={on} onClick={() => pick(i)} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '0 4px', border: 'none', background: 'none', cursor: 'pointer', fontFamily: SANS, color: INK }}>
+                <motion.span animate={{ scale: on ? 1.12 : 1 }} transition={{ type: 'spring', stiffness: 320, damping: 18 }} style={{ width: 56, height: 56, borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', background: on ? RED : done ? RED_TINT : '#fff', border: `2px solid ${on || done ? RED : LINE}`, boxShadow: on ? '0 14px 30px -10px rgba(229,19,43,0.6)' : 'none', transition: 'background .3s, border-color .3s' }}>
+                  <p.icon size={22} color={on ? '#fff' : RED} />
+                </motion.span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: on ? INK : MUTED, textAlign: 'center', lineHeight: 1.25 }}>{p.t}</span>
+                <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 11, color: on ? RED : FAINT }}>{p.h}</span>
+              </button>
+            );
+          })}
+        </div>
+        {/* boucle : du dernier au premier */}
+        <svg aria-hidden className="fo-pipe-loop" viewBox="0 0 1000 40" preserveAspectRatio="none" style={{ position: 'absolute', left: '10%', width: '80%', bottom: 0, height: 34, overflow: 'visible' }}>
+          <motion.path d="M1000 0 C 1000 36, 1000 36, 960 36 L 40 36 C 0 36, 0 36, 0 0" fill="none" stroke={active === SYSTEM.length - 1 ? RED : '#E3D6D8'} strokeWidth={2} strokeDasharray="6 6" vectorEffect="non-scaling-stroke" animate={{ strokeDashoffset: [0, -24] }} transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }} />
+        </svg>
+        <span className="fo-pipe-loop" style={{ position: 'absolute', left: '50%', bottom: -4, transform: 'translateX(-50%)', fontSize: 11.5, fontWeight: 700, color: active === SYSTEM.length - 1 ? RED : FAINT, background: '#fff', padding: '0 8px', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <RefreshCw size={12} /> chaque raté améliore le système
+        </span>
+      </div>
+
+      <AnimatePresence mode="wait">
+        <motion.div key={cur.t} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3, ease: EASE }} className="fo-pipe-detail" style={{ marginTop: 24, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0, borderRadius: 20, overflow: 'hidden', border: `1px solid ${LINE}`, background: '#fff', boxShadow: CARD_SHADOW }}>
+          <div style={{ padding: '20px 24px' }}>
+            <p style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: RED, marginBottom: 6 }}>0{active + 1} · {cur.t}</p>
+            <p style={{ fontSize: 16, lineHeight: 1.55, color: INK }}>{cur.s}</p>
+          </div>
+          <div style={{ padding: '20px 24px', background: SOFT, borderLeft: `1px solid ${RED_TINT}` }}>
+            <p style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: FAINT, marginBottom: 6 }}>Concrètement</p>
+            <p style={{ fontSize: 15, lineHeight: 1.55, color: MUTED }}>{cur.ex}</p>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ─── réalité locale : petit budget, tokens, data ──── */
+// Le harness sert aussi à dépenser moins : contexte court réutilisé, demandes précises, moins d'allers-retours.
+// Aucune promesse chiffrée : les limites des versions gratuites changent selon les éditeurs.
+const LOCAL = [
+  { icon: Wallet, t: 'Version gratuite d’abord', short: 'Aucun abonnement obligatoire', s: 'On construit tout avec les offres gratuites. Un abonnement n’est ni inclus, ni obligatoire.' },
+  { icon: Gauge, t: 'Économe en tokens', short: 'Tes crédits durent plus', s: 'Un contexte court rechargé, des skills ciblés : moins de messages gaspillés, tes crédits durent plus.' },
+  { icon: Wifi, t: 'Peu de data', short: 'Demandes courtes et précises', s: 'Des demandes courtes et précises au lieu de longues conversations qui consomment ton forfait.' },
+  { icon: Smartphone, t: 'Téléphone d’abord', short: 'Ordinateur utile, pas exigé', s: 'Leçons et skills utilisables au téléphone ; l’ordinateur aide, il n’est pas exigé.' },
+];
+
+function LocalReality() {
+  return (
+    <motion.div {...upView(0.1)} className="fo-local" style={{ marginTop: 32, borderRadius: 18, background: '#140A0C', color: '#fff', display: 'grid', gridTemplateColumns: `auto repeat(${LOCAL.length}, 1fr)`, alignItems: 'stretch', overflow: 'hidden' }}>
+      <p className="fo-local-h" style={{ display: 'flex', alignItems: 'center', padding: '14px 20px', background: RED, fontFamily: DISPLAY, fontSize: 16, fontWeight: 600, lineHeight: 1.15, maxWidth: 170 }}>Pensé pour la réalité d&apos;ici</p>
+      {LOCAL.map((l, i) => (
+        <div key={l.t} title={l.s} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', borderLeft: i ? '1px solid rgba(255,255,255,0.1)' : 'none' }}>
+          <l.icon size={18} color={RED_HI} style={{ flexShrink: 0 }} />
+          <span style={{ minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 14, fontWeight: 700, lineHeight: 1.2 }}>{l.t}</span>
+            <span style={{ display: 'block', fontSize: 12, color: 'rgba(255,255,255,0.6)', lineHeight: 1.35, marginTop: 2 }}>{l.short}</span>
+          </span>
+        </div>
+      ))}
+    </motion.div>
+  );
+}
+
+/* ─── pour qui / pas pour qui ───────────────────────── */
 const FOR_YOU = [
-  'Vous avez un métier, salarié ou indépendant, et quelques années d\'expérience',
-  'Vous connaissez l\'IA de nom, ou vous utilisez ChatGPT de temps en temps',
-  'Vous voulez un revenu en plus, sans quitter votre emploi',
-  'Vous pouvez dégager 5 à 7 heures par semaine pendant 5 semaines',
-  'Vous êtes prêt à parler de votre offre à de vrais clients',
+  'Tu sais faire quelque chose et tu veux le démultiplier avec l’IA',
+  'Tu débutes avec l’IA, ou tu l’utilises sans méthode',
+  'Tu peux pratiquer un peu chaque jour pendant 7 jours',
+  'Tu veux un résultat concret : du temps gagné, un service à proposer',
 ];
 const NOT_FOR_YOU = [
-  'Vous cherchez de l\'argent facile, sans rien faire',
-  'Vous voulez devenir développeur ou ingénieur en IA',
-  'Vous voulez de la théorie, sans passer à l\'action',
-  'Vous attendez qu\'on vous garantisse un montant de revenus',
+  'Tu cherches de l’argent facile, sans rien faire',
+  'Tu veux devenir développeur ou ingénieur en IA',
+  'Tu attends qu’on te garantisse un montant de revenus',
+  'Tu veux un accompagnement individuel en direct',
 ];
 
 function ForWho() {
   return (
     <div className="fo-paths" style={{ display: 'grid', gridTemplateColumns: '1.15fr 1fr', gap: 20 }}>
       <motion.div {...upView()} style={{ borderRadius: 24, padding: 34, background: '#fff', border: `2px solid ${RED}`, boxShadow: '0 30px 60px -30px rgba(229,19,43,0.35)' }}>
-        <p style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 600, marginBottom: 22 }}>C&apos;est pour vous si…</p>
+        <p style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 600, marginBottom: 22 }}>C&apos;est pour toi si…</p>
         <div style={{ display: 'grid', gap: 16 }}>
           {FOR_YOU.map((t, i) => (
             <motion.div key={t} initial={{ opacity: 0, x: -16 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, ease: EASE, delay: 0.2 + i * 0.08 }} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
@@ -491,7 +489,7 @@ function ForWho() {
         </div>
       </motion.div>
       <motion.div {...upView(0.1)} style={{ borderRadius: 24, padding: 34, background: '#F3F0F0', border: `1px solid ${LINE}` }}>
-        <p style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 600, marginBottom: 22, color: MUTED }}>Ce n&apos;est pas pour vous si…</p>
+        <p style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 600, marginBottom: 22, color: MUTED }}>Ce n&apos;est pas pour toi si…</p>
         <div style={{ display: 'grid', gap: 16 }}>
           {NOT_FOR_YOU.map((t, i) => (
             <motion.div key={t} initial={{ opacity: 0, x: 16 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, ease: EASE, delay: 0.3 + i * 0.08 }} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
@@ -508,12 +506,12 @@ function ForWho() {
 // Le contenu de la formation présenté comme un « kit » : des cartes empilées en 3D qui se posent
 // une à une, et que la souris fait pivoter.
 const KIT = [
-  { icon: Layers, t: '4 semaines de formation en groupe', s: '8 modules pratiques · lives enregistrés' },
-  { icon: UserRound, t: '1 semaine de coaching 1:1', s: 'Votre offre construite avec vous' },
-  { icon: Sparkles, t: 'Bibliothèque de prompts par métier', s: 'Prête à copier-coller' },
-  { icon: FileText, t: 'Modèles de devis, contrats, fiches d\'offre', s: 'Pour vendre dès la semaine 4' },
-  { icon: MessageCircle, t: 'Scripts de vente', s: 'WhatsApp, LinkedIn, appel de closing' },
-  { icon: Award, t: 'Groupe privé à vie + certificat Ozirus', s: 'Le réseau reste après la formation' },
+  { icon: Layers, t: 'Le parcours de 7 jours en vidéo', s: 'Une vidéo courte, un exercice et un livrable par jour' },
+  { icon: RefreshCw, t: 'Mises à jour pendant 1 an', s: 'Les vidéos suivent l’évolution des outils IA' },
+  { icon: Wrench, t: 'Une bibliothèque de skills réutilisables', s: 'Tes skills + ceux de la formation, à adapter' },
+  { icon: FileText, t: 'Les modèles de départ', s: 'Contexte, instructions, grille de vérification, fiche d’offre' },
+  { icon: Sparkles, t: 'La méthode harness engineering', s: 'Expliquée simplement, appliquée à ton métier' },
+  { icon: Clock, t: 'À ton rythme', s: 'Regarde quand tu veux, autant de fois que tu veux' },
 ];
 
 function KitStack() {
@@ -558,221 +556,108 @@ function KitStack() {
   );
 }
 
-// Sceau rond « Satisfait ou remboursé » dont le texte tourne lentement.
-function GuaranteeSeal() {
-  const text = 'SATISFAIT OU REMBOURSÉ · 14 JOURS · SATISFAIT OU REMBOURSÉ · 14 JOURS · ';
+/* ─── avant / après : la machine (ce qui entre → la formation → ce qui en sort) ─── */
+// Analogie visuelle : à gauche ce que le visiteur apporte, au centre les 7 jours (un jour s'allume à la fois),
+// à droite ce qu'il emporte. Des flux pointillés animés relient les trois. Sans jargon.
+const MACHINE_IN = [
+  { icon: Briefcase, t: 'Ce que tu sais faire' },
+  { icon: Sparkles, t: 'Une IA gratuite' },
+  { icon: Smartphone, t: 'Ton téléphone' },
+  { icon: Lightbulb, t: 'Des idées en vrac' },
+];
+const MACHINE_OUT = [
+  { icon: BookOpenCheck, t: 'Une IA qui connaît ton travail' },
+  { icon: Wrench, t: 'Tes outils prêts à réutiliser' },
+  { icon: Gauge, t: 'Moins de crédits gaspillés' },
+  { icon: Package, t: 'Une offre prête à proposer' },
+];
+const CHIP_H = 64;
+const CHIP_GAP = 12;
+const COL_H = MACHINE_IN.length * CHIP_H + (MACHINE_IN.length - 1) * CHIP_GAP;
+const chipY = (i: number) => i * (CHIP_H + CHIP_GAP) + CHIP_H / 2;
+
+function Flow({ side, on }: { side: 'in' | 'out'; on: boolean }) {
+  const W = 80;
   return (
-    <div className="fo-seal" style={{ position: 'relative', width: 170, height: 170, flexShrink: 0 }}>
-      <motion.svg viewBox="0 0 200 200" animate={{ rotate: 360 }} transition={{ duration: 24, repeat: Infinity, ease: 'linear' }} style={{ position: 'absolute', inset: 0 }}>
-        <defs><path id="fo-seal" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-        <circle cx="100" cy="100" r="98" fill={RED} />
-        <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" strokeDasharray="3 5" />
-        <text fill="#fff" fontSize="13.5" fontWeight="800" letterSpacing="2.2" style={{ fontFamily: SANS }}>
-          <textPath href="#fo-seal">{text}</textPath>
-        </text>
-      </motion.svg>
-      <div style={{ position: 'absolute', inset: 34, borderRadius: '50%', background: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 0 0 3px rgba(229,19,43,0.15)' }}>
-        <span style={{ fontFamily: DISPLAY, fontSize: 40, fontWeight: 700, color: RED, lineHeight: 1 }}>14</span>
-        <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.12em', color: INK }}>JOURS</span>
-      </div>
-    </div>
+    <svg aria-hidden className="fo-flow" width={W} height={COL_H} viewBox={`0 0 ${W} ${COL_H}`} preserveAspectRatio="none" style={{ overflow: 'visible' }}>
+      {MACHINE_IN.map((_, i) => {
+        const y = chipY(i);
+        const mid = COL_H / 2;
+        const d = side === 'in' ? `M0 ${y} C ${W * 0.6} ${y}, ${W * 0.4} ${mid}, ${W} ${mid}` : `M0 ${mid} C ${W * 0.6} ${mid}, ${W * 0.4} ${y}, ${W} ${y}`;
+        return (
+          <g key={i}>
+            <path d={d} fill="none" stroke={side === 'in' ? '#E3D6D8' : RED_TINT} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+            <motion.path d={d} fill="none" stroke={side === 'in' ? '#B9AFB1' : RED} strokeWidth={2} strokeDasharray="4 10" strokeLinecap="round" animate={on ? { strokeDashoffset: [0, -28] } : {}} transition={{ duration: 0.9, repeat: Infinity, ease: 'linear', delay: i * 0.12 }} />
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
-/* ─── personas ──────────────────────────────────────── */
-const PERSONA_MS = 7000;
-const COUNTRIES = ['Cameroun', 'Côte d\'Ivoire', 'Sénégal', 'Bénin', 'Togo', 'Gabon', 'Congo', 'RD Congo', 'Burkina Faso', 'Mali', 'Guinée', 'Niger', 'Tchad', 'Centrafrique'];
-
-function Personas() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.4 });
-  const reduce = useReducedMotion();
-  const [active, setActive] = useState(0);
-  const [auto, setAuto] = useState(true);
-  const playing = auto && inView && !reduce;
-  const p = PERSONAS[active];
-
-  useEffect(() => {
-    if (!playing) return;
-    const t = setTimeout(() => setActive(a => (a + 1) % PERSONAS.length), PERSONA_MS);
-    return () => clearTimeout(t);
-  }, [active, playing]);
-
-  // Sur mobile les onglets défilent horizontalement : on garde l'onglet actif visible.
-  const tabsRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const list = tabsRef.current;
-    const btn = list?.children[active] as HTMLElement | undefined;
-    if (!list || !btn || list.scrollWidth <= list.clientWidth) return;
-    list.scrollTo({ left: btn.offsetLeft - 16, behavior: 'smooth' });
-  }, [active]);
-
-  return (
-    <div ref={ref}>
-      <div ref={tabsRef} role="tablist" aria-label="Métiers" className="fo-ptabs fo-scrolltabs" style={{ display: 'grid', gridTemplateColumns: `repeat(${PERSONAS.length}, 1fr)`, gap: 10, marginBottom: 28 }}>
-        {PERSONAS.map((x, i) => {
-          const on = i === active;
-          return (
-            <button
-              key={x.id}
-              role="tab"
-              aria-selected={on}
-              onClick={() => { setAuto(false); setActive(i); }}
-              style={{ position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 16, cursor: 'pointer', textAlign: 'left', border: `1.5px solid ${on ? RED : LINE}`, background: on ? RED : '#fff', color: on ? '#fff' : INK, boxShadow: on ? '0 12px 26px -10px rgba(229,19,43,0.5)' : 'none', transition: 'all .2s' }}
-            >
-              {on && playing && (
-                <motion.span key={active} aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: PERSONA_MS / 1000, ease: 'linear' }} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, background: 'rgba(255,255,255,0.75)', transformOrigin: '0 50%' }} />
-              )}
-              <span style={{ width: 36, height: 36, borderRadius: 11, flexShrink: 0, background: on ? 'rgba(255,255,255,0.2)' : RED_TINT, color: on ? '#fff' : RED, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 15 }}>{x.name[0]}</span>
-              <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 14.5, fontWeight: 700, lineHeight: 1.2 }}>{x.tab}</span>
-                <span style={{ display: 'block', fontSize: 12, opacity: on ? 0.85 : 1, color: on ? '#fff' : FAINT, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.city}, {x.country}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div style={{ perspective: 1600 }}>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={p.id}
-            initial={{ opacity: 0, rotateY: -25, x: 40 }}
-            animate={{ opacity: 1, rotateY: 0, x: 0 }}
-            exit={{ opacity: 0, rotateY: 25, x: -40 }}
-            transition={{ duration: 0.5, ease: EASE }}
-            style={{ borderRadius: 28, background: '#fff', border: `1px solid ${LINE}`, overflow: 'hidden', boxShadow: CARD_SHADOW }}
-          >
-            <div className="fo-phead" style={{ padding: '36px 36px 30px', borderBottom: `1px solid ${LINE}`, display: 'flex', gap: 22, alignItems: 'center', flexWrap: 'wrap' }}>
-              <div className="fo-pavatar" style={{ width: 76, height: 76, borderRadius: 22, flexShrink: 0, background: `linear-gradient(135deg, ${RED_HI}, ${RED_DEEP})`, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: DISPLAY, fontSize: 32, fontWeight: 600, boxShadow: '0 12px 30px rgba(229,19,43,0.3)' }}>
-                {p.name[0]}
-              </div>
-              <div style={{ flex: 1, minWidth: 240 }}>
-                <p className="fo-pmeta" style={{ fontSize: 14, color: FAINT, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                  <strong style={{ color: INK, fontSize: 16 }}>{p.name}, {p.age} ans</strong>
-                  <span>·</span><MapPin size={13} />{p.city}, {p.country}<span>·</span>{p.situation}
-                </p>
-                <p className="fo-pquote" style={{ fontFamily: DISPLAY, fontSize: 'clamp(1.25rem, 2.6vw, 1.7rem)', lineHeight: 1.3, fontWeight: 500, color: INK }}>
-                  « {p.thought} »
-                </p>
-              </div>
-            </div>
-            <div className="fo-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-              <div style={{ padding: 36, background: SURFACE }}>
-                <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: FAINT, marginBottom: 18 }}>Aujourd&apos;hui</p>
-                <div style={{ display: 'grid', gap: 14 }}>
-                  {p.pains.map(t => (
-                    <div key={t} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                      <X size={18} color={FAINT} style={{ marginTop: 2, flexShrink: 0 }} />
-                      <span style={{ fontSize: 15.5, lineHeight: 1.55, color: MUTED }}>{t}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div style={{ padding: 36, background: SOFT, borderLeft: `1px solid ${RED_TINT}` }}>
-                <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: RED, marginBottom: 18 }}>Dans 5 semaines</p>
-                <div style={{ display: 'grid', gap: 14 }}>
-                  {p.gains.map(t => (
-                    <div key={t} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                      <CheckCircle2 size={18} color={RED} style={{ marginTop: 2, flexShrink: 0 }} />
-                      <span style={{ fontSize: 15.5, lineHeight: 1.55, fontWeight: 500, color: INK }}>{t}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      <motion.p {...upView()} style={{ textAlign: 'center', fontSize: 15, color: MUTED, marginTop: 28 }}>
-        Votre métier n&apos;est pas dans la liste ? S&apos;il vous apprend à résoudre un problème que d&apos;autres ont aussi, <strong style={{ color: INK }}>il contient une offre</strong>.
-      </motion.p>
-      <motion.div {...upView(0.1)} style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '10px 22px', padding: '18px 22px', borderRadius: 18, background: SURFACE, border: `1px solid ${LINE}` }}>
-        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: RED }}>100 % en ligne, en français</span>
-        <div style={{ flex: '1 1 300px', minWidth: 0, overflow: 'hidden', maskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)' }}>
-          <motion.div animate={{ x: ['0%', '-50%'] }} transition={{ duration: 26, repeat: Infinity, ease: 'linear' }} style={{ display: 'flex', width: 'max-content' }}>
-            {[...COUNTRIES, ...COUNTRIES].map((c, i) => (
-              <span key={i} style={{ fontSize: 14, color: MUTED, whiteSpace: 'nowrap', padding: '0 14px', display: 'inline-flex', alignItems: 'center', gap: 14 }}>
-                {c}<span style={{ width: 4, height: 4, borderRadius: '50%', background: RED, opacity: 0.6 }} />
-              </span>
-            ))}
-          </motion.div>
-        </div>
-        <span style={{ fontSize: 14, fontWeight: 600 }}>Paiement Orange Money, MTN MoMo, Wave</span>
-      </motion.div>
-    </div>
-  );
-}
-
-/* ─── avant / après : cartes qui basculent en 3D ────── */
 function BeforeAfter() {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.4 });
-  const [after, setAfter] = useState(false);
-  const [touched, setTouched] = useState(false);
-
-  // Bascule automatique une fois la section vue, tant que le visiteur n'a pas pris la main.
+  const inView = useInView(ref, { amount: 0.35 });
+  const reduce = useReducedMotion();
+  const [day, setDay] = useState(0);
   useEffect(() => {
-    if (!inView || touched) return;
-    const t = setTimeout(() => setAfter(true), 1600);
+    if (!inView || reduce) return;
+    const t = setTimeout(() => setDay(d => (d + 1) % DAYS.length), 1100);
     return () => clearTimeout(t);
-  }, [inView, touched]);
+  }, [day, inView, reduce]);
+  const d = DAYS[day];
 
-  const pick = (v: boolean) => { setTouched(true); setAfter(v); };
+  const chip = (it: { icon: typeof Briefcase; t: string }, i: number, out: boolean) => (
+    <motion.div key={it.t} initial={{ opacity: 0, x: out ? 16 : -16 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.45, ease: EASE, delay: (out ? 0.6 : 0) + i * 0.08 }} style={{ height: CHIP_H, display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', borderRadius: 16, background: out ? '#fff' : '#F3F0F0', border: out ? `1.5px solid ${RED}` : `1px solid ${LINE}`, boxShadow: out ? '0 14px 30px -18px rgba(229,19,43,0.5)' : 'none' }}>
+      <span style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, background: out ? RED : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><it.icon size={17} color={out ? '#fff' : FAINT} /></span>
+      <span style={{ fontSize: 15, lineHeight: 1.3, fontWeight: out ? 700 : 500, color: out ? INK : MUTED }}>{it.t}</span>
+    </motion.div>
+  );
 
   return (
     <div ref={ref}>
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 40 }}>
-        <div role="radiogroup" aria-label="Avant ou après la formation" style={{ position: 'relative', display: 'flex', padding: 5, borderRadius: 99, background: '#fff', border: `1px solid ${LINE}`, boxShadow: CARD_SHADOW }}>
-          <motion.span
-            aria-hidden
-            animate={{ x: after ? '100%' : '0%' }}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            style={{ position: 'absolute', top: 5, left: 5, width: 'calc(50% - 5px)', height: 'calc(100% - 10px)', borderRadius: 99, background: after ? `linear-gradient(135deg, ${RED_HI}, ${RED})` : '#EDE7E8', boxShadow: after ? '0 8px 24px rgba(229,19,43,0.3)' : 'none' }}
-          />
-          {([['Avant', false], ['Après', true]] as const).map(([label, v]) => (
-            <button
-              key={label}
-              role="radio"
-              aria-checked={after === v}
-              onClick={() => pick(v)}
-              style={{ position: 'relative', width: 150, padding: '12px 0', border: 'none', background: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 700, color: after === v ? (v ? '#fff' : INK) : FAINT }}
-            >
-              {label}
-            </button>
-          ))}
+      <div className="fo-machine" style={{ display: 'grid', gridTemplateColumns: '1fr 80px 250px 80px 1fr', alignItems: 'center', maxWidth: 1040, margin: '0 auto' }}>
+        <div>
+          <p className="fo-mlabel" style={{ fontSize: 12.5, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: FAINT, marginBottom: 10 }}>Ce que tu apportes</p>
+          <div style={{ display: 'grid', gap: CHIP_GAP }}>{MACHINE_IN.map((it, i) => chip(it, i, false))}</div>
         </div>
-      </div>
+        <div style={{ paddingTop: 28 }}><Flow side="in" on={inView && !reduce} /></div>
 
-      <div style={{ display: 'grid', gap: 14, maxWidth: 900, margin: '0 auto' }}>
-        {BEFORE_AFTER.map((row, i) => (
-          <div key={row.k} className="fo-barow" style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: 18, alignItems: 'center' }}>
-            <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: after ? RED : FAINT, transition: 'color .4s' }}>{row.k}</p>
-            <div style={{ perspective: 1200 }}>
-              <motion.div
-                animate={{ rotateX: after ? 180 : 0 }}
-                transition={{ duration: 0.8, ease: EASE, delay: i * 0.09 }}
-                style={{ display: 'grid', transformStyle: 'preserve-3d' }}
-              >
-                <div style={{ gridArea: '1 / 1', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', padding: 'var(--fo-face-pad, 20px 24px)', borderRadius: 16, background: '#F3F0F0', border: `1px solid ${LINE}`, display: 'flex', gap: 14, alignItems: 'center' }}>
-                  <X size={18} color={FAINT} style={{ flexShrink: 0 }} />
-                  <span style={{ fontSize: 16, lineHeight: 1.5, color: MUTED }}>{row.before}</span>
-                </div>
-                <div style={{ gridArea: '1 / 1', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateX(180deg)', padding: '20px 24px', borderRadius: 16, background: '#fff', border: `1.5px solid ${RED}`, display: 'flex', gap: 14, alignItems: 'center', boxShadow: '0 14px 30px -12px rgba(229,19,43,0.3)' }}>
-                  <CheckCircle2 size={18} color={RED} style={{ flexShrink: 0 }} />
-                  <span style={{ fontSize: 16, lineHeight: 1.5, fontWeight: 600, color: INK }}>{row.after}</span>
-                </div>
-              </motion.div>
+        <div style={{ paddingTop: 28 }}>
+          <div style={{ position: 'relative', height: COL_H, borderRadius: 26, padding: 20, color: '#fff', background: `linear-gradient(160deg, ${RED} 0%, ${RED_DEEP} 100%)`, boxShadow: '0 40px 80px -30px rgba(229,19,43,0.65)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', textAlign: 'center', overflow: 'hidden' }}>
+            <motion.span aria-hidden animate={inView && !reduce ? { rotate: 360 } : {}} transition={{ duration: 14, repeat: Infinity, ease: 'linear' }} style={{ position: 'absolute', width: 360, height: 360, top: -180, right: -180, borderRadius: '50%', border: '1px dashed rgba(255,255,255,0.25)' }} />
+            <p style={{ position: 'relative', fontSize: 12, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.85 }}>La formation</p>
+            <div style={{ position: 'relative' }}>
+              <p style={{ fontFamily: BRAND, fontSize: 40, lineHeight: 1 }}>IA Leverage</p>
+              <p style={{ fontSize: 13.5, opacity: 0.85, marginTop: 6 }}>7 jours · en vidéo</p>
+            </div>
+            <div style={{ position: 'relative', width: '100%' }}>
+              <AnimatePresence mode="wait">
+                <motion.p key={d.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }} style={{ fontSize: 13.5, fontWeight: 700, marginBottom: 8 }}>
+                  Jour {d.n} · {d.piece}
+                </motion.p>
+              </AnimatePresence>
+              <div style={{ display: 'grid', gridTemplateColumns: `repeat(${DAYS.length}, 1fr)`, gap: 4 }}>
+                {DAYS.map((x, k) => (
+                  <span key={x.n} style={{ height: 6, borderRadius: 3, background: k <= day ? '#fff' : 'rgba(255,255,255,0.25)', transition: 'background .3s' }} />
+                ))}
+              </div>
             </div>
           </div>
-        ))}
+        </div>
+
+        <div style={{ paddingTop: 28 }}><Flow side="out" on={inView && !reduce} /></div>
+        <div>
+          <p className="fo-mlabel" style={{ fontSize: 12.5, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: RED, marginBottom: 10 }}>Ce que tu emportes</p>
+          <div style={{ display: 'grid', gap: CHIP_GAP }}>{MACHINE_OUT.map((it, i) => chip(it, i, true))}</div>
+        </div>
       </div>
     </div>
   );
 }
 
-/* ─── parcours : escalier isométrique en SVG ────────── */
-const ISO = { w: 96, d: 110, h: 38 };
+/* ─── parcours : escalier isométrique en SVG (7 jours) ─ */
+const ISO = { w: 74, d: 104, h: 30 };
 const C30 = Math.cos(Math.PI / 6);
 // Axe x (la progression) vers le haut à droite, axe y (la profondeur) vers le bas à droite :
 // chaque marche apparaît plus haute que la précédente.
@@ -781,10 +666,10 @@ const poly = (pts: [number, number, number][]) => pts.map(p => iso(...p).map(n =
 
 function Staircase() {
   const [sel, setSel] = useState(0);
-  const boxes = WEEKS.map((w, i) => {
+  const boxes = DAYS.map((w, i) => {
     const x0 = i * ISO.w, x1 = x0 + ISO.w, d = ISO.d, h = (i + 1) * ISO.h;
     return {
-      week: w,
+      day: w,
       top: poly([[x0, 0, h], [x1, 0, h], [x1, d, h], [x0, d, h]]),
       front: poly([[x0, d, 0], [x1, d, 0], [x1, d, h], [x0, d, h]]),
       side: poly([[x0, 0, 0], [x0, d, 0], [x0, d, h], [x0, 0, h]]),
@@ -796,7 +681,7 @@ function Staircase() {
     return [iso(x0, 0, 0), iso(x0, ISO.d, 0), iso(x1, ISO.d, 0), iso(x0, 0, h), iso(x1, 0, h), iso(x1, ISO.d, h)];
   });
   const minX = Math.min(...all.map(p => p[0])) - 40;
-  const maxX = Math.max(...all.map(p => p[0])) + 130;
+  const maxX = Math.max(...all.map(p => p[0])) + 150;
   const minY = Math.min(...all.map(p => p[1])) - 80;
   const maxY = Math.max(...all.map(p => p[1])) + 40;
 
@@ -806,37 +691,36 @@ function Staircase() {
     return { top: '#F6F1F1', front: '#E9E1E2', side: '#DDD2D3', text: FAINT };
   };
 
-  const w = WEEKS[sel];
-  const mods = MODULES.filter(m => m.week === w.n);
+  const w = DAYS[sel];
   const flag = boxes[boxes.length - 1].label;
   const start = iso(0, ISO.d / 2, 0);
 
   return (
     <div className="fo-stairs" style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: 40, alignItems: 'center' }}>
       <div>
-        <svg viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`} style={{ width: '100%', height: 'auto', overflow: 'visible' }} role="group" aria-label="Les 5 semaines du parcours">
+        <svg viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`} style={{ width: '100%', height: 'auto', overflow: 'visible' }} role="group" aria-label="Les 7 jours du parcours">
           {/* de la marche la plus lointaine à la plus proche */}
           {boxes.map((b, i) => ({ b, i })).reverse().map(({ b, i }) => {
             const c = colors(i);
             return (
               <motion.g
-                key={b.week.n}
+                key={b.day.n}
                 initial={{ opacity: 0, y: 60 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-80px' }}
-                transition={{ duration: 0.7, ease: EASE, delay: i * 0.12 }}
+                transition={{ duration: 0.7, ease: EASE, delay: i * 0.1 }}
                 onClick={() => setSel(i)}
                 style={{ cursor: 'pointer' }}
                 role="button"
                 tabIndex={0}
-                aria-label={`Semaine ${b.week.n} : ${b.week.theme}`}
+                aria-label={`Jour ${b.day.n} : ${b.day.theme}`}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(i); } }}
               >
                 <polygon points={b.side} fill={c.side} stroke="#fff" strokeWidth={1.5} style={{ transition: 'fill .35s' }} />
                 <polygon points={b.front} fill={c.front} stroke="#fff" strokeWidth={1.5} style={{ transition: 'fill .35s' }} />
                 <polygon points={b.top} fill={c.top} stroke="#fff" strokeWidth={1.5} style={{ transition: 'fill .35s' }} />
-                <text x={b.label[0]} y={b.label[1] + 7} textAnchor="middle" fill={c.text} fontSize={20} fontWeight={800} style={{ pointerEvents: 'none', fontFamily: SANS, transition: 'fill .35s' }}>
-                  {b.week.n === 5 ? '1:1' : `S${b.week.n}`}
+                <text x={b.label[0]} y={b.label[1] + 7} textAnchor="middle" fill={c.text} fontSize={19} fontWeight={800} style={{ pointerEvents: 'none', fontFamily: SANS, transition: 'fill .35s' }}>
+                  J{b.day.n}
                 </text>
               </motion.g>
             );
@@ -844,11 +728,11 @@ function Staircase() {
           <motion.g initial={{ opacity: 0, y: -10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.9 }}>
             <line x1={flag[0] + 30} y1={flag[1] - 6} x2={flag[0] + 30} y2={flag[1] - 62} stroke={INK} strokeWidth={2} />
             <polygon points={`${flag[0] + 31},${flag[1] - 62} ${flag[0] + 66},${flag[1] - 52} ${flag[0] + 31},${flag[1] - 42}`} fill={RED} />
-            <text x={flag[0] + 72} y={flag[1] - 46} fill={INK} fontSize={15} fontWeight={700} style={{ fontFamily: SANS }}>2e revenu lancé</text>
+            <text x={flag[0] + 72} y={flag[1] - 46} fill={INK} fontSize={15} fontWeight={700} style={{ fontFamily: SANS }}>Système v1 + 1re offre</text>
           </motion.g>
-          <text x={start[0]} y={start[1] + 34} textAnchor="middle" fill={FAINT} fontSize={14} fontWeight={600} style={{ fontFamily: SANS }}>Aujourd&apos;hui</text>
+          <text x={start[0]} y={start[1] + 34} textAnchor="middle" fill={FAINT} fontSize={14} fontWeight={600} style={{ fontFamily: SANS }}>Jour 1</text>
         </svg>
-        <p style={{ textAlign: 'center', fontSize: 13, color: FAINT, marginTop: 8 }}>Cliquez sur une marche pour voir la semaine.</p>
+        <p style={{ textAlign: 'center', fontSize: 13, color: FAINT, marginTop: 8 }}>Clique sur une marche pour voir la journée.</p>
       </div>
 
       <AnimatePresence mode="wait">
@@ -858,166 +742,21 @@ function Staircase() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -16 }}
           transition={{ duration: 0.35, ease: EASE }}
-          style={{ borderRadius: 24, padding: 32, background: '#fff', border: `1px solid ${w.n === 5 ? RED : LINE}`, boxShadow: CARD_SHADOW }}
+          style={{ borderRadius: 24, padding: 32, background: '#fff', border: `1px solid ${w.n === DAYS.length ? RED : LINE}`, boxShadow: CARD_SHADOW }}
         >
-          <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
-            {w.n === 5 && <UserRound size={16} color={RED} />}
-            <span style={{ color: RED }}>Semaine {w.n}</span>
-            <span style={{ color: FAINT }}>· {w.theme}</span>
+          <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ color: RED }}>Jour {w.n}</span>
+            <span style={{ color: FAINT }}>· {w.piece}</span>
           </p>
-          {w.n === 5 ? (
-            <>
-              <h3 style={{ fontSize: 22, fontWeight: 700, color: INK, marginBottom: 18 }}>Une semaine en tête-à-tête pour lancer votre offre</h3>
-              <div style={{ display: 'grid', gap: 10, marginBottom: 24 }}>
-                {ONE_TO_ONE.map(t => (
-                  <div key={t} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                    <CheckCircle2 size={16} color={RED} style={{ marginTop: 3, flexShrink: 0 }} />
-                    <span style={{ fontSize: 15, color: INK, lineHeight: 1.5 }}>{t}</span>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div style={{ display: 'grid', gap: 20, marginBottom: 24 }}>
-              {mods.map(m => (
-                <div key={m.n}>
-                  <p style={{ fontSize: 12, fontWeight: 800, color: RED, marginBottom: 6 }}>MODULE {m.n}</p>
-                  <h3 style={{ fontSize: 18, fontWeight: 700, color: INK, marginBottom: 6 }}>{m.title}</h3>
-                  <p style={{ fontSize: 14.5, color: MUTED, lineHeight: 1.6 }}>{m.desc}</p>
-                </div>
-              ))}
-            </div>
-          )}
+          <h3 style={{ fontSize: 22, fontWeight: 700, color: INK, marginBottom: 12 }}>{w.theme}</h3>
+          <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.65, marginBottom: 24 }}>{w.desc}</p>
           <div style={{ padding: '16px 18px', borderRadius: 14, background: SOFT, border: `1px solid ${RED_TINT}`, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <Flag size={18} color={RED} style={{ marginTop: 2, flexShrink: 0 }} />
-            <p style={{ fontSize: 14.5, lineHeight: 1.5, color: INK }}><strong>En fin de semaine, vous avez :</strong> <span style={{ color: MUTED }}>{w.deliverable}</span></p>
+            <p style={{ fontSize: 14.5, lineHeight: 1.5, color: INK }}><strong>En fin de journée, tu as :</strong> <span style={{ color: MUTED }}>{w.deliverable}</span></p>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 22 }}>
-            <button onClick={() => setSel(Math.max(0, sel - 1))} disabled={sel === 0} style={{ background: 'none', border: 'none', color: sel === 0 ? '#D6CDCE' : MUTED, cursor: sel === 0 ? 'default' : 'pointer', fontSize: 14, fontWeight: 600 }}>← Précédente</button>
-            <button onClick={() => setSel(Math.min(WEEKS.length - 1, sel + 1))} disabled={sel === WEEKS.length - 1} style={{ background: 'none', border: 'none', color: sel === WEEKS.length - 1 ? '#D6CDCE' : RED, cursor: sel === WEEKS.length - 1 ? 'default' : 'pointer', fontSize: 14, fontWeight: 700 }}>Suivante →</button>
-          </div>
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  );
-}
-
-/* ─── études de cas ─────────────────────────────────── */
-function CaseStudies() {
-  const [active, setActive] = useState(0);
-  const [clients, setClients] = useState(3);
-  const c = CASES[active];
-  const Icon = c.icon;
-  const total = clients * c.prix;
-
-  const select = (i: number) => {
-    setActive(i);
-    setClients(Math.min(3, CASES[i].max));
-  };
-
-  const steps = [
-    { icon: Briefcase, label: 'Le savoir-faire', text: c.savoir },
-    { icon: Target, label: 'Le problème repéré', text: c.probleme },
-    { icon: Package, label: 'L\'offre construite', text: c.offre },
-  ];
-
-  return (
-    <div>
-      <div role="tablist" aria-label="Études de cas" className="fo-scrolltabs" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginBottom: 32 }}>
-        {CASES.map((x, i) => {
-          const on = i === active;
-          const XIcon = x.icon;
-          return (
-            <button
-              key={x.id}
-              role="tab"
-              aria-selected={on}
-              onClick={() => select(i)}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 18px', borderRadius: 99, cursor: 'pointer', fontSize: 14.5, fontWeight: 600, border: `1px solid ${on ? RED : LINE}`, background: on ? RED : '#fff', color: on ? '#fff' : MUTED, transition: 'all .2s' }}
-            >
-              <XIcon size={15} /> {x.metier}
-            </button>
-          );
-        })}
-      </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={c.id}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.45, ease: EASE }}
-          className="fo-case"
-          style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: 24 }}
-        >
-          {/* le raisonnement */}
-          <div className="fo-ccard" style={{ borderRadius: 28, padding: 34, background: '#fff', border: `1px solid ${LINE}`, boxShadow: CARD_SHADOW }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 26 }}>
-              <span style={{ width: 48, height: 48, borderRadius: 14, background: RED_TINT, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon size={22} color={RED} /></span>
-              <div>
-                <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: RED }}>Cas type · {c.metier}</p>
-                <h3 style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 600, color: INK, lineHeight: 1.2 }}>{c.title}</h3>
-              </div>
-            </div>
-            <div style={{ position: 'relative', display: 'grid', gap: 22 }}>
-              <span aria-hidden style={{ position: 'absolute', left: 17, top: 18, bottom: 18, width: 2, background: `linear-gradient(${RED_TINT}, ${RED})` }} />
-              {steps.map((s, i) => (
-                <motion.div key={s.label} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.12, ease: EASE }} style={{ position: 'relative', display: 'flex', gap: 16 }}>
-                  <span style={{ width: 36, height: 36, borderRadius: '50%', flexShrink: 0, background: i === 2 ? RED : '#fff', border: `2px solid ${RED}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <s.icon size={16} color={i === 2 ? '#fff' : RED} />
-                  </span>
-                  <div>
-                    <p style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: FAINT, marginBottom: 4 }}>{s.label}</p>
-                    <p style={{ fontSize: 15.5, lineHeight: 1.6, color: i === 2 ? INK : MUTED, fontWeight: i === 2 ? 600 : 400 }}>{s.text}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-            <div style={{ marginTop: 26, padding: 18, borderRadius: 16, background: SURFACE, border: `1px solid ${LINE}` }}>
-              <p style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: FAINT, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}><Wrench size={13} /> Ce que fait l&apos;IA</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {c.ia.map(t => (
-                  <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 99, background: '#fff', border: `1px solid ${LINE}`, fontSize: 13.5, fontWeight: 500, color: INK }}>
-                    <Sparkles size={13} color={RED} /> {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* le calcul */}
-          <div className="fo-ccard" style={{ position: 'relative', borderRadius: 28, padding: 34, background: `linear-gradient(160deg, ${RED} 0%, ${RED_DEEP} 100%)`, color: '#fff', overflow: 'hidden', boxShadow: '0 30px 70px -20px rgba(229,19,43,0.45)', display: 'flex', flexDirection: 'column' }}>
-            <div aria-hidden style={{ position: 'absolute', top: -100, right: -100, width: 260, height: 260, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.2), transparent 70%)' }} />
-            <p style={{ position: 'relative', fontSize: 12.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.85, marginBottom: 18 }}>Faites le calcul</p>
-            <div style={{ position: 'relative', display: 'grid', gap: 10, fontSize: 15, marginBottom: 24 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ opacity: 0.8 }}>Prix</span><strong>{frNum(c.prix)} F / {c.unite}</strong></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}><span style={{ opacity: 0.8 }}>Temps</span><strong style={{ textAlign: 'right' }}>{c.temps}</strong></div>
-            </div>
-            <label htmlFor="fo-clients" style={{ position: 'relative', fontSize: 14, fontWeight: 600, marginBottom: 10, display: 'flex', justifyContent: 'space-between' }}>
-              <span>Nombre de {c.unite.split(' ')[0]}s par mois</span>
-              <span style={{ fontSize: 18, fontWeight: 800 }}>{clients}</span>
-            </label>
-            <input
-              id="fo-clients"
-              className="fo-range"
-              type="range"
-              min={1}
-              max={c.max}
-              value={clients}
-              onChange={e => setClients(Number(e.target.value))}
-              style={{ position: 'relative', width: '100%', marginBottom: 28 }}
-            />
-            <div style={{ position: 'relative', marginTop: 'auto', padding: 20, borderRadius: 18, background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.25)' }}>
-              <p style={{ fontSize: 13, opacity: 0.85, marginBottom: 4 }}>Revenu complémentaire potentiel</p>
-              <p style={{ fontFamily: DISPLAY, fontSize: 'clamp(2rem, 4vw, 2.6rem)', fontWeight: 600, lineHeight: 1.05 }}>
-                <AnimatedNumber value={total} /> <span style={{ fontSize: '0.5em' }}>F / mois</span>
-              </p>
-              <p style={{ fontSize: 12.5, opacity: 0.8, marginTop: 6 }}>{clients} × {frNum(c.prix)} F, en plus de votre salaire</p>
-            </div>
-            <p style={{ position: 'relative', fontSize: 11.5, opacity: 0.7, marginTop: 14, lineHeight: 1.5 }}>
-              Cas type construit avec la méthode de la formation. Les montants sont indicatifs, pas une promesse de revenus.
-            </p>
+            <button onClick={() => setSel(Math.max(0, sel - 1))} disabled={sel === 0} style={{ background: 'none', border: 'none', color: sel === 0 ? '#D6CDCE' : MUTED, cursor: sel === 0 ? 'default' : 'pointer', fontSize: 14, fontWeight: 600 }}>← Précédent</button>
+            <button onClick={() => setSel(Math.min(DAYS.length - 1, sel + 1))} disabled={sel === DAYS.length - 1} style={{ background: 'none', border: 'none', color: sel === DAYS.length - 1 ? '#D6CDCE' : RED, cursor: sel === DAYS.length - 1 ? 'default' : 'pointer', fontSize: 14, fontWeight: 700 }}>Suivant →</button>
           </div>
         </motion.div>
       </AnimatePresence>
@@ -1049,184 +788,19 @@ function FaqItem({ q, a }: { q: string; a: string }) {
   );
 }
 
-/* ─── pré-inscription (modale « Réserver ») ─────────── */
-// Tous les « Réserver » de la page ouvrent cette modale : on garde le contact dans Firestore
-// (`formation_preinscriptions`), puis on propose de finaliser sur WhatsApp avec un message prérempli.
-// Champs = styles du backoffice /admin (lib/adminUi.ts), accent rouge de la page à la place du violet.
-const PAIEMENTS = [
-  { value: 'trois-fois', label: 'En 3 versements', description: OFFER.versements.map(v => `${v.montant} F`).join(' + ') },
-  { value: 'comptant', label: 'En une fois', description: `${OFFER.prix} FCFA à l'inscription` },
-  { value: 'indecis', label: 'Je ne sais pas encore', description: 'On en parle ensemble sur WhatsApp' },
-];
-const PAYS = [...COUNTRIES, 'Autre'].map(c => ({ value: c, label: c }));
-
-const EMPTY_PRE = { nom: '', whatsapp: '', email: '', pays: COUNTRIES[0], metier: '', paiement: 'trois-fois', website: '' };
-type PreErrors = Partial<Record<'nom' | 'whatsapp' | 'metier' | 'email' | 'form', string>>;
-
-// Version agrandie des styles admin pour la modale publique : 16px minimum (sinon iOS zoome au focus).
-const preInput: React.CSSProperties = { ...inputStyle, padding: '15px 18px', fontSize: 16, borderRadius: 12, fontFamily: 'inherit' };
-const preLabel: React.CSSProperties = { ...labelStyle, fontSize: 13, marginBottom: 8 };
-
-function PreError({ children }: { children?: string }) {
-  if (!children) return null;
-  return <p style={{ fontSize: 12.5, fontWeight: 700, color: RED_DEEP, marginTop: 7, marginLeft: 4 }}>{children}</p>;
-}
-
-function PreRegistrationModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [form, setForm] = useState(EMPTY_PRE);
-  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle');
-  const [errors, setErrors] = useState<PreErrors>({});
-  const set = (k: keyof typeof EMPTY_PRE, v: string) => setForm(f => ({ ...f, [k]: v }));
-
-  const close = () => {
-    onClose();
-    setErrors({});
-    // Après un envoi réussi, la prochaine ouverture repart d'un formulaire vierge.
-    if (status === 'done') { setForm(EMPTY_PRE); setStatus('idle'); }
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  });
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const digits = form.whatsapp.replace(/\D/g, '');
-    const next: PreErrors = {};
-    if (!form.nom.trim()) next.nom = 'Indiquez votre nom.';
-    if (digits.length < 8) next.whatsapp = 'Numéro invalide (indicatif compris, ex. 237 6XX XX XX XX).';
-    if (!form.metier.trim()) next.metier = 'Indiquez votre métier.';
-    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) next.email = 'Adresse email invalide.';
-    setErrors(next);
-    if (Object.keys(next).length) return;
-    // Champ caché rempli = robot : on simule un succès sans rien écrire.
-    if (form.website) return setStatus('done');
-    setStatus('sending');
-    try {
-      // Import à la demande : Firebase ne pèse pas sur le chargement de la landing.
-      const [{ db }, { addDoc, collection, serverTimestamp }] = await Promise.all([import('@/lib/firebase'), import('firebase/firestore')]);
-      await addDoc(collection(db, 'formation_preinscriptions'), {
-        nom: form.nom.trim(),
-        whatsapp: digits,
-        email: form.email.trim() || null,
-        pays: form.pays,
-        metier: form.metier.trim(),
-        paiement: form.paiement,
-        session: SESSION_COURTE,
-        statut: 'nouveau',
-        source: window.location.href,
-        createdAt: serverTimestamp(),
-      });
-      setStatus('done');
-    } catch (err) {
-      console.error('[preinscription]', err);
-      setStatus('idle');
-      setErrors({ form: 'L\'envoi a échoué. Réessayez, ou écrivez-nous directement sur WhatsApp.' });
-    }
-  };
-
-  const waText = `Bonjour Ozirus, je viens de me pré-inscrire à la formation « Gagner de l'argent avec l'IA » (session du ${SESSION_COURTE}). Je suis ${form.nom.trim()}, ${form.metier.trim()} (${form.pays}). Paiement envisagé : ${PAIEMENTS.find(p => p.value === form.paiement)?.label.toLowerCase()}.`;
-  const primaryBtn: React.CSSProperties = { ...primaryBtnStyle, background: RED, padding: 18, fontSize: 16, borderRadius: 14, boxShadow: '0 8px 20px -6px rgba(229,19,43,0.45)' };
-
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          key="pre-overlay"
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-          onClick={close}
-          style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(3px)' }}
-        >
-          <motion.div
-            role="dialog" aria-modal="true" aria-label="Réserver ma place"
-            initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.25, ease: EASE }}
-            onClick={e => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: 640, maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', background: '#FFF', borderRadius: 20, border: `1px solid ${ADMIN.border}`, boxShadow: '0 30px 80px -20px rgba(15,23,42,0.35)', fontFamily: SANS, color: ADMIN.ink }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '24px 32px', borderBottom: `1px solid ${ADMIN.border}` }}>
-              <div>
-                <p style={{ ...sectionTitle, marginBottom: 2 }}>Session du {SESSION_COURTE}</p>
-                <p style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 600, lineHeight: 1.2 }}>{status === 'done' ? 'Pré-inscription enregistrée' : 'Réserver ma place'}</p>
-              </div>
-              <button type="button" onClick={close} aria-label="Fermer" style={{ width: 40, height: 40, borderRadius: 10, border: `1px solid ${ADMIN.border}`, background: '#FFF', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: ADMIN.muted }}>
-                <X size={18} />
-              </button>
-            </div>
-
-            {status === 'done' ? (
-              <div className="fo-prebody" style={{ padding: 32, textAlign: 'center' }}>
-                <CheckCircle2 size={52} color={RED} style={{ margin: '0 auto 12px' }} />
-                <p style={{ fontSize: 15.5, color: ADMIN.muted, lineHeight: 1.65, marginBottom: 24 }}>
-                  C&apos;est noté{form.nom.trim() ? `, ${form.nom.trim().split(' ')[0]}` : ''} ! Nous vous recontactons sur WhatsApp sous 24 h.
-                  Pour bloquer votre place dès maintenant, envoyez-nous un message.
-                </p>
-                <a href={`https://wa.me/${OFFER.whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noreferrer" style={{ ...primaryBtn, textDecoration: 'none' }}>
-                  <MessageCircle size={16} /> Finaliser sur WhatsApp
-                </a>
-              </div>
-            ) : (
-              <form onSubmit={submit} noValidate className="fo-prebody" style={{ padding: 32, display: 'flex', flexDirection: 'column', gap: 20 }}>
-                <p style={{ fontSize: 15.5, color: ADMIN.muted, lineHeight: 1.65 }}>
-                  {OFFER.prix} FCFA, payable en 3 fois. Gratuit et sans engagement à ce stade : nous vous recontactons sur WhatsApp.
-                </p>
-                <div className="fo-pregrid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
-                  <div>
-                    <label htmlFor="pre-nom" style={preLabel}>Nom complet</label>
-                    <input id="pre-nom" className="fo-field" style={{ ...preInput, borderColor: errors.nom ? RED : ADMIN.border }} value={form.nom} onChange={e => set('nom', e.target.value)} autoComplete="name" placeholder="Aïcha Ndiaye" />
-                    <PreError>{errors.nom}</PreError>
-                  </div>
-                  <div>
-                    <label htmlFor="pre-wa" style={preLabel}>Numéro WhatsApp</label>
-                    <input id="pre-wa" className="fo-field" style={{ ...preInput, borderColor: errors.whatsapp ? RED : ADMIN.border }} value={form.whatsapp} onChange={e => set('whatsapp', e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="237 6XX XX XX XX" />
-                    <PreError>{errors.whatsapp}</PreError>
-                  </div>
-                  <div>
-                    <label htmlFor="pre-metier" style={preLabel}>Votre métier</label>
-                    <input id="pre-metier" className="fo-field" style={{ ...preInput, borderColor: errors.metier ? RED : ADMIN.border }} value={form.metier} onChange={e => set('metier', e.target.value)} placeholder="Comptable, RH, enseignant…" />
-                    <PreError>{errors.metier}</PreError>
-                  </div>
-                  <div>
-                    <label id="pre-pays-label" htmlFor="pre-pays" style={preLabel}>Pays</label>
-                    <Select id="pre-pays" aria-labelledby="pre-pays-label" options={PAYS} value={form.pays} onChange={v => set('pays', v)} accent={RED} style={preInput} />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="pre-email" style={preLabel}>Email (facultatif)</label>
-                  <input id="pre-email" className="fo-field" style={{ ...preInput, borderColor: errors.email ? RED : ADMIN.border }} value={form.email} onChange={e => set('email', e.target.value)} type="email" autoComplete="email" placeholder="vous@exemple.com" />
-                  <PreError>{errors.email}</PreError>
-                </div>
-                <div>
-                  <label id="pre-paiement-label" htmlFor="pre-paiement" style={preLabel}>Comment pensez-vous payer ?</label>
-                  <Select id="pre-paiement" aria-labelledby="pre-paiement-label" options={PAIEMENTS} value={form.paiement} onChange={v => set('paiement', v)} accent={RED} style={preInput} />
-                </div>
-                {/* honeypot anti-robot, invisible pour un humain */}
-                <input aria-hidden tabIndex={-1} autoComplete="off" value={form.website} onChange={e => set('website', e.target.value)} name="website" style={{ position: 'absolute', left: -9999, width: 1, height: 1, opacity: 0 }} />
-
-                <PreError>{errors.form}</PreError>
-                <button type="submit" disabled={status === 'sending'} style={{ ...primaryBtn, opacity: status === 'sending' ? 0.7 : 1 }}>
-                  {status === 'sending' ? 'Envoi…' : <>Je réserve ma place <ArrowRight size={16} /></>}
-                </button>
-              </form>
-            )}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
 /* ─── page ──────────────────────────────────────────── */
 export default function FormationPage() {
   const siteHref = useMainSiteHref();
+  const price = OFFER.priceXaf;
+  const priceLabel = OFFER.priceLabel;
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
-  const [showSticky, setShowSticky] = useState(false);
-  useMotionValueEvent(scrollY, 'change', v => setShowSticky(v > 700));
-  const [preOpen, setPreOpen] = useState(false);
-  const openPre = () => setPreOpen(true);
+  const [scrolled, setScrolled] = useState(false);
+  useMotionValueEvent(scrollY, 'change', v => setScrolled(v > 700));
+  // La barre collante mobile se retire quand le formulaire est à l'écran.
+  const joinRef = useRef<HTMLElement>(null);
+  const joinVisible = useInView(joinRef, { amount: 0.15 });
+  const showSticky = scrolled && !joinVisible;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -1234,23 +808,19 @@ export default function FormationPage() {
         <style>{`
           .fo-navlink { color: ${MUTED}; font-size: 14px; font-weight: 500; text-decoration: none; transition: color .15s; }
           .fo-navlink:hover { color: ${RED}; }
-          .fo-field { transition: border-color .15s, box-shadow .15s; }
-          .fo-field::placeholder { color: ${FAINT}; }
-          .fo-field:focus { border-color: ${RED} !important; box-shadow: 0 0 0 3px rgba(229,19,43,0.12); }
           .fo-sticky { display: none; }
-          .fo-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 6px; background: rgba(255,255,255,0.3); outline: none; cursor: pointer; }
-          .fo-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
-          .fo-range::-moz-range-thumb { width: 24px; height: 24px; border: none; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
           @media (max-width: 900px) {
-            .fo-hero, .fo-stairs, .fo-offer, .fo-paths, .fo-case { grid-template-columns: 1fr !important; }
+            .fo-hero, .fo-stairs, .fo-offer, .fo-paths, .fo-join { grid-template-columns: 1fr !important; }
+            .fo-machine { grid-template-columns: 1fr 40px 220px 40px 1fr !important; }
+            .fo-flow { width: 40px; }
+
             .fo-trust { grid-template-columns: 1fr 1fr !important; }
-            .fo-ptabs { grid-template-columns: repeat(3, 1fr) !important; }
+            .fo-local { grid-template-columns: 1fr 1fr !important; }
+            .fo-local-h { grid-column: 1 / -1; max-width: none !important; }
           }
           .fo-short { display: none; }
-          .fo-scrolltabs { scrollbar-width: none; }
-          .fo-scrolltabs::-webkit-scrollbar { display: none; }
           @media (max-width: 720px) {
-            .fo-nav, .fo-hbadge, .fo-long { display: none !important; }
+            .fo-nav, .fo-long { display: none !important; }
             .fo-short { display: inline; }
             .fo-section { padding: 60px 16px !important; }
             .fo-shead { margin-bottom: 32px !important; }
@@ -1259,32 +829,29 @@ export default function FormationPage() {
             .fo-badge { font-size: 12.5px !important; padding: 6px 12px !important; margin-bottom: 20px !important; }
             .fo-h1 { font-size: clamp(2.05rem, 9.4vw, 2.6rem) !important; margin-bottom: 18px !important; }
             .fo-lead { font-size: 16px !important; margin-bottom: 28px !important; }
-            .fo-video { border-width: 3px !important; border-radius: 18px !important; }
+            .fo-video { border-radius: 16px !important; }
+            .fo-vsl-t { font-size: 1rem !important; }
+            .fo-local { grid-template-columns: 1fr !important; }
+            .fo-local > div { border-left: none !important; border-top: 1px solid rgba(255,255,255,0.1); }
+            .fo-pipe { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 4px !important; margin: 0 -16px; padding: 4px 16px 0; scrollbar-width: none; }
+            .fo-pipe::-webkit-scrollbar { display: none; }
+            .fo-pipe > button { flex: 0 0 31%; scroll-snap-align: start; }
+            .fo-pipe-rail, .fo-pipe-loop { display: none !important; }
+            .fo-pipe-wrap { padding-bottom: 0 !important; }
+            .fo-pipe-detail { grid-template-columns: 1fr !important; }
+            .fo-machine { grid-template-columns: 1fr !important; gap: 14px; }
+            .fo-machine > div { padding-top: 0 !important; }
+            .fo-flow { display: none; }
+            .fo-pipe-detail > div:last-child { border-left: none !important; border-top: 1px solid #FDECEE; }
             .fo-cta-wrap { margin-top: 28px !important; align-items: stretch !important; }
-            .fo-cta-wrap > a { width: 100%; padding: 17px 20px !important; font-size: 16.5px !important; }
+            .fo-cta-wrap > a { width: 100%; }
             .fo-trust { grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin-top: 28px !important; }
             .fo-trust-item { padding: 10px !important; gap: 9px !important; }
             .fo-trust-item > span:first-child { width: 32px !important; height: 32px !important; }
             .fo-trust-sub { display: none !important; }
             .fo-band { padding: 60px 18px 68px !important; }
             .fo-band-text { font-size: 1.45rem !important; }
-            .fo-scrolltabs { display: flex !important; flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: -16px; margin-right: -16px; padding: 4px 16px 6px; }
-            .fo-scrolltabs > button { flex: 0 0 auto; scroll-snap-align: start; }
-            .fo-phead { padding: 22px !important; gap: 14px !important; flex-wrap: nowrap !important; align-items: flex-start !important; }
-            .fo-phead > div:last-child { min-width: 0 !important; }
-            .fo-pmeta { font-size: 13px !important; }
-            .fo-pavatar { width: 44px !important; height: 44px !important; font-size: 19px !important; border-radius: 13px !important; }
-            .fo-pquote { font-size: 1.15rem !important; }
-            .fo-ccard { padding: 22px !important; border-radius: 22px !important; }
-            .fo-barow { --fo-face-pad: 14px 16px; }
-            .fo-guar { padding: 26px 20px !important; justify-content: center; text-align: center; gap: 12px !important; }
-            .fo-seal { transform: scale(0.8); margin: -16px auto; }
             .fo-faq { padding: 2px 18px !important; }
-            .fo-pregrid { grid-template-columns: 1fr !important; }
-            .fo-prebody { padding: 22px 20px !important; }
-            .fo-split { grid-template-columns: 1fr !important; }
-            .fo-split > div { border-left: none !important; padding: 26px !important; }
-            .fo-barow { grid-template-columns: 1fr !important; gap: 8px !important; }
             .fo-sticky { display: flex; }
             .fo-footer { padding-bottom: 96px !important; }
           }
@@ -1292,61 +859,97 @@ export default function FormationPage() {
 
         <motion.div aria-hidden style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 3, zIndex: 70, background: `linear-gradient(90deg, ${RED_HI}, ${RED})`, scaleX: progress, transformOrigin: '0 50%' }} />
 
+
         {/* ── HEADER (autonome : la page vit sur formation.ozirus.agency) ── */}
         <header style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', borderBottom: `1px solid ${LINE}` }}>
           <div style={{ maxWidth: 1080, margin: '0 auto', height: 64, padding: '0 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-            <a href="#" aria-label="Haut de page" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-              <img src="/logo.png" alt="Ozirus" style={{ height: 28, filter: 'brightness(0)' }} />
-              <span className="fo-hbadge" style={{ fontSize: 12, fontWeight: 700, color: RED, padding: '3px 8px', borderRadius: 6, background: RED_TINT }}>Formation</span>
+            <a href="#" aria-label="IA LEVERAGE — haut de page" style={{ display: 'flex', alignItems: 'baseline', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+              <span style={{ fontFamily: BRAND, fontWeight: 400, fontSize: 34, lineHeight: 1, color: INK }}>
+                IA <span style={{ color: RED }}>Leverage</span>
+              </span>
             </a>
             <nav className="fo-nav" style={{ display: 'flex', gap: 26 }}>
-              {[['#pour-qui', 'Pour qui'], ['#avant-apres', 'Avant / Après'], ['#parcours', 'Parcours'], ['#etudes-de-cas', 'Études de cas'], ['#faq', 'FAQ']].map(([href, label]) => (
+              {[['#methode', 'La méthode'], ['#pour-qui', 'Pour qui'], ['#parcours', 'Les 7 jours'], ['#faq', 'FAQ']].map(([href, label]) => (
                 <a key={href} href={href} className="fo-navlink">{label}</a>
               ))}
             </nav>
-            <button type="button" onClick={openPre} style={{ display: 'inline-flex', alignItems: 'center', padding: '10px 18px', borderRadius: 10, border: 'none', cursor: 'pointer', background: RED, color: '#fff', fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 4px 16px rgba(229,19,43,0.28)' }}>
-              <span className="fo-long">Réserver ma place</span><span className="fo-short">Réserver</span>
-            </button>
+            <a href={JOIN} style={{ display: 'inline-flex', alignItems: 'center', padding: '10px 18px', borderRadius: 10, textDecoration: 'none', background: RED, color: '#fff', fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 4px 16px rgba(229,19,43,0.28)' }}>
+              <span className="fo-long">M&apos;inscrire gratuitement</span><span className="fo-short">S&apos;inscrire</span>
+            </a>
           </div>
         </header>
 
-        {/* ── HERO : promesse + vidéo + CTA ── */}
-        <section className="fo-herosec" style={{ position: 'relative', padding: '64px 20px 72px', overflow: 'hidden', background: `radial-gradient(ellipse 70% 55% at 50% 0%, ${RED_TINT} 0%, rgba(255,255,255,0) 70%)` }}>
+        {/* ── HERO : promesse + système + CTA ── */}
+        <section className="fo-herosec" style={{ position: 'relative', padding: '64px 20px 72px', overflow: 'clip', background: `radial-gradient(ellipse 70% 55% at 50% 0%, ${RED_TINT} 0%, rgba(255,255,255,0) 70%)` }}>
           <motion.div aria-hidden animate={{ x: [0, 60, 0], y: [0, 30, 0] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} style={{ position: 'absolute', top: 80, left: '-8%', width: 420, height: 420, borderRadius: '50%', background: 'radial-gradient(circle, rgba(229,19,43,0.14), transparent 65%)', filter: 'blur(10px)', pointerEvents: 'none' }} />
           <motion.div aria-hidden animate={{ x: [0, -50, 0], y: [0, 40, 0] }} transition={{ duration: 17, repeat: Infinity, ease: 'easeInOut' }} style={{ position: 'absolute', top: 260, right: '-10%', width: 480, height: 480, borderRadius: '50%', background: 'radial-gradient(circle, rgba(229,19,43,0.12), transparent 65%)', filter: 'blur(10px)', pointerEvents: 'none' }} />
           <div style={{ position: 'relative', maxWidth: 960, margin: '0 auto', textAlign: 'center' }}>
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
-              <span className="fo-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 16px', borderRadius: 99, background: '#fff', border: `1px solid ${RED_TINT}`, boxShadow: '0 6px 20px -8px rgba(229,19,43,0.3)', fontSize: 14, fontWeight: 600, marginBottom: 28 }}>
-                <span style={{ width: 8, height: 8, borderRadius: '50%', background: RED }} />
-                Pour les salariés et indépendants qui ont déjà un métier
-              </span>
-              <h1 className="fo-h1" style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 'clamp(2.4rem, 6.4vw, 5rem)', lineHeight: 1.02, letterSpacing: '-0.035em', marginBottom: 26, textWrap: 'balance' }}>
-                <Words text="Transformez votre métier en" delay={0.1} />{' '}
-                <motion.span initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease: EASE, delay: 0.4 }} style={{ display: 'inline-block' }}>
-                  <Highlight>2<sup style={{ fontSize: '0.5em' }}>e</sup> revenu</Highlight>
-                </motion.span>{' '}
-                <Words text="grâce à l'IA." delay={0.55} />
+              <h1 className="fo-h1" style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 'clamp(2.4rem, 6.4vw, 5rem)', lineHeight: 1.04, letterSpacing: '-0.035em', marginBottom: 26 }}>
+                <span style={{ display: 'block' }}><Words text="Tes compétences." delay={0.1} /></span>
+                <span style={{ display: 'block' }}>
+                  <Words text="La puissance de" delay={0.3} />{' '}
+                  <motion.span initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease: EASE, delay: 0.5 }} style={{ display: 'inline-block' }}>
+                    <Highlight>l&apos;IA.</Highlight>
+                  </motion.span>
+                </span>
+                <span style={{ display: 'block' }}><Words text="De nouvelles opportunités." delay={0.65} /></span>
               </h1>
               <p className="fo-lead" style={{ fontSize: 'clamp(1.05rem, 2vw, 1.25rem)', color: MUTED, lineHeight: 1.65, maxWidth: 700, margin: '0 auto 44px' }}>
-                En 5 semaines, apprenez à transformer ce que vous savez déjà faire en <strong style={{ color: INK }}>une offre que des clients paient</strong>. Sans quitter votre emploi, même si vous ne connaissez l&apos;IA que de nom.
+                Tu sais faire quelque chose ? Apprends à en faire un levier avec l&apos;IA pour <strong style={{ color: INK }}>monter en compétence, gagner du temps et créer des services que tu peux vendre</strong>.
               </p>
             </motion.div>
 
-            <VideoBlock />
+            <VslBlock />
 
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.3 }} className="fo-cta-wrap" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, marginTop: 44 }}>
-              <CtaButton href="#inscription" big>Oui, je veux mon 2ᵉ revenu <ArrowRight size={20} /></CtaButton>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.3 }} className="fo-cta-wrap" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginTop: 36 }}>
+              <CtaButton>Je m&apos;inscris gratuitement <ArrowRight size={18} /></CtaButton>
               <p style={{ fontSize: 14, color: MUTED }}>
-                <strong style={{ color: INK }}>{OFFER.prix} FCFA</strong> · payable en 3 fois · satisfait ou remboursé 14 jours
+                <strong style={{ color: INK }}>{OFFER.priceLabel}</strong>
+                {' '}· accès <strong style={{ color: INK }}>après paiement</strong> · mises à jour <strong style={{ color: INK }}>1 an</strong>
               </p>
             </motion.div>
+
+            <aside id="preuves" className="fo-proof" aria-labelledby="fo-proof-title">
+              <header>
+                <div>
+                  <h2 id="fo-proof-title">L’équipe derrière IA LEVERAGE</h2>
+                  <p><strong>Wilfried Fotie</strong>, fondateur d’Ozirus, a livré plus de 15 applications web et mobiles.</p>
+                </div>
+                <a href="https://www.linkedin.com/in/wilfried-fotie/" target="_blank" rel="noopener noreferrer">
+                  Profil LinkedIn de Wilfried <ArrowRight size={16} aria-hidden />
+                </a>
+              </header>
+              <p>Deux résultats rapportés par Ozirus chez ses clients</p>
+              <div className="fo-cases">
+                {[
+                  { place: 'Supérette · Bonamoussadi', value: '−42 %', result: 'de pertes de stock en 8 semaines',
+                    work: 'Le gérant suit son stock en temps réel et reçoit des alertes sur WhatsApp.',
+                    exercise: 'À partir d’un inventaire, rédige une alerte de réapprovisionnement et vérifie chaque quantité.' },
+                  { place: 'Transformation de manioc · Bafoussam', value: '−38 %', result: 'de pertes après la production',
+                    work: 'L’équipe suit les prix du marché et ajuste sa production chaque semaine selon la demande prévue.',
+                    exercise: 'À partir des commandes de la semaine, prépare un plan de production et signale les données manquantes.' },
+                ].map(c => (
+                  <details key={c.place}>
+                    <summary>
+                      <span>{c.place}</span>
+                      <b>{c.value}</b>
+                      <strong>{c.result}</strong>
+                      <span className="fo-more">Voir le cas et un exercice <ChevronDown size={16} aria-hidden /></span>
+                    </summary>
+                    <p>{c.work}</p>
+                    <p><strong>Exercice à essayer avec l’IA</strong><br />{c.exercise}</p>
+                  </details>
+                ))}
+              </div>
+            </aside>
 
             <div className="fo-trust" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginTop: 48 }}>
               {[
-                { icon: Clock, t: '5 à 7 h / semaine', s: 'Compatible avec un emploi' },
-                { icon: Layers, t: 'Lives enregistrés', s: 'À revoir quand vous voulez' },
-                { icon: UserRound, t: 'Coaching 1:1', s: 'Une semaine en tête-à-tête' },
-                { icon: Shield, t: 'Garantie 14 jours', s: 'Remboursé sans question' },
+                { icon: Clock, t: '7 jours', s: 'Un livrable concret par jour' },
+                { icon: Play, t: 'Vidéos enregistrées', s: 'À ton rythme, mises à jour 1 an' },
+                { icon: Wrench, t: 'Skills réutilisables', s: 'Tu les gardes après' },
+                { icon: Smartphone, t: 'Pensé pour le téléphone', s: 'Ordinateur utile pour certains exercices' },
               ].map(({ icon: Icon, t, s }, i) => (
                 <motion.div key={t} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} whileHover={{ y: -4, boxShadow: CARD_SHADOW }} transition={{ duration: 0.5, ease: EASE, delay: i * 0.08 }} className="fo-trust-item" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, background: '#fff', border: `1px solid ${LINE}`, textAlign: 'left' }}>
                   <span style={{ width: 38, height: 38, borderRadius: 11, flexShrink: 0, background: RED_TINT, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon size={18} color={RED} /></span>
@@ -1366,113 +969,130 @@ export default function FormationPage() {
           <motion.div {...upView()} style={{ position: 'relative', maxWidth: 860, margin: '0 auto', textAlign: 'center' }}>
             <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.8, marginBottom: 20 }}>Soyons honnêtes</p>
             <p className="fo-band-text" style={{ fontFamily: DISPLAY, fontSize: 'clamp(1.6rem, 3.8vw, 2.7rem)', lineHeight: 1.2, fontWeight: 600 }}>
-              Vous connaissez ChatGPT. On vous répète que l&apos;IA « va tout changer ».
-              Mais personne ne vous a montré <motion.span
+              Tu connais ChatGPT. On te répète que l&apos;IA « va tout changer ».
+              Mais personne ne t&apos;a montré <motion.span
                 initial={{ backgroundSize: '0% 100%', color: '#FFFFFF' }}
                 whileInView={{ backgroundSize: '100% 100%', color: RED }}
                 viewport={{ once: true, margin: '-80px' }}
                 transition={{ duration: 0.9, ease: EASE, delay: 0.5 }}
                 style={{ backgroundImage: 'linear-gradient(#fff, #fff)', backgroundRepeat: 'no-repeat', backgroundPosition: 'left center', padding: '0 10px', borderRadius: 8, boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}
-              >comment elle peut vous rapporter de l&apos;argent</motion.span>, avec ce que vous savez déjà faire.
+              >comment en faire un levier</motion.span>, avec ce que tu sais déjà faire.
             </p>
             <p style={{ fontSize: 18, opacity: 0.85, marginTop: 26, lineHeight: 1.7 }}>
-              Le problème n&apos;est ni l&apos;outil, ni votre niveau. C&apos;est qu&apos;on vous parle d&apos;IA en général, jamais de <strong>votre</strong> métier.
+              Le problème n&apos;est ni l&apos;outil, ni ton niveau. Une bonne question ne suffit pas : il faut <strong>un système autour de l&apos;IA</strong>, construit pour ton métier.
             </p>
           </motion.div>
         </section>
 
-        {/* ── PERSONAS ── */}
-        <Section id="pour-qui">
-          <SectionHead eyebrow="Pour qui" title={<>Vous vous <Red>reconnaissez</Red> ?</>} sub="Du Cameroun au Sénégal : un vrai métier, un salaire qui ne suffit plus, une famille qui compte sur vous. Choisissez le profil qui vous ressemble." />
-          <Personas />
+        {/* ── LA MÉTHODE (harness engineering) ── */}
+        <Section id="methode">
+          <SectionHead eyebrow="La méthode" title={<>Pas une liste de prompts. <Red>Un système</Red> qui travaille avec toi.</>} sub="Le harness engineering, expliqué simplement : cinq pièces autour de l'IA, appliquées à ce que tu fais." />
+          <Pipeline />
+          <LocalReality />
         </Section>
 
-        {/* ── POUR VOUS / PAS POUR VOUS ── */}
-        <Section style={{ background: SURFACE }}>
-          <SectionHead eyebrow="Avant d'aller plus loin" title={<>Cette formation <Red>n&apos;est pas pour tout le monde</Red></>} />
+        {/* ── POUR TOI / PAS POUR TOI ── */}
+        <Section id="pour-qui" style={{ background: SURFACE }}>
+          <SectionHead eyebrow="Pour qui" title={<>Ton parcours importe peu. <Red>Ta compétence</Red>, si.</>} sub="Pas besoin d'expérience avec l'IA : une compétence, même petite, et un peu de pratique chaque jour." />
           <ForWho />
         </Section>
 
         {/* ── AVANT / APRÈS ── */}
         <Section id="avant-apres">
-          <SectionHead eyebrow="Avant / Après" title={<>Ce qui change <Red>en 5 semaines</Red></>} sub="Basculez pour voir la différence. Pas de promesse de chiffre : ce que vous aurez concrètement entre les mains." />
+          <SectionHead eyebrow="Avant / Après" title={<>Ce qui change <Red>en 7 jours</Red></>} sub="Tu entres avec ce que tu as. Tu sors avec un système qui travaille pour toi." />
           <BeforeAfter />
           <motion.div {...upView()} style={{ display: 'flex', justifyContent: 'center', marginTop: 48 }}>
-            <CtaButton href="#inscription">Je veux mon 2ᵉ revenu <ArrowRight size={18} /></CtaButton>
+            <CtaButton>Je m&apos;inscris gratuitement <ArrowRight size={18} /></CtaButton>
           </motion.div>
         </Section>
 
         {/* ── PARCOURS ── */}
         <Section id="parcours" style={{ background: SURFACE }}>
-          <SectionHead eyebrow="Le parcours" title={<>5 marches. <Red>Un 2<sup style={{ fontSize: '0.5em' }}>e</sup> revenu</Red> au sommet.</>} sub="De la culture générale de l'IA à une offre lancée. Chaque semaine se termine par un livrable concret." />
+          <SectionHead eyebrow="Le parcours" title={<>7 marches. <Red>Ton système IA</Red> au sommet.</>} sub="Chaque jour : une leçon courte, un exercice, un livrable que tu gardes." />
           <Staircase />
         </Section>
 
-        {/* ── ÉTUDES DE CAS ── */}
-        <Section id="etudes-de-cas">
-          <SectionHead eyebrow="Études de cas" title={<>Du métier <Red>à l&apos;offre</Red>, étape par étape</>} sub="Trois cas types pour voir le raisonnement de la formation. Choisissez un métier, puis faites vos propres calculs." />
-          <CaseStudies />
-        </Section>
-
         {/* ── OFFRE ── */}
-        <Section id="inscription" style={{ background: SURFACE }}>
-          <SectionHead eyebrow="L'offre" title={<>Tout ce que vous recevez pour <Red>lancer votre offre</Red></>} />
+        <Section id="offre">
+          <SectionHead eyebrow="L'offre" title={<>Tout ce que tu reçois pour <Red>construire ton système</Red></>} sub="Inscription gratuite aujourd'hui, paiement seulement à l'activation de ton accès." />
           <div className="fo-offer" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 28, alignItems: 'stretch' }}>
             <div>
               <KitStack />
               <p style={{ marginTop: 18, padding: '14px 18px', borderRadius: 14, background: '#fff', border: `1px solid ${LINE}`, fontSize: 14.5, color: MUTED, lineHeight: 1.6 }}>
-                Soit environ <strong style={{ color: INK }}>{OFFER.prixJour} FCFA par jour</strong> pendant un mois. Dans le cas type RH, deux recrutements suffisent à la rembourser.
+                <strong style={{ color: INK }}>Non inclus :</strong> l’accompagnement individuel, les abonnements payants aux outils IA (non obligatoires) et toute garantie de revenus.
               </p>
             </div>
 
             <motion.div
               {...upView(0.1)}
-              style={{ position: 'relative', borderRadius: 24, padding: 36, color: '#fff', background: `linear-gradient(160deg, ${RED} 0%, ${RED_DEEP} 100%)`, boxShadow: '0 40px 90px -30px rgba(229,19,43,0.55)', overflow: 'hidden' }}
+              style={{ position: 'relative', borderRadius: 24, padding: 36, color: '#fff', background: `linear-gradient(160deg, ${RED} 0%, ${RED_DEEP} 100%)`, boxShadow: '0 40px 90px -30px rgba(229,19,43,0.55)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
             >
               <div aria-hidden style={{ position: 'absolute', top: -120, right: -120, width: 320, height: 320, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.2), transparent 70%)' }} />
-              <p style={{ position: 'relative', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.85, marginBottom: 10 }}>Session du {SESSION_COURTE}</p>
-              <p style={{ position: 'relative', fontFamily: DISPLAY, fontSize: 'clamp(2.4rem, 5vw, 3.4rem)', fontWeight: 600, lineHeight: 1 }}><AnimatedNumber value={OFFER.prixNum} /> <span style={{ fontSize: '0.45em' }}>FCFA</span></p>
-              <p style={{ position: 'relative', fontSize: 14.5, opacity: 0.85, marginTop: 10, marginBottom: 26 }}>1 mois en groupe + 1 semaine de coaching 1:1</p>
-              <p style={{ position: 'relative', fontSize: 14, fontWeight: 700, marginBottom: 10 }}>Ou en 3 versements</p>
+              <p style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10 }}>
+                <span style={{ opacity: 0.85 }}>Prix</span>
+              </p>
+              <p style={{ position: 'relative', fontFamily: DISPLAY, fontSize: 'clamp(2.4rem, 5vw, 3.4rem)', fontWeight: 600, lineHeight: 1 }}>
+                <AnimatedNumber value={price} /> <span style={{ fontSize: '0.45em' }}>FCFA</span>
+              </p>
+              <p style={{ position: 'relative', fontSize: 14.5, opacity: 0.85, marginTop: 10, marginBottom: 26 }}>7 jours en vidéo · mises à jour 1 an · accès après paiement</p>
+              <p style={{ position: 'relative', fontSize: 14, fontWeight: 700, marginBottom: 10 }}>Comment ça se passe</p>
               <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 28 }}>
-                {OFFER.versements.map(v => (
-                  <div key={v.quand} style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.22)', borderRadius: 12, padding: '12px 6px', textAlign: 'center' }}>
-                    <p style={{ fontSize: 16, fontWeight: 800 }}>{v.montant} F</p>
-                    <p style={{ fontSize: 11.5, opacity: 0.85, marginTop: 3 }}>{v.quand}</p>
+                {[['0 F', 'aujourd’hui, pour t’inscrire'], ['Contact', 'par e-mail ou WhatsApp'], [`${frNum(price)} F`, 'payé à l’activation de ton accès']].map(([a, b]) => (
+                  <div key={a} style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.22)', borderRadius: 12, padding: '12px 6px', textAlign: 'center' }}>
+                    <p style={{ fontSize: 16, fontWeight: 800 }}>{a}</p>
+                    <p style={{ fontSize: 11.5, opacity: 0.85, marginTop: 3, lineHeight: 1.35 }}>{b}</p>
                   </div>
                 ))}
               </div>
-              <motion.button
-                type="button"
-                onClick={openPre}
+              <motion.a
+                href={JOIN}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: '#fff', color: RED, padding: 18, borderRadius: 14, fontSize: 16.5, fontWeight: 800, border: 'none', cursor: 'pointer', width: '100%', boxShadow: '0 12px 30px rgba(0,0,0,0.18)' }}
+                style={{ position: 'relative', marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: '#fff', color: RED, padding: '14px 26px', borderRadius: 12, fontSize: 15.5, fontWeight: 700, textDecoration: 'none', boxShadow: '0 12px 30px rgba(0,0,0,0.18)' }}
               >
-                Réserver ma place <ArrowRight size={19} />
-              </motion.button>
-              <div style={{ position: 'relative', marginTop: 18 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, opacity: 0.9, marginBottom: 6 }}>
-                  <span>{OFFER.placesPrises} places prises</span><span>{PLACES_RESTANTES} restantes</span>
-                </div>
-                <div style={{ height: 6, borderRadius: 6, background: 'rgba(0,0,0,0.2)', overflow: 'hidden' }}>
-                  <motion.div initial={{ width: 0 }} whileInView={{ width: `${(OFFER.placesPrises / OFFER.placesTotales) * 100}%` }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} style={{ height: '100%', background: '#fff', borderRadius: 6 }} />
-                </div>
-                <p style={{ fontSize: 12, opacity: 0.8, marginTop: 12, textAlign: 'center' }}>Orange Money, MTN Mobile Money, Wave ou virement.</p>
-              </div>
+                Je m&apos;inscris gratuitement <ArrowRight size={18} />
+              </motion.a>
+              <p style={{ position: 'relative', fontSize: 12, opacity: 0.8, marginTop: 12, textAlign: 'center' }}>Moyens de paiement précisés lors de l’activation de ton accès.</p>
             </motion.div>
           </div>
 
-          {/* garantie */}
-          <motion.div {...upView()} className="fo-guar" style={{ marginTop: 40, borderRadius: 28, padding: '36px 40px', background: '#fff', border: `2px dashed ${RED}`, display: 'flex', alignItems: 'center', gap: 34, flexWrap: 'wrap' }}>
-            <GuaranteeSeal />
-            <div style={{ flex: 1, minWidth: 260 }}>
-              <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: RED, marginBottom: 8 }}>Garantie sans risque</p>
-              <h3 style={{ fontFamily: DISPLAY, fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, lineHeight: 1.15, marginBottom: 12 }}>14 jours pour juger. Remboursé sinon.</h3>
-              <p style={{ fontSize: 16, color: MUTED, lineHeight: 1.65 }}>Suivez les deux premières semaines. Si la formation ne vous apporte rien de concret pour votre métier, nous vous remboursons intégralement, sans poser de questions. Le risque est de notre côté, pas du vôtre.</p>
-            </div>
-          </motion.div>
         </Section>
+
+        {/* ── INSCRIPTION (sur le site) ── */}
+        <section ref={joinRef} id="inscription" className="fo-section" style={{ position: 'relative', padding: '96px 20px', scrollMarginTop: 64, background: SURFACE }}>
+          <div className="fo-join" style={{ maxWidth: 1080, margin: '0 auto', display: 'grid', gridTemplateColumns: '0.9fr 1.1fr', gap: 48, alignItems: 'start' }}>
+            <motion.div {...upView()}>
+              <Eyebrow>Inscription</Eyebrow>
+              <h2 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(1.9rem, 4.2vw, 3rem)', lineHeight: 1.05, letterSpacing: '-0.02em', color: INK, marginBottom: 18 }}>
+                Inscris-toi. <Red>C&apos;est gratuit.</Red>
+              </h2>
+              <div style={{ display: 'grid', gap: 18, marginTop: 28 }}>
+                {[
+                  ['Tu t’inscris ici', 'Prénom, e-mail, WhatsApp. Une minute, sans paiement.'],
+                  ['On te contacte personnellement', 'Par e-mail ou WhatsApp pour le paiement et l’activation immédiate de ton accès.'],
+                  ['Tu décides', `Si tu veux l’accès, tu règles ${priceLabel} et tu reçois les vidéos. Sinon, rien à faire.`],
+                ].map(([t, s], i) => (
+                  <div key={t} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+                    <span style={{ width: 36, height: 36, borderRadius: '50%', flexShrink: 0, background: i === 0 ? RED : '#fff', border: `2px solid ${RED}`, color: i === 0 ? '#fff' : RED, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: DISPLAY, fontWeight: 600 }}>{i + 1}</span>
+                    <div>
+                      <p style={{ fontSize: 16.5, fontWeight: 700, color: INK }}>{t}</p>
+                      <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.55, marginTop: 3 }}>{s}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ marginTop: 28, padding: '16px 18px', borderRadius: 16, background: SOFT, border: `1px solid ${RED_TINT}`, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                <Lock size={18} color={RED} style={{ marginTop: 2, flexShrink: 0 }} />
+                <p style={{ fontSize: 14, lineHeight: 1.6, color: MUTED }}>
+                  Tes coordonnées restent privées : pas de liste publique, pas de partage, aucun ajout automatique à un groupe. Elles servent uniquement à te recontacter au sujet d&apos;IA LEVERAGE.
+                </p>
+              </div>
+            </motion.div>
+            <motion.div {...upView(0.1)} className="ial-scope">
+              <WaitlistForm />
+            </motion.div>
+          </div>
+        </section>
 
         {/* ── FAQ ── */}
         <Section id="faq">
@@ -1482,29 +1102,19 @@ export default function FormationPage() {
           </motion.div>
         </Section>
 
-        {/* ── DEUX CHEMINS (bandeau rouge final) ── */}
+        {/* ── APPEL FINAL (bandeau rouge) ── */}
         <section className="fo-band" style={{ position: 'relative', padding: '96px 20px 110px', background: `linear-gradient(160deg, ${RED} 0%, ${RED_DEEP} 100%)`, color: '#fff', overflow: 'hidden' }}>
           <div aria-hidden style={{ position: 'absolute', bottom: -200, left: -150, width: 560, height: 560, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.14), transparent 70%)' }} />
           <div style={{ position: 'relative', maxWidth: 960, margin: '0 auto' }}>
-            <h2 style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 'clamp(2rem, 5vw, 3.4rem)', lineHeight: 1.05, letterSpacing: '-0.03em', textAlign: 'center', marginBottom: 48 }}>
-              <Words text="Dans 5 semaines," inView /><br /><Words text="vous serez où ?" inView delay={0.25} />
+            <h2 style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 'clamp(2rem, 5vw, 3.4rem)', lineHeight: 1.05, letterSpacing: '-0.03em', textAlign: 'center', marginBottom: 32 }}>
+              <Words text="Tes compétences." inView /><br /><Words text="Quel levier demain ?" inView delay={0.25} />
             </h2>
-            <div className="fo-paths" style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 20, alignItems: 'stretch' }}>
-              <motion.div {...upView()} style={{ borderRadius: 24, padding: 32, background: 'rgba(0,0,0,0.16)', border: '1px solid rgba(255,255,255,0.18)' }}>
-                <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.7, marginBottom: 14 }}>Chemin 1 · Vous attendez</p>
-                <p style={{ fontSize: 16.5, opacity: 0.85, lineHeight: 1.7 }}>
-                  Vous fermez cet onglet. Vous continuez à utiliser l&apos;IA pour vos emails. Dans 5 semaines, vous avez toujours un seul revenu, et le même salaire.
-                </p>
-              </motion.div>
-              <motion.div {...upView(0.1)} style={{ borderRadius: 24, padding: 32, background: '#fff', color: INK, boxShadow: '0 40px 80px -30px rgba(0,0,0,0.45)' }}>
-                <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: RED, marginBottom: 14 }}>Chemin 2 · Vous construisez</p>
-                <p style={{ fontSize: 16.5, lineHeight: 1.7, marginBottom: 26 }}>
-                  Le {SESSION_COURTE}, vous commencez. Dans 5 semaines, vous avez une offre tirée de votre métier, un prix, un script pour la vendre et un plan sur 90 jours.
-                </p>
-                <div className="fo-cta-wrap"><CtaButton big onClick={openPre}>Je réserve ma place <ArrowRight size={20} /></CtaButton></div>
-                <p style={{ fontSize: 13, color: MUTED, marginTop: 14 }}>{OFFER.prix} FCFA · en 3 fois · garantie 14 jours</p>
-              </motion.div>
-            </div>
+            <motion.div {...upView(0.1)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+              <motion.a href={JOIN} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: '#fff', color: RED, padding: '14px 26px', borderRadius: 12, fontSize: 15.5, fontWeight: 700, textDecoration: 'none', boxShadow: '0 12px 30px rgba(0,0,0,0.18)' }}>
+                Je m&apos;inscris gratuitement <ArrowRight size={18} />
+              </motion.a>
+              <p style={{ fontSize: 13.5, opacity: 0.85 }}>Inscription gratuite · {priceLabel} pour accéder aux vidéos</p>
+            </motion.div>
           </div>
         </section>
 
@@ -1512,28 +1122,28 @@ export default function FormationPage() {
         <footer className="fo-footer" style={{ borderTop: `1px solid ${LINE}`, padding: '24px 20px' }}>
           <div style={{ maxWidth: 1080, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo.png" alt="Ozirus" style={{ height: 22, filter: 'brightness(0)', opacity: 0.5 }} />
-              <span style={{ fontSize: 13, color: FAINT }}>© {new Date().getFullYear()} Ozirus Agency</span>
+              <span style={{ fontSize: 13, color: FAINT }}>IA LEVERAGE · © {new Date().getFullYear()} Ozirus Agency</span>
             </div>
-            <div style={{ display: 'flex', gap: 20, fontSize: 13 }}>
+            <div style={{ display: 'flex', gap: 20, fontSize: 13, flexWrap: 'wrap' }}>
               <Link href={siteHref('/')} style={{ color: FAINT, textDecoration: 'none' }}>Accueil</Link>
               <Link href={siteHref('/terms')} style={{ color: FAINT, textDecoration: 'none' }}>Conditions</Link>
               <Link href={siteHref('/privacy')} style={{ color: FAINT, textDecoration: 'none' }}>Confidentialité</Link>
               <CookieSettingsLink style={{ color: FAINT }} />
+              <a href="mailto:wilfried@ozirus.agency" style={{ color: FAINT, textDecoration: 'none' }}>wilfried@ozirus.agency</a>
             </div>
           </div>
         </footer>
 
         {/* ── CTA collant mobile ── */}
-        <motion.div className="fo-sticky" initial={{ y: '110%' }} animate={{ y: showSticky ? '0%' : '110%' }} transition={{ duration: 0.4, ease: EASE }} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 60, padding: '12px 16px calc(12px + env(safe-area-inset-bottom))', gap: 12, alignItems: 'center', background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(12px)', borderTop: `1px solid ${LINE}`, boxShadow: '0 -10px 30px rgba(20,10,12,0.08)' }}>
+        <motion.div className="fo-sticky" data-hidden={!showSticky} initial={{ y: '110%' }} animate={{ y: showSticky ? '0%' : '110%' }} transition={{ duration: 0.4, ease: EASE }} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 60, padding: '12px 16px calc(12px + env(safe-area-inset-bottom))', gap: 12, alignItems: 'center', background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(12px)', borderTop: `1px solid ${LINE}`, boxShadow: '0 -10px 30px rgba(20,10,12,0.08)' }}>
           <div style={{ flex: 1, lineHeight: 1.25 }}>
-            <p style={{ fontSize: 15, fontWeight: 800 }}>{OFFER.prix} F <span style={{ fontSize: 12, fontWeight: 500, color: FAINT }}>· en 3 fois</span></p>
-            <p style={{ fontSize: 12, color: RED, fontWeight: 600 }}>{PLACES_RESTANTES} places restantes</p>
+            <p style={{ fontSize: 15, fontWeight: 800 }}>IA LEVERAGE <span style={{ fontSize: 12, fontWeight: 500, color: FAINT, whiteSpace: 'nowrap' }}>· {frNum(price)} F</span></p>
+            <p style={{ fontSize: 12, color: RED, fontWeight: 600 }}>Inscription gratuite</p>
           </div>
-          <button type="button" onClick={openPre} style={{ padding: '13px 18px', borderRadius: 12, border: 'none', cursor: 'pointer', background: RED, color: '#fff', fontWeight: 700, fontSize: 14.5, whiteSpace: 'nowrap' }}>Réserver</button>
+          <a href={JOIN} tabIndex={showSticky ? 0 : -1} style={{ padding: '13px 18px', borderRadius: 12, textDecoration: 'none', background: RED, color: '#fff', fontWeight: 700, fontSize: 14.5, whiteSpace: 'nowrap' }}>S&apos;inscrire</a>
         </motion.div>
-
-        <PreRegistrationModal open={preOpen} onClose={() => setPreOpen(false)} />
       </main>
     </MotionConfig>
   );

@@ -833,6 +833,15 @@ function AdminContent() {
         tags: ['Agenda', 'Créneaux', 'Widget', 'Restaurant'],
       },
       {
+        id: 'formation',
+        label: 'IA LEVERAGE — inscrits',
+        description: 'Liste d’attente privée de la formation (formation.ozirus.agency) : coordonnées, objectif, suivi du contact, export CSV.',
+        icon: <Users size={28} color="#7967FF" />,
+        color: '#7967FF',
+        action: () => router.push('/admin/formation'),
+        tags: ['Liste d’attente', 'Privé', 'Firebase Admin'],
+      },
+      {
         id: 'core',
         label: 'Ozirus Core',
         description: 'Accédez aux données internes, scripts IA et ressources techniques de l\'agence.',
