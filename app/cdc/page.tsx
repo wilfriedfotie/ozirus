@@ -7,13 +7,10 @@
 
 import CookieSettingsLink from '@/components/CookieSettingsLink';
 import { ArrowUpRight, BarChart3, Bot, CalendarDays, Clapperboard, FileText, Flame, LayoutDashboard, MapPin, MessageCircle, Radar, Sparkles, Store } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePagedScroll } from '@/components/home/usePagedScroll';
 import styles from './cdc.module.css';
 import { type Demo, TradeDemo } from './TradeDemo';
-
-const WHATSAPP =
-  'https://wa.me/237694086571?text=Bonjour%20Ozirus%2C%20je%20souhaite%20parler%20de%20l%27offre%20CDC%20pour%20mon%20entreprise.';
 
 const img = (id: string, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 
@@ -49,7 +46,7 @@ const fanSlot = (k: number, spin: number) => {
 };
 
 /** Métiers qui défilent dans la promesse du héros (« Votre … , en pleine lumière »). */
-const HERO_WORDS = ['restaurant', 'salon', 'barbershop', 'boutique', 'pâtisserie', 'gym', 'maquis'];
+const HERO_WORDS = ['restaurant', 'salon', 'boutique', 'pâtisserie', 'maquis'];
 const HERO_CYCLE = 'Être vu • Attirer • Convertir • Fidéliser • ';
 
 const SECTORS_LINE = ['Restaurants & maquis', 'Salons de beauté', 'Barbershops', 'Salles de sport & Pilates', 'Boutiques & prêt-à-porter', 'Pâtisseries', 'Épiceries', 'Traiteurs', 'Couture', 'Photographes', 'Coiffeuses à domicile', 'Coachs & formateurs', 'Consultants', 'Créateurs de marque'];
@@ -168,39 +165,39 @@ const TRADES: { id: string; tab: string; title: string; photo: string; alt: stri
 ];
 
 /** Formules mensuelles (prix validés par Ozirus, nov. 2026). Budget publicitaire payé à part. */
+const fcfa = (amount: number) => amount.toLocaleString('fr-FR').replace(/\s/g, ' ');
 const PLANS = [
   {
     id: 'presence',
     name: 'Présence',
-    price: '75 000',
-    pitch: 'Être trouvé, inspirer confiance, recevoir des demandes.',
-    replaces: 'Un photographe et un gestionnaire de pages, en un seul abonnement.',
-    items: ['Un accès à CDC Studio, votre espace de suivi', 'Fiche Google Maps optimisée et avis clients', 'WhatsApp Business avec catalogue', '1 shooting photo par mois', '4 statuts vidéo par mois, filmés pendant le shooting', '8 publications par mois'],
+    price: 75_000,
+    pitch: 'On vous demande souvent vos prix, vos horaires ou votre adresse ?',
+    replaces: 'Vos clients vous trouvent sur Google Maps et consultent votre catalogue sur WhatsApp.',
+    items: ['Suivi du projet avec CDC Studio', 'Fiche Google Maps optimisée et avis clients', 'WhatsApp Business avec catalogue', '1 shooting photo par mois', '4 statuts vidéo par mois, filmés pendant le shooting', '8 publications par mois'],
   },
   {
     id: 'croissance',
     name: 'Croissance',
-    price: '150 000',
-    pitch: 'Attirer chaque mois de nouveaux clients.',
-    replaces: 'Ajoute le vidéaste et le monteur, guidés par ce qui marche dans votre niche.',
+    price: 150_000,
+    pitch: 'Vous aimeriez montrer votre travail en vidéo, mais le temps vous manque ?',
+    replaces: 'On filme vos gestes, on monte les vidéos et on répond aux messages sur vos pages.',
     featured: true,
     items: ['Tout Présence, plus :', '4 vidéos Reels / TikTok montées par mois', 'Accroches testées : on garde celles qui retiennent', 'Page web de votre entreprise', 'Gestion de vos pages et réponses aux messages', 'Bilan mensuel des résultats'],
   },
   {
     id: 'pilote',
     name: 'Pilote auto',
-    price: '250 000',
-    pitch: 'Vendre et réserver, même quand vous êtes occupé.',
-    replaces: 'Ajoute le standard WhatsApp et la gestion de vos publicités.',
+    price: 250_000,
+    pitch: 'Les demandes s’accumulent sur WhatsApp pendant que vous servez vos clients ?',
+    replaces: 'Un assistant prend les demandes sur WhatsApp et vos clients peuvent réserver en ligne.',
     items: ['Tout Croissance, plus :', 'Assistant IA WhatsApp : commandes et rendez-vous', 'Réservation en ligne', 'Campagnes publicitaires gérées', 'Veille de vos concurrents chaque mois'],
   },
 ];
 
-/** Ce qui distingue CDC d'un simple prestataire de posts : la méthode outillée par CDC Studio. */
-const STEPS = [
-  ['01', 'On regarde ce qui marche', 'Avant de filmer, on étudie votre niche ici, en Afrique et dans le monde : les formats et les accroches qui font réagir vos clients.'],
-  ['02', 'On teste, on garde le meilleur', 'Chaque vidéo part avec des accroches testées. On mesure ce qui retient l’attention et on refait ce qui fonctionne.'],
-  ['03', 'Vous voyez les résultats', 'Dans CDC Studio : planning, vidéos, vues et messages reçus, puis un bilan clair chaque mois. Aucun travail invisible.'],
+const QUESTIONS = [
+  ['01', 'Que dois-je préparer ?', 'Choisissez un produit ou un service à mettre en avant. Donnez-nous vos tarifs, vos horaires et un créneau pour le shooting. On prépare les prises de vue et les publications.'],
+  ['02', 'Pourquoi trois mois ?', 'Le premier mois, on publie vos contenus. Les mois suivants, on compare les réactions et les demandes pour ajuster les sujets. Le budget publicitaire reste à part.'],
+  ['03', 'Comment juger les résultats ?', 'Une vidéo peut faire des vues sans générer de commandes. Notez les demandes, les réservations et les ventes avant le lancement pour pouvoir comparer. Dès Croissance, un bilan est inclus chaque mois.'],
 ];
 
 const STUDIO_ITEMS = [
@@ -223,7 +220,7 @@ const PAGES = [
   { id: 'metiers', label: 'Par métier' },
   { id: 'tarifs', label: 'Tarifs' },
   { id: 'studio', label: 'CDC Studio' },
-  { id: 'methode', label: 'Méthode' },
+  { id: 'methode', label: 'Questions' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -232,13 +229,36 @@ const NAV_LINKS = [
   { id: 'metiers', label: 'Par métier' },
   { id: 'tarifs', label: 'Tarifs' },
   { id: 'studio', label: 'CDC Studio' },
-  { id: 'methode', label: 'Méthode' },
+  { id: 'methode', label: 'Questions' },
 ];
 
-const openWhatsApp = (text?: string) =>
-  window.open(text ? `https://wa.me/237694086571?text=${encodeURIComponent(text)}` : WHATSAPP, '_blank', 'noopener,noreferrer');
+const openWhatsApp = (text = 'Bonjour Ozirus, je souhaite parler de l’offre CDC pour mon entreprise.') =>
+  window.open(`https://wa.me/237694086571?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 
 export default function CdcPage() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [planId, setPlanId] = useState('');
+  const plan = PLANS.find(p => p.id === planId);
+  function start(id = '') {
+    setPlanId(id);
+    dialog.current?.showModal();
+  }
+
+  function prepareMessage(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const field = (key: string) => String(data.get(key) ?? '').trim();
+    openWhatsApp([
+      'Bonjour Ozirus, je souhaite discuter de votre offre CDC.',
+      `Entreprise : ${field('business')}`,
+      `Activité : ${field('activity')}`,
+      `Ville : ${field('city')}`,
+      field('goal') && `Objectif : ${field('goal')}`,
+      plan ? `Formule envisagée : ${plan.name} à ${fcfa(plan.price)} FCFA/mois, soit ${fcfa(plan.price * 3)} FCFA sur 3 mois, hors budget publicitaire.` : 'Pouvez-vous me conseiller une formule ?',
+      'Quelles sont les prochaines étapes ?',
+    ].filter(Boolean).join('\n'));
+  }
+
   const { active, paged, goTo } = usePagedScroll({ navOffset: 0 });
   const [trade, setTrade] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -286,6 +306,25 @@ export default function CdcPage() {
 
   return (
     <div className={styles.page}>
+      <dialog ref={dialog} className={styles.brief} aria-labelledby="brief-title" data-free-scroll data-lenis-prevent>
+        <form onSubmit={prepareMessage}>
+          <button type="button" className={styles.close} aria-label="Fermer" onClick={() => dialog.current?.close()}>×</button>
+          <h2 id="brief-title">Votre projet CDC</h2>
+          <label>Formule
+            <select value={planId} onChange={e => setPlanId(e.target.value)}>
+              <option value="">Je souhaite être conseillé</option>
+              {PLANS.map(p => <option key={p.id} value={p.id}>{p.name} · {fcfa(p.price)} FCFA/mois</option>)}
+            </select>
+          </label>
+          <small>{plan ? `Total sur 3 mois : ${fcfa(plan.price * 3)} FCFA` : 'Engagement de 3 mois'}, hors budget publicitaire.</small>
+          <label>Nom de l’entreprise<input name="business" autoComplete="organization" required pattern=".*\S.*" maxLength={80} /></label>
+          <label>Activité<input name="activity" placeholder="Ex. Salon de coiffure" required pattern=".*\S.*" maxLength={80} /></label>
+          <label>Ville<input name="city" autoComplete="address-level2" required pattern=".*\S.*" maxLength={60} /></label>
+          <label>Objectif (facultatif)<input name="goal" placeholder="Ex. Remplir les créneaux du samedi" maxLength={180} /></label>
+          <small>Vous pourrez modifier le message dans WhatsApp avant de l’envoyer à Ozirus. Cette demande ne vous engage pas.</small>
+          <button type="submit" className={styles.lightBtn}>Continuer sur WhatsApp <ArrowUpRight size={16} /></button>
+        </form>
+      </dialog>
       <header className={styles.header} data-solid={scrolled ? '' : undefined}>
         <div className={styles.headerInner}>
           <a href="#accueil" className={styles.logo} onClick={e => go(e, 'accueil')}>
@@ -321,16 +360,15 @@ export default function CdcPage() {
             <h1 className={styles.heroTitle} aria-label="Votre business, en pleine lumière">
               <span aria-hidden>
                 Votre{' '}
-                <span key={word} className={styles.heroWord} data-leaving={leaving ? '' : undefined}>{HERO_WORDS[word]}</span>,
+                <span key={word} className={styles.heroWord} data-leaving={leaving ? '' : undefined}>{HERO_WORDS[word]},</span>
                 <br />en pleine lumière
               </span>
             </h1>
             <p className={styles.heroLead}>
-              Restaurants, salons, boutiques ou entrepreneurs indépendants : Ozirus crée les contenus, la page et le
-              parcours WhatsApp qui transforment les curieux en clients fidèles.
+              De la première photo à la demande de prix sur WhatsApp, Ozirus prépare vos publications et votre catalogue dès 75 000 FCFA par mois.
             </p>
-            <button type="button" className={styles.ghostBtn} onClick={() => openWhatsApp()}>
-              Avancer avec <strong>Ozirus</strong>
+            <button type="button" className={styles.ghostBtn} onClick={() => start()}>
+              Présenter mon activité
             </button>
           </div>
           {/* Badge circulaire : la proposition de valeur en cycle, la promesse au centre. */}
@@ -391,14 +429,13 @@ export default function CdcPage() {
               <div aria-hidden className={styles.offerTint} />
               <div aria-hidden className={styles.grain} />
               <div className={styles.offerBody}>
-                <div className={styles.tags}><span>Sprint visibilité</span><span data-filled>Nouveau</span></div>
-                <h2 className={styles.offerTitle}>Prenez<br />l’avantage.</h2>
+                <div className={styles.tags}><span>Accompagnement CDC</span><span data-filled>3 mois</span></div>
+                <h2 className={styles.offerTitle}>Un shooting.<br />8 publications.</h2>
                 <p className={styles.offerText}>
-                  Un accompagnement court pour clarifier votre message, produire vos premiers contenus pro et
-                  installer un parcours simple jusqu’à votre WhatsApp.
+                  Pendant que vous travaillez, on photographie vos produits et on filme vos gestes. Dès la formule Présence, vous avez chaque mois 8 publications et 4 statuts vidéo pour WhatsApp.
                 </p>
-                <button type="button" className={styles.lightBtn} onClick={() => openWhatsApp()}>
-                  Découvrir l’offre <ArrowUpRight size={16} />
+                <button type="button" className={styles.lightBtn} onClick={() => paged ? goTo(PAGES.findIndex(p => p.id === 'tarifs')) : document.getElementById('tarifs')?.scrollIntoView()}>
+                  Voir les tarifs <ArrowUpRight size={16} />
                 </button>
               </div>
             </article>
@@ -409,7 +446,7 @@ export default function CdcPage() {
         <section id="metiers" data-page className={`${styles.section} ${styles.dark}`} data-active={metiersOn ? '' : undefined}>
           <div className={`${styles.container} ${styles.trades}`}>
             <div className={styles.tradesCopy}>
-              <h2 className={styles.h2}>Ce qu’on fait,<br /><span>selon votre métier.</span></h2>
+              <h2 className={styles.h2}>Et pour<br /><span>votre métier ?</span></h2>
               <div className={styles.tabs} role="tablist" aria-label="Métiers">
                 {TRADES.map((t, i) => (
                   <button
@@ -435,6 +472,7 @@ export default function CdcPage() {
                 ))}
               </div>
               <div id="trade-panel" role="tabpanel" aria-labelledby={`tab-${current.id}`} key={current.id} className={styles.tradePanel}>
+                <p className={styles.exampleNote}>Scénario fictif · Services selon la formule</p>
                 <h3>{current.title}</h3>
                 <ul>{current.items.map(it => <li key={it}>{it}</li>)}</ul>
               </div>
@@ -452,24 +490,25 @@ export default function CdcPage() {
         <section id="tarifs" data-page className={`${styles.section} ${styles.dark}`} data-active={isActive('tarifs') || !paged ? '' : undefined}>
           <div className={styles.container}>
             <div className={styles.plansHead}>
-              <h2 className={styles.h2}>Des formules claires,<br /><span>pour chaque étape.</span></h2>
-              <p className={styles.plansNote}>Prix mensuels en FCFA, engagement de 3 mois : le temps que les résultats se voient. Le budget publicitaire (Facebook, Instagram, TikTok) est réglé à part, directement par vous.</p>
+              <h2 className={styles.h2}>Que voulez-vous<br /><span>nous confier ?</span></h2>
+              <p className={styles.plansNote}>Tarifs mensuels en FCFA. Engagement de 3 mois. Le budget publicitaire (Facebook, Instagram, TikTok) est réglé à part, directement par vous.</p>
             </div>
             <div className={styles.plans}>
               {PLANS.map(p => (
                 <article key={p.id} className={styles.plan} data-featured={p.featured ? '' : undefined}>
                   <div className={styles.planTop}>
                     <h3>{p.name}</h3>
-                    {p.featured && <span className={styles.planBadge}>Recommandée</span>}
+                    {p.featured && <span className={styles.planBadge}>Reels inclus</span>}
                   </div>
                   <p className={styles.planPitch}>{p.pitch}</p>
                   <p className={styles.planReplaces}>{p.replaces}</p>
-                  <p className={styles.planPrice}><strong>{p.price}</strong> FCFA<span>/mois</span></p>
+                  <p className={styles.planPrice}><strong>{fcfa(p.price)}</strong> FCFA<span>/mois</span></p>
+                  <p className={styles.total}>Soit {fcfa(p.price * 3)} FCFA sur 3 mois</p>
                   <ul>{p.items.map(it => <li key={it}>{it}</li>)}</ul>
                   <button
                     type="button"
                     className={p.featured ? styles.lightBtn : styles.outlineBtn}
-                    onClick={() => openWhatsApp(`Bonjour Ozirus, la formule ${p.name} (${p.price} FCFA/mois) m'intéresse pour mon entreprise.`)}
+                    onClick={() => start(p.id)}
                   >
                     Choisir {p.name} <ArrowUpRight size={16} />
                   </button>
@@ -480,9 +519,7 @@ export default function CdcPage() {
               <span className={styles.osIcon}><LayoutDashboard size={20} /></span>
               <span className={styles.osDeal}>Inclus</span>
               <p>
-                <strong>Un accès à CDC Studio, pour tous nos clients CDC.</strong> C’est votre espace en ligne pour suivre
-                notre travail : tournages à venir, vidéos en montage, publications programmées, idées du mois, vues et
-                résultats, et le bilan mensuel. Vous et votre équipe voyez tout avancer, en temps réel.
+                <strong>Suivi avec CDC Studio dans chaque formule.</strong> L’équipe Ozirus y organise vos tournages et vos publications et fait le point avec vous sur leur avancement.
               </p>
             </div>
           </div>
@@ -492,29 +529,28 @@ export default function CdcPage() {
         <section id="studio" data-page className={`${styles.section} ${styles.dark}`} data-active={isActive('studio') || !paged ? '' : undefined}>
           <div className={`${styles.container} ${styles.studioGrid}`}>
             <div className={styles.studioCopy}>
-              <p className={styles.eyebrow}>Votre espace CDC</p>
+              <p className={styles.eyebrow}>CDC Studio</p>
               <h2 className={styles.h2}>Tout ce qui avance,<br /><span>au même endroit.</span></h2>
               <p className={styles.studioLead}>
-                CDC Studio vous permet de suivre notre travail sans courir après les nouvelles. Vous voyez ce qui est
-                prévu, ce qui est en cours et ce qui fonctionne — au même endroit, avec votre équipe.
+                Avec CDC Studio, nous suivons ensemble le calendrier de vos contenus, de la première idée à la publication.
               </p>
               <ul className={styles.studioList}>
                 <li><span className={styles.studioDot} />Planning des tournages et prochaines actions</li>
                 <li><span className={styles.studioDot} />Vidéos en montage et publications programmées</li>
-                <li><span className={styles.studioDot} />Idées de contenus, vues et bilan mensuel</li>
+                <li><span className={styles.studioDot} />Bilan mensuel dès la formule Croissance</li>
               </ul>
-              <button type="button" className={styles.lightBtn} onClick={() => openWhatsApp('Bonjour Ozirus, je souhaite découvrir CDC Studio pour mon entreprise.')}>Découvrir CDC Studio <ArrowUpRight size={16} /></button>
+              <button type="button" className={styles.lightBtn} onClick={() => openWhatsApp('Bonjour Ozirus, je souhaite découvrir CDC Studio pour mon entreprise.')}>Demander une démo <ArrowUpRight size={16} /></button>
             </div>
             <div className={styles.studioWindow} aria-label="Aperçu de CDC Studio">
               <div className={styles.studioWindowTop}>
                 <span className={styles.studioBrand}><span className={styles.studioBrandMark}>C</span> CDC STUDIO</span>
-                <span className={styles.studioStatus}><i /> En ligne</span>
+                <span className={styles.studioStatus}><i /> Démo fictive</span>
               </div>
               <div className={styles.studioShell}>
                 <aside className={styles.studioSide}>
                   <div className={styles.studioSideClient}><span>M</span><strong>Maquis Chez Tantine</strong><small>Restaurant · Douala</small></div>
                   <nav>{STUDIO_NAV.map(([label, Icon], i) => <div key={label} className={styles.studioNavItem} data-current={i === 0 ? '' : undefined}><Icon size={12} />{label}</div>)}</nav>
-                  <div className={styles.studioSideFoot}><i /> En ligne</div>
+                  <div className={styles.studioSideFoot}><i /> Démo fictive</div>
                 </aside>
                 <div className={styles.studioWindowBody}>
                   <div className={styles.studioWelcome}>
@@ -530,7 +566,7 @@ export default function CdcPage() {
                   </div>
                   <div className={styles.studioLowerGrid}>
                     <div className={styles.studioTimeline}>
-                      <div className={styles.studioTimelineHead}><strong>Prochains tournages</strong><span>Voir tout</span></div>
+                      <div className={styles.studioTimelineHead}><strong>Prochains tournages</strong><span>Planning</span></div>
                       <div className={styles.studioActivity}><i data-kind="shoot" /><span><strong>Samedi · 17:00</strong><small>Maquis Chez Tantine, Akwa</small></span><b data-planned>Prévu</b></div>
                     </div>
                     <div className={styles.studioTimeline}>
@@ -547,9 +583,9 @@ export default function CdcPage() {
         {/* ══ 07 · Méthode ══ */}
         <section id="methode" data-page className={`${styles.section} ${styles.dark}`} data-active={isActive('methode') || !paged ? '' : undefined}>
           <div className={styles.container}>
-            <h2 className={styles.h2}>Pas seulement<br /><span>de belles images.</span></h2>
+            <h2 className={styles.h2}>Avant de<br /><span>vous engager</span></h2>
             <div className={styles.steps}>
-              {STEPS.map(([n, title, body]) => (
+              {QUESTIONS.map(([n, title, body]) => (
                 <article key={n} className={styles.step}>
                   <span className={styles.stepNum}>{n}</span>
                   <h3>{title}</h3>
@@ -564,12 +600,12 @@ export default function CdcPage() {
         <section id="contact" data-page className={`${styles.section} ${styles.cta}`}>
           <div aria-hidden className={styles.grain} />
           <div className={`${styles.container} ${styles.ctaInner}`}>
-            <h2 className={styles.ctaTitle}>Faites bouger<br />votre business.</h2>
+            <h2 className={styles.ctaTitle}>Parlons de<br />votre activité.</h2>
             <p className={styles.ctaText}>
-              Présentez-nous votre activité. On vous dit ce qu’il faut montrer, dire et construire ensuite.
+              Dites-nous ce qui vous prend le plus de temps. On vous aide à choisir une formule sur WhatsApp. Ce premier échange est sans engagement.
             </p>
-            <button type="button" className={styles.darkBtn} onClick={() => openWhatsApp()}>
-              <MessageCircle size={17} /> Écrire sur WhatsApp
+            <button type="button" className={styles.darkBtn} onClick={() => start()}>
+              <MessageCircle size={17} /> Préparer ma demande
             </button>
           </div>
           <footer className={styles.footer}>

@@ -23,11 +23,11 @@ function useCount(to: number, run: boolean, ms = 1800, delay = 400) {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (!run) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(to); return; }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
     const t0 = performance.now() + delay;
     const step = (t: number) => {
-      const p = Math.min(1, Math.max(0, (t - t0) / ms));
+      const p = reduced ? 1 : Math.min(1, Math.max(0, (t - t0) / ms));
       setV(to * (1 - Math.pow(1 - p, 3)));
       if (p < 1) raf = requestAnimationFrame(step);
     };
