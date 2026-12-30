@@ -5,6 +5,13 @@ import { track } from '@vercel/analytics';
 import type { Region } from '@/lib/currency';
 import yaka from './chantiers/yaka.jpg';
 import savings from './chantiers/savings.png';
+import haziAgent from './chantiers/hazi-agent.webp';
+import haziAgentWorld from './chantiers/hazi-agent-world.webp';
+import patrimoine from './chantiers/hazi-patrimoine.webp';
+import oziaAfrica from './chantiers/ozia-africa.webp';
+import oziaWorld from './chantiers/ozia-world.webp';
+import osAfrica from './chantiers/os-africa.webp';
+import osWorld from './chantiers/os-world.webp';
 import ProjectMotion from './ProjectMotion';
 import styles from './RecentProjects.module.css';
 
@@ -12,6 +19,7 @@ import styles from './RecentProjects.module.css';
  * Quatre chantiers, chacun raconté par une scène animée : une situation, l'outil agit, le résultat.
  * Animations 100 % CSS (délai par élément via `at`), relancées quand le chantier devient actif et
  * jouées seulement si la section est à l'écran. Sans animation, l'état affiché est l'état final.
+ * Hazinance, Ozia et Ozirus OS montrent leur vrai écran (boutique de démonstration) et mènent à leur site (`href`).
  * Montants et noms des scènes = démonstration. Chaque région a sa version (ni WhatsApp ni FCFA hors Afrique).
  */
 type Project = {
@@ -22,6 +30,8 @@ type Project = {
   title: Record<Region, string>;
   body: Record<Region, string>;
   forYou: string;
+  /** Site du produit, s'il est public. */
+  href?: string;
   Scene: (props: { region: Region }) => ReactNode;
 };
 
@@ -62,27 +72,34 @@ function YakaScene({ region }: { region: Region }) {
 function HazinanceScene({ region }: { region: Region }) {
   const africa = region === 'africa';
   return (
-    <div className={styles.moneyScene}>
-      {/* capture réelle, en FCFA : Afrique seulement */}
-      {africa && (
-        <Image src={savings} alt="Écran Épargne de l’application Hazinance" placeholder="blur"
-          sizes="220px" className={styles.phone} />
-      )}
+    <div className={styles.haziScene}>
+      <div className={styles.phones}>
+        {africa ? (
+          <>
+            <Image src={patrimoine} alt="Hazinance, écran Patrimoine" placeholder="blur" sizes="200px" className={styles.phone} />
+            <Image src={haziAgent} alt="Hazinance, l’agent Hazi" placeholder="blur" sizes="200px" className={styles.phone} />
+            <Image src={savings} alt="Hazinance, écran Épargne" placeholder="blur" sizes="200px" className={styles.phone} />
+          </>
+        ) : (
+          /* captures en FCFA : ailleurs, seul le haut de l'écran de l'agent (sans montant) est montré */
+          <Image src={haziAgentWorld} alt="Hazinance, l’agent Hazi" placeholder="blur" sizes="270px" className={`${styles.phone} ${styles.cropped}`} />
+        )}
+      </div>
       <div className={styles.dark}>
-        <p className={styles.soft} style={at(0.3)}>Objectif : agrandir la boutique</p>
-        <strong className={styles.big} style={at(0.3)}><Swap from="62 %" to="65 %" when={4} /></strong>
-        <div className={styles.goal}><i style={at(4)} /></div>
-        <p className={styles.notice} style={at(1.4)}>
-          Vous avez dépensé moins que d’habitude ce mois-ci. Je mets {africa ? '50 000 FCFA' : '500 €'} de côté ?
+        <p className={styles.notice} style={at(0.8)}>
+          Vous avez dépensé moins que d’habitude ce mois-ci. Je mets {africa ? '50 000 FCFA' : '500 €'} de côté ?
         </p>
-        <div className={styles.answer} style={at(2.4)}>
-          <span className={styles.press} style={at(3.3)}>Oui, valider</span>
-          <span className={styles.done} style={at(3.8)}><Check size={15} aria-hidden /> C’est fait</span>
+        <div className={styles.answer} style={at(1.8)}>
+          <span className={styles.press} style={at(2.7)}>Oui, valider</span>
+          <span className={styles.done} style={at(3.2)}><Check size={15} aria-hidden /> C’est fait</span>
         </div>
       </div>
     </div>
   );
 }
+
+const OZIA_SCREEN = { africa: oziaAfrica, world: oziaWorld };
+const OS_SCREEN = { africa: osAfrica, world: osWorld };
 
 const QUOTE: Record<Region, { lines: [string, string][]; total: string }> = {
   africa: { lines: [['Dépose', '300 000'], ['Carrelage', '720 000'], ['Plomberie', '480 000']], total: '1 500 000 FCFA' },
@@ -92,62 +109,50 @@ const QUOTE: Record<Region, { lines: [string, string][]; total: string }> = {
 function OziaScene({ region }: { region: Region }) {
   const quote = QUOTE[region];
   return (
-    <div className={styles.sheet}>
-      <div className={styles.request} style={at(0.3)}>
-        <time>20:45</time>
-        <p><strong>Rénovation salle de bains</strong>Demande reçue, 4 photos et les mesures</p>
-      </div>
-      <div className={styles.quote}>
-        <div className={styles.quoteHead} style={at(1.3)}><strong>Devis</strong><span>préparé par Ozia</span></div>
-        {quote.lines.map(([label, price], i) => (
-          <div key={label} className={styles.line} style={at(1.9 + i * 0.5)}><span>{label}</span><span>{price}</span></div>
-        ))}
-        <div className={styles.total} style={at(3.6)}><span>Total</span><strong>{quote.total}</strong></div>
-      </div>
-      <div className={styles.request} style={at(4.4)}>
-        <time>07:30</time>
-        <p><strong>À vous de valider</strong>Rien n’est parti sans votre accord</p>
+    <div className={styles.moneyScene}>
+      <Image src={OZIA_SCREEN[region]} alt="Ozia sur téléphone : le point du jour et les actions préparées" placeholder="blur"
+        sizes="220px" className={styles.phone} />
+      <div className={`${styles.sheet} ${styles.beside}`}>
+        <div className={styles.request} style={at(0.3)}>
+          <time>20:45</time>
+          <p><strong>Rénovation salle de bains</strong>Demande reçue, 4 photos</p>
+        </div>
+        <div className={styles.quote}>
+          <div className={styles.quoteHead} style={at(1.3)}><strong>Devis</strong><span>préparé par Ozia</span></div>
+          {quote.lines.map(([label, price], i) => (
+            <div key={label} className={styles.line} style={at(1.9 + i * 0.5)}><span>{label}</span><span>{price}</span></div>
+          ))}
+          <div className={styles.total} style={at(3.6)}><span>Total</span><strong>{quote.total}</strong></div>
+        </div>
+        <div className={styles.request} style={at(4.4)}>
+          <time>07:30</time>
+          <p><strong>À vous de valider</strong>Rien n’est parti sans vous</p>
+        </div>
       </div>
     </div>
   );
 }
 
-const SALE: Record<Region, { lines: [string, string][]; total: string; item: string }> = {
-  africa: { lines: [['Huile 1 L × 3', '4 500'], ['Riz parfumé 5 kg', '5 500']], total: '10 000 FCFA', item: 'Huile 1 L' },
-  world: { lines: [['Café en grains 1 kg × 3', '54 €'], ['Filtres papier', '6 €']], total: '60 €', item: 'Café en grains 1 kg' },
-};
+const STOCK_ITEM: Record<Region, string> = { africa: 'Café moulu 250 g', world: 'Café en grains 1 kg' };
 
 function OsScene({ region }: { region: Region }) {
-  const sale = SALE[region];
   return (
-    <div className={styles.sheet}>
-      <p className={styles.offline} style={at(0.3)}><WifiOff size={16} aria-hidden /> Internet coupé, la caisse continue</p>
-      <div className={styles.quote}>
-        {sale.lines.map(([label, price], i) => (
-          <div key={label} className={styles.line} style={at(1.1 + i * 0.5)}><span>{label}</span><span>{price}</span></div>
-        ))}
-        <div className={styles.total} style={at(2.1)}><span>Encaissé</span><strong>{sale.total}</strong></div>
+    <div className={styles.osScene}>
+      <Image src={OS_SCREEN[region]} alt="La caisse d’Ozirus OS, boutique de démonstration" placeholder="blur"
+        sizes="(max-width: 760px) 92vw, 620px" className={styles.screen} />
+      <p className={styles.offline} style={at(0.5)}><WifiOff size={16} aria-hidden /> Internet coupé, la caisse continue</p>
+      <div className={styles.osNote}>
+        <div className={styles.stock} style={at(1.8)}>
+          <span>En stock<strong>{STOCK_ITEM[region]}</strong></span>
+          <strong className={styles.big}><Swap from="7" to="4" when={2.7} /></strong>
+        </div>
+        <p className={styles.alert} style={at(3.6)}>Bientôt la rupture. La commande est prête.</p>
       </div>
-      <div className={styles.stock} style={at(2.8)}>
-        <span>En stock<strong>{sale.item}</strong></span>
-        <strong className={styles.big}><Swap from="7" to="4" when={3.5} /></strong>
-      </div>
-      <p className={styles.alert} style={at(4.4)}>Bientôt la rupture. La commande fournisseur est prête.</p>
     </div>
   );
 }
 
 const PROJECTS: Project[] = [
-  {
-    name: 'YAKA', surface: '#F8E6CD', accent: '#28523C', Scene: YakaScene,
-    meta: { africa: 'Livraison de repas, Libreville. Pilote en cours.', world: 'Livraison de repas. Pilote en cours.' },
-    title: { africa: 'Vos clients commandent sans quitter WhatsApp.', world: 'Commander devient aussi simple qu’un message.' },
-    body: {
-      africa: 'Le menu, le panier et le paiement tiennent dans la conversation. Le restaurant reçoit une commande claire, prête à cuisiner.',
-      world: 'Le menu, le panier et le paiement tiennent dans une conversation. Le restaurant reçoit une commande claire, prête à cuisiner.',
-    },
-    forYou: 'vendre là où vos clients parlent déjà, sans application à télécharger.',
-  },
   {
     name: 'Hazinance', surface: '#D4EEE1', accent: '#24634A', Scene: HazinanceScene,
     meta: { africa: 'Finances personnelles. En développement.', world: 'Finances personnelles. En développement.' },
@@ -156,7 +161,19 @@ const PROJECTS: Project[] = [
       africa: 'L’agent Hazi suit les comptes et les objectifs, repère le bon moment et prépare l’action. Un geste suffit pour valider.',
       world: 'L’agent Hazi suit les comptes et les objectifs, repère le bon moment et prépare l’action. Un geste suffit pour valider.',
     },
+    href: 'https://hazinance.com',
     forYou: 'un produit qui aide vos utilisateurs à agir, au lieu d’un tableau de plus.',
+  },
+  {
+    name: 'YAKA', surface: '#F8E6CD', accent: '#28523C', Scene: YakaScene,
+    meta: { africa: 'Livraison de repas, Libreville. Pilote en cours.', world: 'Livraison de repas. Pilote en cours.' },
+    title: { africa: 'Vos clients commandent sans quitter WhatsApp.', world: 'Commander devient aussi simple qu’un message.' },
+    body: {
+      africa: 'Le menu, le panier et le paiement tiennent dans la conversation. Le restaurant reçoit une commande claire, prête à cuisiner.',
+      world: 'Le menu, le panier et le paiement tiennent dans une conversation. Le restaurant reçoit une commande claire, prête à cuisiner.',
+    },
+    href: 'https://yaka.ga',
+    forYou: 'vendre là où vos clients parlent déjà, sans application à télécharger.',
   },
   {
     name: 'Ozia', surface: '#E7E2FF', accent: '#5037BD', Scene: OziaScene,
@@ -166,6 +183,7 @@ const PROJECTS: Project[] = [
       africa: 'Ozia retrouve le dossier du client, applique vos tarifs et prépare le devis. Vous relisez, puis vous envoyez.',
       world: 'Ozia retrouve le dossier du client, applique vos tarifs et prépare le devis. Vous relisez, puis vous envoyez.',
     },
+    href: 'https://ozia.me',
     forYou: 'répondre avant vos concurrents, sans y passer vos soirées.',
   },
   {
@@ -176,6 +194,7 @@ const PROJECTS: Project[] = [
       africa: 'Chaque vente met le stock à jour, même hors ligne. L’IA tourne sur l’ordinateur du commerce et vous prévient avant la rupture.',
       world: 'Chaque vente met le stock à jour, même hors ligne. L’IA tourne sur l’ordinateur du commerce et vous prévient avant la rupture.',
     },
+    href: 'https://ozia.me',
     forYou: 'savoir ce qui sort, ce qui reste et quoi commander.',
   },
 ];
@@ -230,7 +249,7 @@ export default function RecentProjects({ region, onContact }: { region: Region; 
       </div>
 
       <div className={styles.stage} data-motion={motion ? '' : undefined}>
-        {PROJECTS.map(({ name, surface, meta, title, body, forYou, Scene }, i) => (
+        {PROJECTS.map(({ name, surface, meta, title, body, forYou, href, Scene }, i) => (
           <article key={name} className={styles.card} data-on={current === i ? '' : undefined}
             data-out={leaving === i ? '' : undefined} data-back={back && current === i ? '' : undefined}
             inert={current !== i || motion} style={{ background: surface, '--depth': (i - current + PROJECTS.length) % PROJECTS.length } as CSSProperties}>
@@ -238,9 +257,14 @@ export default function RecentProjects({ region, onContact }: { region: Region; 
               <h3>{title[region]}</h3>
               <p>{body[region]}</p>
               <p><strong>Pour vous :</strong> {forYou}</p>
-              <button type="button" onClick={() => onContact(name)}>
-                Je veux le même outil <ArrowUpRight size={17} aria-hidden />
-              </button>
+              <div className={styles.actions}>
+                <button type="button" onClick={() => onContact(name)}>Je veux le même outil</button>
+                {href && (
+                  <a href={href} target="_blank" rel="noopener" onClick={() => track('home_product', { project: name })}>
+                    Voir {href.replace('https://', '')} <ArrowUpRight size={16} aria-hidden />
+                  </a>
+                )}
+              </div>
               <small>{meta[region]}</small>
             </div>
             <div className={styles.visual}>

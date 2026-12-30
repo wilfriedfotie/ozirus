@@ -2,10 +2,10 @@
 
 /**
  * Section « Projet IA » de la home : quatre produits (mobile, SaaS, automatisation, desktop) sur une
- * orbite. Celui de devant est grand et se joue (progress 0 → 1) à chaque arrivée ; ses deux voisins
- * restent nets et entiers, posés derrière lui (au-dessus d'un écran large, de part et d'autre du
- * téléphone) ; le quatrième est caché. Ni conteneur, ni flou. Écrans de la démo /mvp (ShowcaseDevice),
- * ou workflow d'AutomationFlow. Pause au survol, hors écran et en mouvement réduit.
+ * orbite. Seul celui de devant est visible (demande explicite) et se joue (progress 0 → 1) à chaque
+ * arrivée ; les autres sont cachés et n'apparaissent qu'en fondu pendant le passage. Ni conteneur, ni
+ * flou. Écrans de la démo /mvp (ShowcaseDevice), ou workflow d'AutomationFlow. Pause au survol, hors
+ * écran et en mouvement réduit.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { animate, motion, useInView, useMotionValue, useTransform, type MotionValue } from 'framer-motion';
@@ -34,56 +34,23 @@ const designOf = (i: number) => {
   const v = CARDS[i].visual;
   return v === 'automation' ? { w: AUTOMATION_W, h: AUTOMATION_H } : SHOWCASE_DESIGN[v];
 };
-const isTall = (i: number) => designOf(i).h > designOf(i).w;
-
-const TUCK = 0.24; // part d'un voisin cachée derrière l'écran de devant
-
-/** Échelle d'un visuel en position de voisin. */
-const sideScale = (i: number, W: number, H: number) => {
-  const { w, h } = designOf(i);
-  return Math.min((W * 0.46) / w, Math.min(H * 0.42, W * 0.48) / h);
-};
-
-/** Tailles et positions de repos d'un visuel, devant et en voisin, pour une scène W × H. */
-function layout(i: number, W: number, H: number) {
-  const { w, h } = designOf(i);
-  const side = sideScale(i, W, H);
-  // Hauteur réservée au-dessus d'un écran large : celle de son voisin le plus haut.
-  const rise = (1 - TUCK) * Math.max(...[(i + 1) % N, (i + N - 1) % N].map(j => designOf(j).h * sideScale(j, W, H)));
-  // Le téléphone laisse voir ses deux voisins de chaque côté.
-  const front = isTall(i) ? Math.min(H / h, (W * 0.5) / w) : Math.min(W / w, (H - rise) / h);
-  return { side, front, frontY: isTall(i) ? 0 : rise / 2, frontTop: rise / 2 - (h * front) / 2, sideH: h * side, sideW: w * side };
-}
-
 function Card({ i, rot, progress, active, W, H }: { i: number; rot: MotionValue<number>; progress: MotionValue<number>; active: boolean; W: number; H: number }) {
   const c = CARDS[i];
   const { w, h } = designOf(i);
-  const me = layout(i, W, H);
+  const fit = Math.min(W / w, H / h); // le visuel de devant remplit la scène
 
-  const x = useTransform(rot, r => Math.sin(((i * STEP_DEG + r) * Math.PI) / 180) * (W - me.sideW) / 2);
-  const y = useTransform(rot, r => {
-    // Hauteur des voisins : elle dépend de ce qui est devant (écran large ou téléphone), en fondu.
-    let sum = 0, acc = 0;
-    for (let j = 0; j < N; j++) {
-      const k = frontness(j, r);
-      if (!k) continue;
-      const l = layout(j, W, H);
-      sum += k;
-      acc += k * (isTall(j) ? -H * 0.06 : l.frontTop - me.sideH * (0.5 - TUCK));
-    }
-    return mix(sum ? acc / sum : 0, me.frontY, frontness(i, r));
-  });
-  const scale = useTransform(rot, r => mix(me.side, me.front, frontness(i, r)) * mix(0.8, 1, clamp01(depthAt(i, r) * 2)));
+  const x = useTransform(rot, r => Math.sin(((i * STEP_DEG + r) * Math.PI) / 180) * W * 0.4);
+  const scale = useTransform(rot, r => fit * mix(0.6, 1, frontness(i, r)));
   // Léger pivot pendant le passage seulement : à l'arrêt, tout est de face.
   const rotateY = useTransform(rot, r => Math.sin(((i * STEP_DEG + r) * Math.PI) / 90) * -14);
   const zIndex = useTransform(rot, r => Math.round(depthAt(i, r) * 100));
-  const opacity = useTransform(rot, r => clamp01((depthAt(i, r) - 0.15) / 0.3));
+  const opacity = useTransform(rot, r => clamp01((frontness(i, r) - 0.55) / 0.35));
 
   return (
     <motion.div
       className="ozh-orbit-card"
       data-visual={c.visual}
-      style={{ width: w, height: h, left: '50%', top: '50%', marginLeft: -w / 2, marginTop: -h / 2, willChange: 'auto', x, y, scale, rotateY, zIndex, opacity }}
+      style={{ width: w, height: h, left: '50%', top: '50%', marginLeft: -w / 2, marginTop: -h / 2, willChange: 'auto', x, scale, rotateY, zIndex, opacity }}
       aria-hidden={!active}
       aria-label={c.title}
     >

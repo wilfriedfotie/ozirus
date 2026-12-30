@@ -35,7 +35,11 @@
 .copy h3 { margin: 0 0 14px; font: 500 clamp(26px, 2.7vw, 37px)/1.08 var(--font-display-loaded), sans-serif; letter-spacing: -.03em; text-wrap: balance; }
 .copy p { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: #45424F; }
 .copy p strong { color: var(--ink); }
-.copy button { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 16px; padding: 14px 20px; border-radius: 30px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; text-align: left; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 10px 0 16px; }
+.actions a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--ink); font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 5px; }
+.actions a:hover { color: #654CDF; }
+.root a:focus-visible { outline: 2px solid #7967FF; outline-offset: 3px; border-radius: 4px; }
+.copy button { padding: 14px 20px; border-radius: 30px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; text-align: left; }
 .copy button:hover { background: #654CDF; }
 .copy small { font-size: 13px; color: var(--soft); }
 .visual { position: relative; min-width: 0; display: grid; place-items: center; padding: 78px 28px 24px; }
@@ -59,14 +63,18 @@
 /* Hazinance */
 .moneyScene { display: flex; align-items: center; justify-content: center; width: 100%; }
 .phone { flex: none; width: 148px; height: auto; border-radius: 26px; border: 4px solid #17171B; box-shadow: 0 24px 44px -18px #0F2E2180; }
-.dark { flex: 0 1 350px; min-width: 0; padding: 22px; border-radius: 22px; background: #121317; color: #fff; box-shadow: 0 24px 44px -18px #0F2E2180; }
-.phone + .dark { margin-left: -28px; }
-.soft { font-size: 13px; color: #A9ABB5; }
+.haziScene { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: 100%; }
+.phones { display: flex; justify-content: center; }
+.phones .phone { width: 158px; }
+.phones .phone + .phone { margin-left: -14px; }
+.phones .phone:nth-child(2) { position: relative; z-index: 1; margin-top: -14px; margin-bottom: 14px; }
+.phones .cropped { width: 264px; border-bottom: 0; border-radius: 34px 34px 0 0; }
+.dark { position: relative; z-index: 2; width: min(100%, 360px); margin-top: -92px; padding: 16px; border-radius: 20px; background: #121317; color: #fff; box-shadow: 0 0 0 1px #ffffff1f, 0 24px 44px -14px #0F2E2199; }
+.phones:has(.cropped) + .dark { margin-top: -34px; }
+.phone + .beside { margin-left: -28px; }
 .big { display: block; font: 600 40px/1.15 var(--font-display-loaded), sans-serif; letter-spacing: -.03em; }
-.goal { height: 6px; margin: 10px 0 18px; border-radius: 6px; background: #2A2C33; overflow: hidden; }
-.goal i { display: block; width: 65%; height: 100%; border-radius: 6px; background: #4FD19A; transform-origin: left; }
 .notice { font-size: 15px; line-height: 1.45; }
-.answer { display: grid; margin-top: 16px; font-size: 14px; font-weight: 650; }
+.answer { display: grid; margin-top: 12px; font-size: 14px; font-weight: 650; }
 .answer span { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 12px; }
 .press { background: #fff; color: #121317; opacity: 0; }
 .done { background: #C7F1DB; color: #17472E; }
@@ -94,15 +102,23 @@
 .swap > span:first-child { opacity: 0; }
 .stock .swap { justify-items: end; }
 
+.beside { flex: 0 1 330px; min-width: 0; }
+.beside > * { box-shadow: 0 14px 30px -18px #17152466; }
+/* Ozirus OS : la vraie caisse, les événements se posent dessus */
+.osScene { position: relative; width: 100%; max-width: 580px; padding-bottom: 58px; }
+.screen { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid #DAD8E4; box-shadow: 0 26px 50px -22px #17152470; }
+.osScene .offline { position: absolute; left: -10px; bottom: 10px; max-width: 46%; font-size: 13px; box-shadow: 0 12px 26px -14px #17152480; }
+.osNote { position: absolute; right: -8px; bottom: 0; width: min(260px, 52%); display: grid; gap: 8px; font-size: 14px; }
+.osNote > * { box-shadow: 0 14px 30px -14px #17152480; }
+
 /* Mouvement : joué seulement sur le chantier actif, et en pause hors écran */
 @media (prefers-reduced-motion: no-preference) {
   .card { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
   .card > * { transition: opacity .35s; }
   .card[data-out] { animation: deal .6s ease both; }
   .card[data-back] { animation: back .6s cubic-bezier(.2, .8, .2, 1) both; }
-  .card[data-on] .visual :is([style*="--at"]):not(.swap, .goal i, .press) { animation: pop .5s cubic-bezier(.2, .8, .2, 1) var(--at) both; }
+  .card[data-on] .visual :is([style*="--at"]):not(.swap, .press) { animation: pop .5s cubic-bezier(.2, .8, .2, 1) var(--at) both; }
   .card[data-on] .press { animation: press .55s ease var(--at) both; }
-  .card[data-on] .goal i { animation: grow .8s cubic-bezier(.2, .8, .2, 1) var(--at) both; }
   .card[data-on] .swap > span:first-child { animation: leave .35s ease var(--at) both; }
   .card[data-on] .swap > span:last-child { animation: arrive .45s ease var(--at) both; }
   .card[data-on] .photo { animation: drift 9s ease-out both; }
@@ -122,7 +138,6 @@
 @keyframes back { from { transform: translateX(-90px) rotate(-3deg); opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.97); } }
 @keyframes press { 0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: scale(.94); } 100% { opacity: 0; transform: none; } }
-@keyframes grow { from { transform: scaleX(.954); } }
 @keyframes leave { from { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
 @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
 @keyframes drift { from { transform: scale(1.07); } }
@@ -144,9 +159,24 @@
   .chat { inset: auto 14px 14px; }
   .chat p { padding: 8px 12px; }
   .ticket { top: 68px; right: 14px; padding: 8px 12px; }
-  .phone { display: none; }
-  .phone + .dark { margin-left: 0; }
+  .phone { width: 118px; border-radius: 20px; border-width: 3px; }
+  .phone + .beside { margin-left: -34px; }
+  .phones .phone { width: 100px; border-radius: 18px; }
+  .phones .phone + .phone { margin-left: -8px; }
+  .phones .cropped { width: 206px; border-radius: 30px 30px 0 0; }
+  .dark { margin-top: -56px; padding: 14px; }
+  .notice { font-size: 14px; }
+  .big { font-size: 32px; }
+  /* mobile : l'écran entier d'abord, les étiquettes dessous ; Ozia garde le devis seul */
+  .osScene { padding-bottom: 0; display: grid; gap: 8px; }
+  .osScene .offline, .osNote { position: static; width: auto; max-width: none; }
+  .beside > .request { display: none; }
+  .beside .quote { padding: 12px; font-size: 13px; }
+  .beside .quoteHead { flex-direction: column; gap: 0; }
+  .beside .total { flex-wrap: wrap; gap: 0 8px; }
+  .beside .total strong { font-size: 17px; }
   .sheet { gap: 8px; }
   .request, .quote, .stock, .offline, .alert { padding: 10px 14px; }
   .line { padding: 4px 0; }
 }
+@media (max-width: 350px) { .phone { width: 92px; } .phones .phone { width: 78px; } .phones .cropped { width: 180px; } }

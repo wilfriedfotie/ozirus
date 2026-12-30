@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { MotionConfig } from 'framer-motion';
 import {
   ArrowRight,
-  Check,
+ 
   Mail,
   MessageCircle,
 } from 'lucide-react';
@@ -19,8 +19,8 @@ import { CAROUSEL, FEATURED_SECTORS } from '@/components/home/sectorStory';
 import HeroChoice, { readProfile, saveProfile, sectorMessage, useSectorLabel } from '@/components/home/HeroChoice';
 import { track } from '@vercel/analytics';
 import type { NavTheme } from '@/components/SharedNav';
-import { OFFERS, promoPrice, offerPrice, formatOfferPrice } from '@/app/mvp/theme';
 import { CurrencyProvider, useCurrency, useRegion, type Region } from '@/lib/currency';
+import ProjectOffer from './ProjectOffer';
 import RecentProjects from './RecentProjects';
 import AfricaGains from '@/components/home/AfricaGains';
 import OwnYourAI from '@/components/home/OwnYourAI';
@@ -84,13 +84,6 @@ const pageBg = (id: string) => ({ ['--page-bg' as string]: PAGES.find(p => p.id 
 const SERVICES = [
   { title: 'Automatiser votre entreprise', body: 'On relie l’IA à vos outils pour répondre aux clients, préparer les devis, suivre les stocks et relancer les commandes.' },
   { title: 'Créer votre application', body: 'On transforme votre idée en application web ou mobile. Vous testez la première version avec nous avant sa mise en ligne.', href: '/mvp' },
-];
-
-/* Section « Projet IA » : passerelle vers la landing /mvp (offres et promo partagées via app/mvp/theme.ts). */
-const MVP_PROMISES = [
-  { title: 'Un expert technique à vos côtés', body: 'Il cadre, construit et pilote l’IA de votre produit avec vous.' },
-  { title: 'Une version tous les 2 jours', body: 'Vous testez, on ajuste : le produit avance sous vos yeux.' },
-  { title: 'Vous restez 100 % propriétaire', body: 'Prix fixe. Le code, les comptes et la société restent à vous.' },
 ];
 
 const METHOD = ['Diagnostic', 'Prototype', 'Mise en production', 'Suivi'];
@@ -291,41 +284,7 @@ function HomeContent() {
       {/* ══ 06 · PROJET IA (passerelle vers /mvp) ══ */}
       <section id="projet-ia" data-page className="ozh-page ozh-pia" style={pageBg('projet-ia')}>
         <div className="ozh-container ozh-split ozh-mvp">
-          <div>
-            <h2 className="ozh-h2 ozh-pia-title" style={{ fontSize: 'min(clamp(2.3rem, 4.4vw, 3.7rem), 6.4vh)' }}>
-              Vous avez une idée&nbsp;?
-              <br />
-              <span>On la met en ligne.</span>
-            </h2>
-            <p className="ozh-lead" style={{ maxWidth: 440 }}>
-              On conçoit et on lance la première version de votre application (MVP) en 15 ou 30 jours, à prix fixe.
-            </p>
-            <ul className="ozh-mvp-list">
-              {MVP_PROMISES.map(p => (
-                <li key={p.title}>
-                  <span className="ozh-mvp-check" aria-hidden><Check size={13} strokeWidth={3} /></span>
-                  <div>
-                    <strong>{p.title}</strong>
-                    <span>{p.body}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            {/* les deux offres, en ligne de prix compacte (source : OFFERS / PROMO de app/mvp/theme.ts) */}
-            <div className="ozh-pia-offers">
-              {OFFERS.map(o => (
-                <Link key={o.name} href="/mvp#offre" className="ozh-pia-offer">
-                  <span className="ozh-pia-offer-name">En <em>{o.days} jours</em></span>
-                  <span className="ozh-pia-offer-price">
-                    <OfferPrice offer={o} />
-                  </span>
-                </Link>
-              ))}
-            </div>
-            <Link href="/mvp" className="ozh-pill-btn ozh-pill-dark">
-              Découvrir les offres <ArrowRight size={15} />
-            </Link>
-          </div>
+          <ProjectOffer />
 
           <div>
             <ProductOrbit />
@@ -364,6 +323,9 @@ function HomeContent() {
         <footer className="ozh-container ozh-footer">
           <span>© {new Date().getFullYear()} Ozirus Agency</span>
           <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+            <a href="https://hazinance.com" target="_blank" rel="noopener">Hazinance</a>
+            <a href="https://yaka.ga" target="_blank" rel="noopener">YAKA</a>
+            <a href="https://ozia.me" target="_blank" rel="noopener">Ozia</a>
             <Link href="/architecture-cognitive">Architecture cognitive</Link>
             <Link href="/terms">Conditions</Link>
             <Link href="/privacy">Confidentialité</Link>
@@ -376,17 +338,6 @@ function HomeContent() {
       </section>
     </main>
     </MotionConfig>
-  );
-}
-
-/** Prix d'une offre MVP (prix affiché), en FCFA pour un visiteur africain (grille dédiée). */
-function OfferPrice({ offer }: { offer: (typeof OFFERS)[number] }) {
-  const cur = useCurrency();
-  const full = offerPrice(offer, cur);
-  return (
-    <>
-      {formatOfferPrice(promoPrice(full), cur)}<small>HT</small>
-    </>
   );
 }
 
@@ -426,7 +377,6 @@ function ContactActions({ profile }: { profile: string | null }) {
       <ContactButton profile={profile} from="contact" className="ozh-pill-btn">
         Obtenir mon diagnostic <ArrowRight size={15} />
       </ContactButton>
-      {!africa && whatsapp}
     </div>
   );
 }

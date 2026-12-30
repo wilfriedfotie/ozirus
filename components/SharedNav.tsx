@@ -133,7 +133,7 @@ export default function SharedNav({ anchors: propAnchors, ctaLabel: propCtaLabel
   /* ── responsive detection ── */
   useEffect(() => {
     const check = () => {
-      setIsMobile(window.innerWidth < 768);
+      setIsMobile(window.innerWidth < 820); // en dessous, logo + menu + région + bouton ne tiennent pas
     };
     check();
     window.addEventListener('resize', check);
