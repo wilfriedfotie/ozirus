@@ -43,7 +43,7 @@ const MuxPlayer = dynamic(() => import('@mux/mux-player-react'), { ssr: false })
 // copier le « Playback ID » d'une politique **public**.
 const VIDEO = {
   muxPlaybackId: '',
-  // Motion design 1080p, composition MvpEssaie (4 min 24, voix ElevenLabs Gabriel) dans motion/.
+  // Motion design 720p (allégé pour les réseaux lents), composition MvpEssaie (4 min 24, voix ElevenLabs Gabriel) dans motion/.
   // L'ancienne vidéo face caméra reste sur Cloudinary : ozirus/mvp-presentation.mp4.
   src: '/videos/mvp-essaie.mp4',
   youtubeId: '',
