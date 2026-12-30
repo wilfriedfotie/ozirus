@@ -296,7 +296,7 @@ html.ozh-paged .ozh-page-last { padding-bottom: 0; }
 .ozh-pill-light:hover { border-color: #C4BCFF; color: #7967FF; }
 
 #accueil h1 { font-size: clamp(2.1rem, 5vw, 4.5rem); text-wrap: balance; }
-#accueil h1 span { display: block; }
+#accueil .ozh-h1 span { display: block; }
 .ozh-service-link { display: inline-flex; align-items: center; gap: 8px; color: #fff; margin-top: 12px; }
 .ozh-os-note button { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
 .ozh-os-note a, .ozh-os-note button { font-size: 14px; font-weight: 600; color: #5B4BE0; text-decoration: underline; text-underline-offset: 3px; }
